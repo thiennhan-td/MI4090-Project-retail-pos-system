@@ -1,105 +1,120 @@
 using Microsoft.AspNetCore.Mvc;
-using Pos.Web.Demo;
+using Pos.Domain.Constants;
+using Pos.Domain.Entities;
+using Pos.Domain.Exceptions;
+using Pos.Domain.Interfaces;
+using Pos.Infrastructure.Repositories.Inventory;
+using Pos.Inventory.Services;
 using Pos.Web.ViewModels.Kho;
 
 namespace Pos.Web.Controllers;
 
-public sealed class KiemKhoController(KhoDemoSessionProvider sessions) : KhoDemoController(sessions)
+public sealed class KiemKhoController(StocktakeService stocktake, InventoryLedgerService ledger,
+    IDanhMucRepository danhMuc, SqlPhieuNhapRepository phieuNhap, TimeZoneInfo muiGio, TimeProvider clock) : KhoController
 {
     [HttpGet]
-    public IActionResult TheKho(KyBaoCaoViewModel ky) => TrongPhien(store =>
+    public Task<IActionResult> TheKho(KyBaoCaoViewModel ky) => TrongPhienAsync(async () =>
     {
-        var matHangs = store.MatHangs();
-        ky.MaHang ??= matHangs.FirstOrDefault(x => x.Ma == "S-SUA")?.Ma ?? matHangs.FirstOrDefault()?.Ma;
-        if (ky.MaHang is not null && !matHangs.Any(x => string.Equals(x.Ma, ky.MaHang, StringComparison.OrdinalIgnoreCase)))
+        var matHangs = await danhMuc.TimMatHangAsync(null, null, Ct);
+        ky.MaHang ??= matHangs.FirstOrDefault()?.MaHang;
+        if (ky.MaHang is not null && !matHangs.Any(x => x.MaHang == ky.MaHang))
             return NotFound();
-        if (ky.Tu > ky.Den) ModelState.AddModelError("", "Từ ngày phải trước hoặc bằng đến ngày.");
-        var the = ModelState.IsValid && ky.MaHang is not null ? store.TheKho(ky.MaHang, ky.Tu, ky.Den) : null;
-        return View("~/Views/nv_KiemKho/TheKho.cshtml", new TheKhoViewModel(ky, matHangs, the));
-    }, "KHO_TRA_SO_HANG");
+
+        KiemTraKyBaoCao(ky, muiGio, clock);
+        var the = ModelState.IsValid && ky.MaHang is not null
+            ? await ledger.TraTheKhoAsync(MaTaiKhoan, ky.MaHang, DauNgayUtc(ky.Tu, muiGio), DauNgayUtc(ky.Den.AddDays(1), muiGio), Ct)
+            : null;
+        var maDongNhap = the?.BienDongs.Select(x => x.MaDongNhap).OfType<string>() ?? [];
+        var maPhieus = await phieuNhap.LayMaPhieuTheoDongAsync(maDongNhap, Ct);
+        return View("~/Views/nv_KiemKho/TheKho.cshtml", new TheKhoViewModel(ky, matHangs, the, maPhieus));
+    }, MaQuyenPos.KHO_TRA_SO_HANG);
 
     [HttpGet]
-    public IActionResult Index() => TrongPhien(store => View("~/Views/nv_KiemKho/Index.cshtml", store.PhieuKiems()),
-        "KHO_XEM_XET_KIEM");
+    public Task<IActionResult> Index() => TrongPhienAsync(async () =>
+        View("~/Views/nv_KiemKho/Index.cshtml", await stocktake.LayLichSuAsync(MaTaiKhoan, Ct)),
+        MaQuyenPos.KHO_XEM_XET_KIEM);
 
     [HttpGet]
-    public IActionResult Lap() => TrongPhien(store => HienFormLap(store),
-        "KHO_LAP_KIEM", KhoDemoStore.NhanVienKho);
+    public Task<IActionResult> Lap() => TrongPhienAsync(() => HienFormLapAsync(),
+        MaQuyenPos.KHO_LAP_KIEM, NhanVienKho);
 
     [HttpPost]
-    public IActionResult Lap(LapKiemFormViewModel form) => TrongPhien(store =>
+    public Task<IActionResult> Lap(LapKiemFormViewModel form) => TrongPhienAsync(async () =>
     {
         if (ModelState.IsValid)
         {
             try
             {
-                var id = store.LapPhieuKiem(form.MaHangs);
-                return RedirectToAction(nameof(ChiTiet), new { id });
+                var phieu = await stocktake.LapPhieuKiemAsync(MaTaiKhoan, form.MaHangs, Ct);
+                return RedirectToAction(nameof(ChiTiet), new { id = phieu.MaPhieuKiem });
             }
-            catch (ThaoTacKhoDemoException ex) { ModelState.AddModelError("", ex.Message); }
+            catch (BusinessRuleViolationException ex)
+            {
+                GhiLoi(ex);
+            }
         }
-        return HienFormLap(store, form.MaHangs);
-    }, "KHO_LAP_KIEM", KhoDemoStore.NhanVienKho);
+        if (Response.StatusCode < 400) Response.StatusCode = StatusCodes.Status400BadRequest;
+        return await HienFormLapAsync(form.MaHangs);
+    }, MaQuyenPos.KHO_LAP_KIEM, NhanVienKho);
 
     [HttpGet]
-    public IActionResult ChiTiet(string? id) => TrongPhien(store =>
-    {
-        var phieu = id is null ? null : store.PhieuKiem(id);
-        return phieu is null ? NotFound() : HienChiTiet(store, phieu);
-    }, "KHO_XEM_XET_KIEM");
+    public Task<IActionResult> ChiTiet(string? id) => TrongPhienAsync(async () =>
+        id is null ? NotFound() : await HienChiTietAsync(await stocktake.LayPhieuKiemAsync(MaTaiKhoan, id, Ct)),
+        MaQuyenPos.KHO_XEM_XET_KIEM);
 
     [HttpPost]
-    public IActionResult GhiDem([FromRoute] string id, GhiDemFormViewModel form) => TrongPhien(store =>
+    public Task<IActionResult> GhiDem([FromRoute] string id, GhiDemFormViewModel form) => TrongPhienAsync(async () =>
     {
-        if (form.GuiDuyet && !store.CoQuyen("KHO_GIAI_TRINH_KIEM", KhoDemoStore.NhanVienKho))
+        if (form.GuiDuyet && !CoQuyen(MaQuyenPos.KHO_GIAI_TRINH_KIEM, NhanVienKho))
             return ThieuQuyen();
-        var phieu = store.PhieuKiem(id);
-        if (phieu is null) return NotFound();
+
         if (ModelState.IsValid)
         {
             try
             {
-                store.GhiDem(id, form.PhienBan!.Value,
-                    form.Dongs.Select(x => (x.MaHang, x.SoLuong, x.GiaiTrinh)), form.GuiDuyet);
+                var giaiTrinh = CoQuyen(MaQuyenPos.KHO_GIAI_TRINH_KIEM, NhanVienKho);
+                var dongs = form.Dongs.Select(x => new SoLuongDemDto(x.MaHang, x.SoLuong,
+                    giaiTrinh ? x.GiaiTrinh : null)).ToArray();
+                if (form.GuiDuyet)
+                    await stocktake.GhiDemVaGuiDuyetAsync(MaTaiKhoan, id, form.PhienBan!, dongs, Ct);
+                else
+                    await stocktake.GhiDemAsync(MaTaiKhoan, id, form.PhienBan!, dongs, Ct);
                 TempData["KhoSuccess"] = form.GuiDuyet ? "Đã gửi duyệt phiếu kiểm." : "Đã lưu số đếm.";
                 return RedirectToAction(nameof(ChiTiet), new { id });
             }
-            catch (XungDotPhienBanKhoDemoException ex)
+            catch (PosDomainException ex) when (ex is not UnauthorizedActionException && ex is not EntityNotFoundException)
             {
-                ModelState.AddModelError("", ex.Message);
-                Response.StatusCode = StatusCodes.Status409Conflict;
-                ViewData["PhienBanDaNhap"] = form.PhienBan;
-                return HienChiTiet(store, phieu, xungDot: true);
+                GhiLoi(ex);
             }
-            catch (ThaoTacKhoDemoException ex) { ModelState.AddModelError("", ex.Message); }
         }
-        Response.StatusCode = StatusCodes.Status400BadRequest;
-        return HienChiTiet(store, phieu);
-    }, "KHO_LAP_KIEM", KhoDemoStore.NhanVienKho);
+        if (Response.StatusCode < 400) Response.StatusCode = StatusCodes.Status400BadRequest;
+        var phieu = await stocktake.LayPhieuKiemAsync(MaTaiKhoan, id, Ct);
+        ViewData["XungDot"] = Response.StatusCode == StatusCodes.Status409Conflict;
+        return await HienChiTietAsync(phieu);
+    }, MaQuyenPos.KHO_LAP_KIEM, NhanVienKho);
 
     [HttpPost]
-    public IActionResult Duyet([FromRoute] string id) => TrongPhien(store =>
-        Luu(nameof(ChiTiet), () => store.DuyetKiem(id), id), "KHO_DUYET_DIEU_CHINH", KhoDemoStore.QuanLy);
+    public Task<IActionResult> Duyet([FromRoute] string id) => TrongPhienAsync(() =>
+        LuuAsync(nameof(ChiTiet), () => stocktake.DuyetAsync(MaTaiKhoan, id, Ct), id),
+        MaQuyenPos.KHO_DUYET_DIEU_CHINH, QuanLy);
 
     [HttpPost]
-    public IActionResult Huy([FromRoute] string id) => TrongPhien(store =>
-    {
-        if (store.PhieuKiem(id)?.TrangThai == KhoDemoStore.ChoDuyet &&
-            !store.CoQuyen("KHO_HUY_KIEM", KhoDemoStore.QuanLy))
-            return ThieuQuyen();
-        return Luu(nameof(ChiTiet), () => store.HuyKiem(id), id);
-    }, "KHO_HUY_KIEM");
+    public Task<IActionResult> Huy([FromRoute] string id) => TrongPhienAsync(() =>
+        LuuAsync(nameof(ChiTiet), () => stocktake.HuyAsync(MaTaiKhoan, id, Ct), id),
+        MaQuyenPos.KHO_HUY_KIEM);
 
-    private IActionResult HienFormLap(KhoDemoStore store, string[]? selection = null)
+    private async Task<IActionResult> HienFormLapAsync(string[]? selection = null)
     {
         ViewData["DaChon"] = selection ?? Array.Empty<string>();
-        return View("~/Views/nv_KiemKho/Lap.cshtml", store.MatHangDangDung());
+        var hang = await danhMuc.TimMatHangAsync(null, null, Ct);
+        return View("~/Views/nv_KiemKho/Lap.cshtml",
+            hang.Where(x => x.TrangThai == TrangThaiChungTu.HoatDong).ToArray());
     }
 
-    private IActionResult HienChiTiet(KhoDemoStore store, PhieuKiemDemo phieu, bool xungDot = false)
+    private async Task<IActionResult> HienChiTietAsync(PhieuKiem phieu)
     {
-        ViewData["XungDot"] = xungDot;
+        var hang = await danhMuc.TimMatHangAsync(null, null, Ct);
         return View("~/Views/nv_KiemKho/ChiTiet.cshtml",
-            new ChiTietKiemViewModel(phieu, phieu.Dongs.ToDictionary(x => x.MaHang, x => store.TenHang(x.MaHang))));
+            new ChiTietKiemViewModel(phieu, hang.ToDictionary(x => x.MaHang, x => x.TenHang)));
     }
 }

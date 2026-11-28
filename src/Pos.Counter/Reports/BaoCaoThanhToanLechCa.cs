@@ -8,10 +8,11 @@ using Pos.Domain.Interfaces;
 
 namespace Pos.Counter.Reports;
 
-public sealed record BoLocThanhToanLechCaDto(DateOnly TuNgay, DateOnly DenNgay, string? MaCa = null)
+public sealed record BoLocThanhToanLechCaDto(DateOnly TuNgay, DateOnly DenNgay, string? MaCa = null,
+    string? TrangThaiCa = null)
     : BoLocBaoCaoDto(TuNgay, DenNgay);
 
-public sealed record KhoangThanhToanLechCa(DateTime TuUtc, DateTime DenUtc, string? MaCa);
+public sealed record KhoangThanhToanLechCa(DateTime TuUtc, DateTime DenUtc, string? MaCa, string? TrangThaiCa = null);
 
 public sealed record DuLieuThanhToanLechCa(IReadOnlyList<SuKienBanTra> SuKien, IReadOnlyList<CaBan> CaDaChot,
     TongHopChiNccTrongKyDto ChiNcc, IReadOnlyList<IReadOnlyList<object?>>? Bang = null);
@@ -25,12 +26,15 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
 
     protected override KhoangThanhToanLechCa TaoBoLocTruyVan(BoLocBaoCaoDto boLoc, KhoangBaoCaoUtcDto ky)
     {
-        var maCa = (boLoc as BoLocThanhToanLechCaDto)?.MaCa?.Trim();
+        var loc = boLoc as BoLocThanhToanLechCaDto;
+        var maCa = loc?.MaCa?.Trim();
         if (maCa is { Length: > 32 })
         {
             throw new BusinessRuleViolationException("Mã ca vượt quá 32 ký tự.");
         }
-        return new(ky.TuUtc, ky.DenUtc, string.IsNullOrEmpty(maCa) ? null : maCa);
+        if (loc?.TrangThaiCa is not (null or TrangThaiChungTu.DangMo or TrangThaiChungTu.DaDong))
+            throw new BusinessRuleViolationException("Trạng thái ca không hợp lệ.");
+        return new(ky.TuUtc, ky.DenUtc, string.IsNullOrEmpty(maCa) ? null : maCa, loc?.TrangThaiCa);
     }
 
     protected override Task<DuLieuThanhToanLechCa> TruyVanDuLieuNguonAsync(KhoangThanhToanLechCa ky, CancellationToken ct)
@@ -39,7 +43,17 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
             var suKien = await reports.LaySuKienAsync(ky.TuUtc, ky.DenUtc, ct);
             var ca = await caRepo.LayTrongKyAsync(ky.TuUtc, ky.DenUtc, ct);
             TongHopChiNccTrongKyDto chiNcc;
-            if (ky.MaCa is { } maCa)
+            if (ky.TrangThaiCa is { } trangThai)
+            {
+                ca = ca.Where(c => c.TrangThai == trangThai && (ky.MaCa is null || c.MaCa == ky.MaCa)).ToArray();
+                var cacMa = ca.Select(c => c.MaCa).ToHashSet(StringComparer.Ordinal);
+                suKien = suKien.Where(s => cacMa.Contains(s.MaCa)).ToArray();
+                decimal chiTuKet = 0;
+                foreach (var ma in cacMa)
+                    chiTuKet += await reports.TinhChiNccTuKetTrongKyAsync(ma, ky.TuUtc, ky.DenUtc, ct);
+                chiNcc = new(chiTuKet, 0, 0);
+            }
+            else if (ky.MaCa is { } maCa)
             {
                 suKien = suKien.Where(s => s.MaCa == maCa).ToArray();
                 ca = ca.Where(c => c.MaCa == maCa).ToArray();

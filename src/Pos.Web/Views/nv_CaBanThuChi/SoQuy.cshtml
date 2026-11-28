@@ -1,5 +1,5 @@
-@using static Pos.Web.ViewModels.CaBan.CaBanViewModel
-@model Pos.Web.ViewModels.CaBan.CaBanViewModel
+@using static Pos.Web.ViewModels.CaBan.CaBanSqlViewModel
+@model Pos.Web.ViewModels.CaBan.CaBanSqlViewModel
 @{
     ViewData["Title"] = "Sổ quỹ & Thu chi tiền mặt";
     var cacCaMo = Model.CacCa.Where(ca => ca.TrangThai == "DangMo").ToArray();
@@ -63,7 +63,7 @@
                 {
                     <tr>
                         <td>@dong.Luc.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>@dong.MaCa</td>
+                        <td>@(dong.MaCa.Length == 0 ? "—" : dong.MaCa)</td>
                         <td><partial name="~/Views/nv_CaBanThuChi/_ChungTu.cshtml" model="dong" /></td>
                         <td>@dong.Loai</td>
                         <td>@(dong.Nguon == "KetCa" ? "Két ca" : "Quỹ cửa hàng")</td>

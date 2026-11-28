@@ -50,3 +50,13 @@ internal sealed record HoaDonDaGhi(string MaHoaDon, string MaCa, string MaNguoiL
     public HoaDon KhoiPhuc() => HoaDon.KhoiPhuc(MaHoaDon, MaCa, MaNguoiLap, LucLap,
         TrangThai, LucXacNhan, null, null, null, null, DongBan, ThanhToan);
 }
+
+internal sealed record PhieuTraDaGhi(string MaPhieuTra, string MaHoaDon, string MaCa, string MaNguoiNhan,
+    DateTime LucLap, string TrangThai, DateTime? LucXacNhan, DongTra[] Dong, KhoanHoan[] Khoan)
+{
+    public static PhieuTraDaGhi Chup(PhieuTra p) => new(p.MaPhieuTra, p.MaHoaDon, p.MaCaNhan, p.MaNguoiNhan,
+        p.LucLap, p.TrangThai, p.LucXacNhan, p.DongTras.ToArray(), p.KhoanHoans.ToArray());
+
+    public PhieuTra KhoiPhuc() => PhieuTra.KhoiPhuc(MaPhieuTra, MaHoaDon, MaCa, MaNguoiNhan, LucLap,
+        TrangThai, LucXacNhan, Dong, Khoan);
+}

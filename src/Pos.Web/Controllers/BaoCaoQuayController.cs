@@ -1,61 +1,90 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
-using Pos.Web.Demo;
+using Pos.Contracts;
+using Pos.Contracts.Reports;
+using Pos.Counter.Reports;
+using Pos.Domain.Exceptions;
+using Pos.Domain.Interfaces;
 using Pos.Web.ViewModels.BaoCaoQuay;
 using Pos.Web.ViewModels.CaBan;
 
 namespace Pos.Web.Controllers;
 
-public sealed class BaoCaoQuayController(BanHangDemoSessionProvider sessions) : QuayDemoController(sessions)
+public sealed class BaoCaoQuayController(IAuthorizationService auth, BaoCaoTongHopCuoiNgay cuoiNgay,
+    BaoCaoBanTra banTra, BaoCaoThanhToanLechCa thanhToan, ICaBanRepository shifts, IUnitOfWork work,
+    TimeProvider clock, TimeZoneInfo zone) : QuayDemoController(auth)
 {
     [HttpGet]
-    public IActionResult CuoiNgay([FromQuery] LocBaoCaoQuayViewModel loc, bool csv = false)
+    public Task<IActionResult> CuoiNgay([FromQuery] LocBaoCaoQuayViewModel loc, CancellationToken ct, bool csv = false)
     {
-        var ngay = loc.Ngay ?? new DateOnly(2026, 10, 10);
-        loc = loc with { Ngay = ngay };
-        return HienThi(loc, csv, "BC_CUOI_NGAY", nameof(CuoiNgay), "Báo cáo cuối ngày",
-            store => store.BaoCaoCuoiNgay(loc, ngay));
+        var ngay = loc.Ngay ?? HomNay;
+        return HienThiAsync(loc with { Ngay = ngay }, csv, nameof(CuoiNgay), cuoiNgay, new(ngay, ngay), 2, ct);
     }
 
     [HttpGet]
-    public IActionResult BanTra([FromQuery] LocBaoCaoQuayViewModel loc, bool csv = false)
+    public Task<IActionResult> BanTra([FromQuery] LocBaoCaoQuayViewModel loc, CancellationToken ct, bool csv = false)
     {
-        loc = loc with { Tu = loc.Tu ?? new(2026, 10, 1), Den = loc.Den ?? new(2026, 10, 31) };
-        return HienThi(loc, csv, "BC_BAN_TRA", nameof(BanTra), "Thống kê bán hàng và trả hàng",
-            store => store.BaoCaoBanTra(loc, loc.Tu!.Value, loc.Den!.Value));
+        loc = TrongThang(loc);
+        return HienThiAsync(loc, csv, nameof(BanTra), banTra,
+            new BoLocBanTraDto(loc.Tu!.Value, loc.Den!.Value, LocMa(loc.MaHang)), 5, ct);
     }
 
     [HttpGet]
-    public IActionResult ThanhToanLechCa([FromQuery] LocBaoCaoQuayViewModel loc, bool csv = false)
+    public Task<IActionResult> ThanhToanLechCa([FromQuery] LocBaoCaoQuayViewModel loc, CancellationToken ct, bool csv = false)
     {
-        loc = loc with { Tu = loc.Tu ?? new(2026, 10, 1), Den = loc.Den ?? new(2026, 11, 30) };
-        return HienThi(loc, csv, "BC_THANH_TOAN_CA", nameof(ThanhToanLechCa), "Thanh toán và chênh lệch ca",
-            store => store.BaoCaoThanhToanCa(loc, loc.Tu!.Value, loc.Den!.Value));
+        loc = TrongThang(loc);
+        return HienThiAsync(loc, csv, nameof(ThanhToanLechCa), thanhToan,
+            new BoLocThanhToanLechCaDto(loc.Tu!.Value, loc.Den!.Value, LocMa(loc.MaCa), loc.TrangThaiCa), 1, ct);
     }
 
-    private IActionResult HienThi(
-        LocBaoCaoQuayViewModel loc, bool csv, string maQuyen, string hanhDong, string tieuDe,
-        Func<BanHangDemoStore, BaoCaoQuayViewModel> doc) =>
-        TrongPhien(maQuyen, (quay, _) =>
+    private Task<IActionResult> HienThiAsync(LocBaoCaoQuayViewModel loc, bool csv, string hanhDong,
+        IBaoCaoNghiepVu baoCao, BoLocBaoCaoDto boLoc, int cotTien, CancellationToken ct) =>
+        QuaQuyenAsync(baoCao.MaQuyenYeuCau, async actor =>
         {
+            ViewData["ReportToday"] = HomNay;
             var loi = LoiBoLoc(loc);
+            KetQuaBaoCaoDto? ketQua = null;
+            if (loi is null)
+            {
+                try
+                {
+                    ketQua = await baoCao.ThucThiAsync(boLoc, actor.Ma, ct);
+                }
+                catch (BusinessRuleViolationException ex)
+                {
+                    loi = ex.Message;
+                }
+            }
+            var cacCa = hanhDong == nameof(ThanhToanLechCa) && !csv
+                ? (await DocAsync(work, () => shifts.LayTrongKyAsync(DateTime.MinValue, MocCuoiSql, ct), ct))
+                    .Select(c => c.MaCa).ToArray()
+                : null;
             if (loi is not null)
             {
                 if (csv)
                     return BadRequest(loi);
                 Response.StatusCode = StatusCodes.Status400BadRequest;
                 ViewData["F8FilterError"] = loi;
-                var cacCa = hanhDong == nameof(ThanhToanLechCa)
-                    ? quay.LayDanhSachCaBanTheoVaiTro("QuanLy").Select(c => c.MaCa).ToArray()
-                    : null;
-                var boLoc = new BaoCaoQuayViewModel(loc, hanhDong, tieuDe, [], [], cacCa);
-                return View($"~/Views/nv_BaoCao/{hanhDong}.cshtml", boLoc);
+                return View($"~/Views/nv_BaoCao/{hanhDong}.cshtml",
+                    new BaoCaoQuayViewModel(loc, hanhDong, baoCao.TenBaoCao, [], [], cacCa));
             }
 
-            var model = doc(quay);
+            var bang = new BangBaoCaoQuayViewModel(ketQua!.TenBaoCao, ketQua.Cot.ToArray(),
+                ketQua.Dong.Select(d => d.ToArray()).ToArray(), cotTien,
+                hanhDong == nameof(ThanhToanLechCa) ? 10 : null);
+            var model = new BaoCaoQuayViewModel(loc, hanhDong, baoCao.TenBaoCao, [], [bang], cacCa);
             return csv ? Csv(model) : View($"~/Views/nv_BaoCao/{hanhDong}.cshtml", model);
-        });
+        }, ct);
+
+    private DateOnly HomNay => DateOnly.FromDateTime(GioDiaPhuong(clock.GetUtcNow().UtcDateTime, zone));
+
+    private LocBaoCaoQuayViewModel TrongThang(LocBaoCaoQuayViewModel loc)
+    {
+        var homNay = HomNay;
+        return loc with { Ngay = null, Tu = loc.Tu ?? new(homNay.Year, homNay.Month, 1), Den = loc.Den ?? homNay,
+            TrangThaiCa = LocMa(loc.TrangThaiCa) };
+    }
 
     private string? LoiBoLoc(LocBaoCaoQuayViewModel loc)
     {
@@ -63,6 +92,9 @@ public sealed class BaoCaoQuayController(BanHangDemoSessionProvider sessions) : 
             return "Bộ lọc không hợp lệ. Kiểm tra định dạng ngày và tham số xuất CSV.";
         if (loc.Tu > loc.Den)
             return "Từ ngày phải trước hoặc bằng đến ngày.";
+        if (loc.Ngay == DateOnly.MaxValue || loc.Den == DateOnly.MaxValue
+            || !MaHopLe(LocMa(loc.MaHang)) || !MaHopLe(LocMa(loc.MaCa)))
+            return "Kiểm tra khoảng ngày và mã lọc.";
         if (loc.TrangThaiCa is not (null or "DangMo" or "DaDong"))
             return "Trạng thái ca không hợp lệ.";
         return null;

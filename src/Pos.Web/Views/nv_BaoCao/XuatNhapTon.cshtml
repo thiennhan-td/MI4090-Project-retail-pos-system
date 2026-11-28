@@ -10,50 +10,50 @@
     <label>Nhóm hàng<select class="pos-input" name="maNhom">
         <option value="">Tất cả nhóm</option>
         @foreach (var nhom in Model.NhomHangs)
-        { <option value="@nhom.Ma" selected="@(nhom.Ma == Model.Ky.MaNhom)">@nhom.Ten</option> }
+        { <option value="@nhom.MaNhom" selected="@(nhom.MaNhom == Model.Ky.MaNhom)">@nhom.TenNhom</option> }
     </select></label>
     <button class="pos-btn pos-btn-primary" type="submit">Xem báo cáo</button>
 </form>
-<section class="kho-card">
-    <div class="kho-card-head"><h2>Số lượng theo mặt hàng</h2>
-        @if (ViewData.ModelState.IsValid)
-        { <a class="pos-btn pos-btn-secondary" asp-action="XuatNhapTon" asp-route-tu="@tu" asp-route-den="@den" asp-route-maNhom="@Model.Ky.MaNhom" asp-route-csv="true">Tải CSV</a> }
-    </div>
-    <div class="kho-totals">
-        <div>Tồn đầu<strong>@HienThiKho.So(Model.Dongs.Sum(x => x.TonDau))</strong></div>
-        <div>Nhập trong kỳ<strong>@HienThiKho.So(Model.Dongs.Sum(x => x.Nhap))</strong></div>
-        <div>Xuất trong kỳ<strong>@HienThiKho.So(Model.Dongs.Sum(x => x.Xuat))</strong></div>
-        <div>Tồn cuối<strong>@HienThiKho.So(Model.Dongs.Sum(x => x.TonCuoi))</strong></div>
-    </div>
-    <div class="pos-table-wrap"><table class="pos-table kho-table">
-        <thead><tr><th>Mã hàng</th><th>Mặt hàng</th><th>Nhóm</th><th>Đơn vị</th><th class="kho-num">Tồn đầu</th>
-            <th class="kho-num">Nhập mua ròng</th><th class="kho-num">Xuất bán ròng</th>
-            <th class="kho-num">Trả nhập lại</th><th class="kho-num">Điều chỉnh tồn</th>
-            <th class="kho-num">Tổng nhập</th><th class="kho-num">Tổng xuất</th><th class="kho-num">Tồn cuối</th></tr></thead>
-        <tbody>
-        @foreach (var dong in Model.Dongs)
-        {
-            <tr>
-                <td>
-                    @if (user?.CoQuyen("KHO_TRA_SO_HANG") == true)
-                    { <a asp-controller="KiemKho" asp-action="TheKho" asp-route-maHang="@dong.Hang.Ma" asp-route-tu="@tu" asp-route-den="@den">@dong.Hang.Ma</a> }
-                    else { @dong.Hang.Ma }
-                </td>
-                <td>@dong.Hang.Ten</td><td>@dong.TenNhom</td><td>@dong.Hang.DonVi</td>
-                <td class="kho-num">@HienThiKho.So(dong.TonDau)</td>
-                <td class="kho-num">@HienThiKho.So(dong.NhapMuaRong)</td>
-                <td class="kho-num">@HienThiKho.So(dong.XuatBanRong)</td>
-                <td class="kho-num">@HienThiKho.So(dong.TraNhapLai)</td>
-                <td class="kho-num">@HienThiKho.So(dong.DieuChinhTon)</td>
-                <td class="kho-num">@HienThiKho.So(dong.Nhap)</td><td class="kho-num">@HienThiKho.So(dong.Xuat)</td><td class="kho-num"><strong>@HienThiKho.So(dong.TonCuoi)</strong></td>
-            </tr>
-        }
-        </tbody>
-    </table></div>
-    @if (Model.Dongs.Count == 0) { <p class="kho-empty">Không có dữ liệu phù hợp.</p> }
-</section>
-@if (Model.Ky.Tu <= new DateOnly(2026, 10, 11) && Model.Ky.Den >= new DateOnly(2026, 10, 11)
-    && Model.Dongs.Any(dong => dong.Hang.Ma == "S-SUA"))
+@if (Model.KetQua is { } baoCao)
 {
-    <p class="pos-muted">Dữ liệu demo tính thêm 2 hộp S-SUA đã bán trên hóa đơn S-HD-1011-01 ngày 11/10/2026.</p>
+    <section class="kho-card">
+        <div class="kho-card-head"><h2>Số lượng theo mặt hàng</h2>
+            <a class="pos-btn pos-btn-secondary" asp-action="XuatNhapTon" asp-route-tu="@tu" asp-route-den="@den"
+               asp-route-maNhom="@Model.Ky.MaNhom" asp-route-csv="true">Tải CSV</a>
+        </div>
+        <div class="kho-totals">
+            @foreach (var cot in new[] { 4, 9, 10, 11 })
+            {
+                <div>@baoCao.Cot[cot]<strong>@HienThiKho.So(baoCao.Dong.Sum(x => Convert.ToInt64(x[cot])))</strong></div>
+            }
+        </div>
+        <div class="pos-table-wrap"><table class="pos-table kho-table">
+            <thead><tr>
+                @for (var i = 0; i < baoCao.Cot.Count; i++)
+                {
+                    <th class="@(i >= 4 ? "kho-num" : null)">@baoCao.Cot[i]</th>
+                }
+            </tr></thead>
+            <tbody>
+            @foreach (var dong in baoCao.Dong)
+            {
+                <tr>
+                    <td>
+                        @if (user?.CoQuyen("KHO_TRA_SO_HANG") == true)
+                        { <a asp-controller="KiemKho" asp-action="TheKho" asp-route-maHang="@dong[0]" asp-route-tu="@tu" asp-route-den="@den">@dong[0]</a> }
+                        else { @dong[0] }
+                    </td>
+                    @for (var i = 1; i < dong.Count; i++)
+                    {
+                        if (i >= 4)
+                        { <td class="kho-num">@HienThiKho.So(Convert.ToInt64(dong[i]))</td> }
+                        else
+                        { <td>@dong[i]</td> }
+                    }
+                </tr>
+            }
+            </tbody>
+        </table></div>
+        @if (baoCao.Dong.Count == 0) { <p class="kho-empty">Không có dữ liệu phù hợp.</p> }
+    </section>
 }

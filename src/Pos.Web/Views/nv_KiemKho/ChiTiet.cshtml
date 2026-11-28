@@ -1,13 +1,15 @@
+@inject TimeZoneInfo MuiGio
 @model ChiTietKiemViewModel
 @{
     var phieu = Model.Phieu;
     var xungDot = ViewData["XungDot"] is true;
     var user = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
-    var duocDem = phieu.TrangThai == KhoDemoStore.DangKiem && user?.CoQuyen("KHO_LAP_KIEM", KhoDemoStore.NhanVienKho) == true;
+    var duocDem = phieu.TrangThai == KhoDemoStore.DangKiem && user?.CoQuyen("KHO_LAP_KIEM", KhoDemoStore.NhanVienKho) == true && user.Ma == phieu.MaNguoiLap;
     var gui = user?.CoQuyen("KHO_GIAI_TRINH_KIEM", KhoDemoStore.NhanVienKho) == true;
-    var duyet = phieu.TrangThai == KhoDemoStore.ChoDuyet && user?.CoQuyen("KHO_DUYET_DIEU_CHINH", KhoDemoStore.QuanLy) == true;
-    var huy = user?.CoQuyen("KHO_HUY_KIEM") == true && (phieu.TrangThai == KhoDemoStore.DangKiem ||
-        (phieu.TrangThai == KhoDemoStore.ChoDuyet && user.VaiTro == KhoDemoStore.QuanLy));
+    var duyet = phieu.TrangThai == KhoDemoStore.ChoDuyet && user?.CoQuyen("KHO_DUYET_DIEU_CHINH", KhoDemoStore.QuanLy) == true && user.Ma != phieu.MaNguoiLap;
+    var huy = user?.CoQuyen("KHO_HUY_KIEM") == true && phieu.CoTheHuy() &&
+        (user.VaiTro == KhoDemoStore.QuanLy ||
+            (user.VaiTro == KhoDemoStore.NhanVienKho && user.Ma == phieu.MaNguoiLap && phieu.TrangThai == KhoDemoStore.DangKiem));
     ViewData["Title"] = "Chi tiết phiếu kiểm kê";
 }
 <div class="kho-toolbar">
@@ -15,29 +17,29 @@
     <div class="kho-actions">
         @if (duyet && !xungDot)
         {
-            <form asp-action="Duyet" asp-route-id="@phieu.Ma" method="post">
+            <form asp-action="Duyet" asp-route-id="@phieu.MaPhieuKiem" method="post">
                 <button type="submit" class="pos-btn pos-btn-primary">Duyệt và điều chỉnh tồn</button>
             </form>
         }
         @if (huy && !xungDot)
         {
-            <form asp-action="Huy" asp-route-id="@phieu.Ma" method="post">
+            <form asp-action="Huy" asp-route-id="@phieu.MaPhieuKiem" method="post">
                 <button type="submit" class="pos-btn pos-btn-danger">Hủy phiếu kiểm</button>
             </form>
         }
     </div>
 </div>
 <section class="kho-card">
-    <div class="kho-card-head"><h2>@phieu.Ma</h2><span class="@HienThiKho.Mau(phieu.TrangThai)">@HienThiKho.Nhan(phieu.TrangThai)</span></div>
+    <div class="kho-card-head"><h2>@phieu.MaPhieuKiem</h2><span class="@HienThiKho.Mau(phieu.TrangThai)">@HienThiKho.Nhan(phieu.TrangThai)</span></div>
     <dl class="kho-meta">
-        <div><dt>Mốc chốt tồn sổ</dt><dd>@KhoDemoStore.HienThiNgayGio(phieu.MocKiem)</dd></div>
-        <div><dt>Người lập</dt><dd>@phieu.NguoiLap</dd></div>
-        @if (phieu.NguoiDuyet is string nguoi) { <div><dt>Người duyệt</dt><dd>@nguoi</dd></div> }
-        @if (phieu.LucHoanTat is DateTimeOffset luc) { <div><dt>Hoàn tất</dt><dd>@KhoDemoStore.HienThiNgayGio(luc)</dd></div> }
+        <div><dt>Mốc chốt tồn sổ</dt><dd>@HienThiKho.NgayGio(phieu.MocKiem, MuiGio)</dd></div>
+        <div><dt>Người lập</dt><dd>@phieu.MaNguoiLap</dd></div>
+        @if (phieu.MaNguoiDuyet is string nguoi) { <div><dt>Người duyệt</dt><dd>@nguoi</dd></div> }
+        @if (phieu.LucHoanTat is DateTime luc) { <div><dt>Hoàn tất</dt><dd>@HienThiKho.NgayGio(luc, MuiGio)</dd></div> }
     </dl>
 </section>
-<form asp-action="GhiDem" asp-route-id="@phieu.Ma" method="post" class="kho-card kho-stack">
-    @if (duocDem || xungDot) { @Html.Hidden("PhienBan", xungDot ? ViewData["PhienBanDaNhap"] : phieu.PhienBan) }
+<form asp-action="GhiDem" asp-route-id="@phieu.MaPhieuKiem" method="post" class="kho-card kho-stack">
+    @if (duocDem || xungDot) { @Html.Hidden("PhienBan", phieu.PhienBan) }
     <div asp-validation-summary="All" class="kho-validation" role="alert"></div>
     <div class="kho-card-head"><h2>Số thực đếm</h2>
         @if (duocDem) { <p>Giải trình các dòng có chênh lệch trước khi gửi duyệt.</p> }
@@ -45,11 +47,11 @@
     <div class="pos-table-wrap"><table class="pos-table kho-table">
         <thead><tr><th>Mặt hàng</th><th class="kho-num">Tồn sổ tại mốc</th><th class="kho-num">Số đếm</th><th class="kho-num">Chênh lệch</th><th>Giải trình</th></tr></thead>
         <tbody>
-        @for (var i = 0; i < phieu.Dongs.Count; i++)
+        @for (var i = 0; i < phieu.DongKiems.Count; i++)
         {
-            var dong = phieu.Dongs[i];
-            <tr><td><strong>@Model.TenHangs[dong.MaHang]</strong><br /><small>@dong.MaHang</small></td>
-                <td class="kho-num">@HienThiKho.So(dong.TonSo)</td>
+            var dong = phieu.DongKiems[i];
+            <tr><td><strong>@(Model.TenHangs.GetValueOrDefault(dong.MaHang, dong.MaHang))</strong><br /><small>@dong.MaHang</small></td>
+                <td class="kho-num">@HienThiKho.So(dong.TonSoTaiMoc)</td>
                 @if (duocDem || xungDot)
                 {
                     <td class="kho-num">
@@ -74,7 +76,7 @@
     @if (xungDot)
     {
         <div class="kho-actions">
-            <a asp-action="ChiTiet" asp-route-id="@phieu.Ma" class="pos-btn pos-btn-primary">Mở phiên bản hiện tại</a>
+            <a asp-action="ChiTiet" asp-route-id="@phieu.MaPhieuKiem" class="pos-btn pos-btn-primary">Mở phiên bản hiện tại</a>
         </div>
     }
     else if (duocDem)

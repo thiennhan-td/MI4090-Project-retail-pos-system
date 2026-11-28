@@ -1,6 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using Pos.Web.Demo;
+using Pos.Contracts;
+using Pos.Contracts.Reports;
+using Pos.Domain.Entities;
+using Pos.Domain.Interfaces;
+using Pos.Inventory.Services;
 
 namespace Pos.Web.ViewModels.Kho;
 
@@ -15,6 +19,7 @@ public sealed class DangNhapKhoViewModel
 
 public sealed class TaiKhoanFormViewModel
 {
+    public string? PhienBan { get; set; }
     [Required(ErrorMessage = "Nhập họ tên."), StringLength(150)]
     public string HoTen { get; set; } = "";
     [Required(ErrorMessage = "Nhập tên đăng nhập."), StringLength(64), RegularExpression(@"[A-Za-z0-9_.-]+", ErrorMessage = "Dùng chữ không dấu, số, dấu chấm, gạch dưới hoặc gạch ngang.")]
@@ -61,12 +66,12 @@ public sealed record DanhMucDongViewModel(string Ma, string Ten, string? Nhom = 
 
 public sealed record DanhMucViewModel(string TieuDe, string? TuKhoa, string? TrangThai, string? MaNhom,
     bool CoNhom, bool CoLienHe, bool CoTrangThai, bool DuocSua, IReadOnlyList<DanhMucDongViewModel> Dongs,
-    IReadOnlyList<NhomHangDemo> NhomHangs);
+    IReadOnlyList<NhomHang> NhomHangs);
 
 public sealed class PhieuNhapFormViewModel
 {
-    [Range(0, int.MaxValue)]
-    public int? PhienBan { get; set; }
+    [StringLength(64)]
+    public string? PhienBan { get; set; }
     [Required(ErrorMessage = "Chọn nhà cung cấp.")]
     public string MaNcc { get; set; } = "";
     [ModelBinder(BinderType = typeof(NgayKhoModelBinder))]
@@ -101,19 +106,22 @@ public sealed class TraTienNccViewModel
 
 public sealed class HuyNhapFormViewModel
 {
+    [Required, StringLength(64)]
+    public string PhienBan { get; set; } = "";
+    [Required, RegularExpression("Nhap|DaXacNhan")]
+    public string TrangThai { get; set; } = "";
     [Required(ErrorMessage = "Nhập lý do hủy."), StringLength(500)]
     public string LyDo { get; set; } = "";
 }
 
-public sealed record PhieuNhapDongViewModel(PhieuNhapDemo Phieu, string TenNcc, decimal? DaTra, decimal? DuNo);
+public sealed record SoNhapDongViewModel(TomTatPhieuNhap Phieu, string TenNcc);
 
-public sealed record SoNhapViewModel(string? TuKhoa, string? MaNcc, string? TrangThai, DateOnly? Tu, DateOnly? Den, IReadOnlyList<NhaCungCapDemo> NhaCungCaps,
-    IReadOnlyList<PhieuNhapDongViewModel> Dongs, decimal? TongNo);
+public sealed record SoNhapViewModel(string? TuKhoa, string? MaNcc, string? TrangThai, DateOnly? Tu, DateOnly? Den,
+    IReadOnlyList<NhaCungCap> NhaCungCaps, IReadOnlyList<SoNhapDongViewModel> Dongs, decimal? TongNo);
 
-public sealed record ChiTietNhapViewModel(PhieuNhapDongViewModel Dong, IReadOnlyDictionary<string, string> TenHangs,
-    IReadOnlyList<TraNhaCungCapDemo> LichSuTra, IReadOnlyList<CaChiDemo> CaDangMo, bool CoTheHuy,
-    decimal? DuNoCoTheTra, Guid KhoaYeuCau, TraTienNccViewModel? TraTienDaNhap = null,
-    HuyNhapFormViewModel? HuyDaNhap = null);
+public sealed record ChiTietNhapViewModel(PhieuNhapDto Phieu, string TenNcc, IReadOnlyDictionary<string, string> TenHangs,
+    LichSuTraNhaCungCapDto? LichSu, IReadOnlyList<ThongTinCaMoDto> CaDangMo, Guid KhoaYeuCau,
+    TraTienNccViewModel? TraTienDaNhap = null, HuyNhapFormViewModel? HuyDaNhap = null);
 
 public sealed record KhoRejectedViewModel(string TieuDe, string? ThongBao, string? Url, string NhanLienKet);
 
@@ -124,8 +132,8 @@ public sealed class LapKiemFormViewModel
 
 public sealed class GhiDemFormViewModel
 {
-    [Required(ErrorMessage = "Mở lại phiếu kiểm để lấy phiên bản hiện tại."), Range(0, int.MaxValue)]
-    public int? PhienBan { get; set; }
+    [Required(ErrorMessage = "Mở lại phiếu kiểm để lấy phiên bản hiện tại."), StringLength(64)]
+    public string? PhienBan { get; set; }
     public List<DongKiemFormViewModel> Dongs { get; set; } = [];
     public bool GuiDuyet { get; set; }
 }
@@ -136,22 +144,23 @@ public sealed class DongKiemFormViewModel
     public string MaHang { get; set; } = "";
     [Range(0, int.MaxValue, ErrorMessage = "Số lượng thực đếm phải là số nguyên không âm.")]
     public int? SoLuong { get; set; }
-    [StringLength(500)]
+    [DisplayFormat(ConvertEmptyStringToNull = false), StringLength(500)]
     public string? GiaiTrinh { get; set; }
 }
 
 public sealed class KyBaoCaoViewModel
 {
     [ModelBinder(BinderType = typeof(NgayKhoModelBinder))]
-    public DateOnly Tu { get; set; } = new(2026, 10, 1);
+    public DateOnly Tu { get; set; }
     [ModelBinder(BinderType = typeof(NgayKhoModelBinder))]
-    public DateOnly Den { get; set; } = new(2026, 10, 31);
+    public DateOnly Den { get; set; }
     public string? MaHang { get; set; }
     public string? MaNhom { get; set; }
     public string? MaNcc { get; set; }
 }
 
-public sealed record TheKhoViewModel(KyBaoCaoViewModel Ky, IReadOnlyList<MatHangKhoDemo> MatHangs, TheKhoDemo? The);
-public sealed record ChiTietKiemViewModel(PhieuKiemDemo Phieu, IReadOnlyDictionary<string, string> TenHangs);
-public sealed record XuatNhapTonViewModel(KyBaoCaoViewModel Ky, IReadOnlyList<NhomHangDemo> NhomHangs, IReadOnlyList<XuatNhapTonDemo> Dongs);
-public sealed record CongNoNccViewModel(KyBaoCaoViewModel Ky, IReadOnlyList<NhaCungCapDemo> NhaCungCaps, IReadOnlyList<CongNoNccDemo> Dongs);
+public sealed record TheKhoViewModel(KyBaoCaoViewModel Ky, IReadOnlyList<MatHang> MatHangs, TheKhoDto? The,
+    IReadOnlyDictionary<string, string> MaPhieuNhapTheoDong);
+public sealed record ChiTietKiemViewModel(PhieuKiem Phieu, IReadOnlyDictionary<string, string> TenHangs);
+public sealed record XuatNhapTonViewModel(KyBaoCaoViewModel Ky, IReadOnlyList<NhomHang> NhomHangs, KetQuaBaoCaoDto? KetQua);
+public sealed record CongNoNccViewModel(KyBaoCaoViewModel Ky, IReadOnlyList<NhaCungCap> NhaCungCaps, KetQuaBaoCaoDto? KetQua);

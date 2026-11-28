@@ -1,4 +1,5 @@
-@model PhieuKiemDemo[]
+@inject TimeZoneInfo MuiGio
+@model IReadOnlyList<Pos.Domain.Entities.PhieuKiem>
 @{
     ViewData["Title"] = "Phiếu kiểm kê";
     var user = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
@@ -15,11 +16,11 @@
         <tbody>
             @foreach (var phieu in Model)
             {
-                <tr><td><a asp-action="ChiTiet" asp-route-id="@phieu.Ma">@phieu.Ma</a></td>
-                    <td>@KhoDemoStore.HienThiNgayGio(phieu.MocKiem)</td><td><span class="@HienThiKho.Mau(phieu.TrangThai)">@HienThiKho.Nhan(phieu.TrangThai)</span></td>
-                    <td>@phieu.NguoiLap</td><td class="kho-num">@phieu.Dongs.Count</td></tr>
+                <tr><td><a asp-action="ChiTiet" asp-route-id="@phieu.MaPhieuKiem">@phieu.MaPhieuKiem</a></td>
+                    <td>@HienThiKho.NgayGio(phieu.MocKiem, MuiGio)</td><td><span class="@HienThiKho.Mau(phieu.TrangThai)">@HienThiKho.Nhan(phieu.TrangThai)</span></td>
+                    <td>@phieu.MaNguoiLap</td><td class="kho-num">@phieu.DongKiems.Count</td></tr>
             }
         </tbody>
     </table></div>
-    @if (Model.Length == 0) { <p class="kho-empty">Chưa có phiếu kiểm.</p> }
+    @if (Model.Count == 0) { <p class="kho-empty">Chưa có phiếu kiểm.</p> }
 </div>

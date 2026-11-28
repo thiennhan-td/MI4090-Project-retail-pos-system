@@ -7,7 +7,7 @@
     const searchForm = get("return-search-form");
     const field = form?.querySelector("fieldset");
     const rows = [...(form?.querySelectorAll("[data-line]") ?? [])];
-    const key = "pos-return:" + writePanel.dataset.session + ":" + writePanel.dataset.actor;
+    const key = "pos-return-v2:" + writePanel.dataset.actor;
     const cash = get("cash");
     const bank = get("bank");
     const mode = get("mode");
@@ -136,7 +136,7 @@
         refreshLink.hidden = true;
         const sameInvoice = form?.dataset.invoice.toUpperCase() === request.snapshot.maHoaDon.toUpperCase();
         const sameDraft = (form?.dataset.draft || null) === (request.snapshot.maNhap || null);
-        const sameVersion = Number(form?.dataset.version) === request.snapshot.phienBan;
+        const sameVersion = (form?.dataset.version || null) === request.snapshot.phienBan;
         let readOnly = false;
 
         try {
@@ -254,7 +254,7 @@
                     return;
                 }
                 lines.push({
-                    dong: Number(row.dataset.line),
+                    maDongBan: row.dataset.line,
                     soLuong: qty,
                     nhapLai: stock
                 });
@@ -275,8 +275,7 @@
             maHoaDon: form.dataset.invoice,
             maYeuCau: requestId,
             maNhap: form.dataset.draft || null,
-            phienBan: Number(form.dataset.version),
-            caMo: true,
+            phienBan: form.dataset.version || null,
             maCa: form.dataset.shift,
             dongTra: lines,
             tienMat: Number(cash.value) || 0,

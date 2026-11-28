@@ -126,6 +126,25 @@ public sealed class SqlPhieuNhapRepository(SqlUnitOfWork work, SqlConnectionFact
         Ma("@maNcc", maNhaCungCap), Ma("@trangThai", trangThai), MocTraCuuUtc("@tu", tuUtc), MocTraCuuUtc("@den", denUtc),
         new SqlParameter("@xemCongNo", SqlDbType.Bit) { Value = xemCongNo });
 
+    public async Task<IReadOnlyDictionary<string, string>> LayMaPhieuTheoDongAsync(
+        IEnumerable<string> maDongs, CancellationToken ct)
+    {
+        var maPhieus = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var lo in maDongs.Distinct(StringComparer.Ordinal).Chunk(1000))
+        {
+            var thamSo = lo.Select((ma, i) => Ma($"@ma{i}", ma)).ToArray();
+            var sql = $"""
+                SELECT maDongNhap, maPhieuNhap FROM dbo.DongNhap
+                WHERE maDongNhap IN ({string.Join(", ", thamSo.Select(x => x.ParameterName))});
+                """;
+            var dongs = await work.DocAsync(factory, sql, (command, token) => DocNhieuAsync(command,
+                reader => (MaDong: reader.GetString(0), MaPhieu: reader.GetString(1)), token), ct, thamSo);
+            foreach (var dong in dongs)
+                maPhieus.Add(dong.MaDong, dong.MaPhieu);
+        }
+        return maPhieus;
+    }
+
     private Task ThemDongAsync(DongNhap dong, CancellationToken ct) => work.Ghi("""
         INSERT dbo.DongNhap (maDongNhap, maPhieuNhap, maHang, soLuongNhap, donGiaNhap)
         VALUES (@maDong, @ma, @maHang, @soLuong, @donGia);

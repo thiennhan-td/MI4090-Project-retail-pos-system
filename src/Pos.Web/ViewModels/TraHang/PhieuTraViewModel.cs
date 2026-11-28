@@ -1,5 +1,10 @@
 namespace Pos.Web.ViewModels.TraHang;
 
+public sealed record DongTraSqlRequestViewModel(string MaDongBan, int SoLuong, int NhapLai);
+
+public sealed record GhiPhieuTraRequestViewModel(string MaHoaDon, string MaYeuCau, string? MaNhap,
+    string? PhienBan, string? MaCa, DongTraSqlRequestViewModel[] DongTra, decimal TienMat, decimal ChuyenKhoan);
+
 public record DongChonViewModel(int Dong, int SoLuong, int NhapLai);
 
 public record YeuCauTraViewModel(
@@ -20,7 +25,8 @@ public record DongGocViewModel(
     string Dvt,
     decimal Gia,
     int DaMua,
-    int DaTra);
+    int DaTra,
+    string? MaDongBan = null);
 
 public record LapTraViewModel(
     string? MaHoaDon,
@@ -45,7 +51,10 @@ public record PhieuTraViewModel(
     DongTraViewModel[] Dong,
     decimal TienMat,
     decimal ChuyenKhoan,
-    int PhienBan = 0, DateTime? LucXacNhan = null);
+    int PhienBan = 0, DateTime? LucXacNhan = null)
+{
+    public string? PhienBanNhap { get; init; }
+}
 
 public record LocTraViewModel(
     string? Ma,

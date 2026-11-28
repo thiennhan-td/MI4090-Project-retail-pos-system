@@ -18,7 +18,7 @@
     {
         <label>Nhóm hàng<select class="pos-input" name="maNhom">
             <option value="">Tất cả nhóm</option>
-            @foreach (var nhom in Model.NhomHangs) { <option value="@nhom.Ma" selected="@(nhom.Ma == Model.MaNhom)">@nhom.Ten</option> }
+            @foreach (var nhom in Model.NhomHangs) { <option value="@nhom.MaNhom" selected="@(nhom.MaNhom == Model.MaNhom)">@nhom.TenNhom</option> }
         </select></label>
     }
     @if (Model.CoTrangThai)

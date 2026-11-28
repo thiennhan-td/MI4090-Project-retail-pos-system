@@ -5,7 +5,7 @@
     var vi = CultureInfo.GetCultureInfo("vi-VN");
     string Money(decimal v) => $"{v.ToString("#,##0", vi)} đ";
     var hoaDonNhap = Model.HoaDonNhap;
-    var actor = (Pos.Web.Demo.DanhTinhKhoDemo)ViewData["KhoDanhTinh"]!;
+    var actor = (Pos.Web.Controllers.NguoiDungQuay)ViewData["NguoiDungQuay"]!;
     var canConfirm = actor.CoQuyen("BAN_XAC_NHAN") && actor.CoQuyen("BAN_THANH_TOAN");
     var traCuuNhapUrl = hoaDonNhap is null ? null : Url.Action("TraCuu", "BanHang", new { chon = hoaDonNhap.MaHoaDon });
 }
@@ -15,7 +15,6 @@
         <div class="pos-f3-meta-row">
             <span class="pos-pill pos-pill-teal" id="pos-shift-badge">@(Model.MaCaHienTai.Length > 0 ? "Ca đang mở · " + Model.MaCaHienTai : "Chưa mở ca")</span>
             <span class="pos-pill">Thu ngân: @Model.TenThuNgan</span>
-            <span class="pos-muted">Chế độ demo</span>
         </div>
     </div>
     <div class="pos-f3-toolbar-actions">

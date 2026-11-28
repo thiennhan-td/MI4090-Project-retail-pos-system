@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Pos.Web.Demo;
 
 namespace Pos.Web.ViewModels.BanHang;
 
@@ -8,39 +7,38 @@ public sealed class BanHangPosViewModel
     public required string MaCaHienTai { get; init; }
     public required string TenThuNgan { get; init; }
     public required string MaYeuCauMacDinh { get; init; }
-    public HoaDonDemoRecord? HoaDonNhap { get; init; }
+    public HoaDonViewModel? HoaDonNhap { get; init; }
     public string? ThongBaoLoi { get; init; }
     public string? TraCuuUrl { get; init; }
     public IReadOnlyList<string> DanhSachNhomHang { get; init; } = [];
-    public IReadOnlyList<MatHangDemoItem> DanhSachMatHang { get; init; } = [];
+    public IReadOnlyList<MatHangBanViewModel> DanhSachMatHang { get; init; } = [];
 }
 
-public sealed class DongBanYeuCauViewModel
-{
-    [Required(ErrorMessage = "Thiếu mã mặt hàng.")]
-    public string MaHang { get; set; } = string.Empty;
+public sealed record MatHangBanViewModel(string MaHang, string TenHang, string TenNhom, string DonViTinh,
+    decimal GiaBanHienHanh, int TonHienTai);
 
-    [Range(1, 100000, ErrorMessage = "Số lượng bán phải là số nguyên dương.")]
-    public int SoLuong { get; set; }
-}
+public sealed record DongBanYeuCauViewModel(
+    [Required, StringLength(32)] string MaHang,
+    [Range(1, 100000)] int SoLuong);
 
 public sealed class GhiHoaDonRequestViewModel
 {
-    [Required(ErrorMessage = "Thiếu mã yêu cầu giao dịch.")]
-    public string MaYeuCau { get; set; } = string.Empty;
+    [Required, StringLength(128)]
+    public string MaYeuCau { get; init; } = string.Empty;
 
-    public string? MaNhap { get; set; }
+    [StringLength(32)]
+    public string? MaNhap { get; init; }
 
-    [Range(1, int.MaxValue, ErrorMessage = "Phiên bản hóa đơn nháp không hợp lệ.")]
-    public int? PhienBan { get; set; }
+    [StringLength(64)]
+    public string? PhienBan { get; init; }
 
-    [Required(ErrorMessage = "Vui lòng chọn phương thức thanh toán.")]
-    public string CheDoThanhToan { get; set; } = "TienMat";
+    [StringLength(32)]
+    public string? MaCa { get; init; }
 
-    public decimal? TienMatPhanBo { get; set; }
-    public decimal? TienKhachDua { get; set; }
-    public decimal? TienChuyenKhoan { get; set; }
-    public bool CaDangMo { get; set; } = true;
-    public string? MaCa { get; set; }
-    public List<DongBanYeuCauViewModel> DongBans { get; set; } = [];
+    [Required]
+    public string CheDoThanhToan { get; init; } = "TienMat";
+    public decimal? TienMatPhanBo { get; init; }
+    public decimal? TienKhachDua { get; init; }
+    public decimal? TienChuyenKhoan { get; init; }
+    public List<DongBanYeuCauViewModel> DongBans { get; init; } = [];
 }

@@ -44,8 +44,7 @@
     }
     @if (loc.Ngay.HasValue)
     {
-        var homNay = GioPos.Now.ToString("yyyy-MM-dd");
+        var homNay = ((DateOnly)ViewData["ReportToday"]!).ToString("yyyy-MM-dd");
         <a class="pos-btn pos-btn-secondary" asp-action="CuoiNgay" asp-route-ngay="@homNay">Hôm nay</a>
-        <a class="pos-btn pos-btn-secondary" asp-action="CuoiNgay" asp-route-ngay="2026-10-10">10/10/2026 (Seed)</a>
     }
 </form>

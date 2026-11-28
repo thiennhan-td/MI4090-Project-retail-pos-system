@@ -17,7 +17,7 @@
         _ => "pos-badge-amber"
     };
     var hd = Model.HoaDonDangChon;
-    var actor = (Pos.Web.Demo.DanhTinhKhoDemo)ViewData["KhoDanhTinh"]!;
+    var actor = (Pos.Web.Controllers.NguoiDungQuay)ViewData["NguoiDungQuay"]!;
     var laQuanLy = actor.VaiTro == "QuanLy";
     var caSuaNhap = actor.CoQuyen("BAN_LAP_HD", "ThuNgan")
         ? Model.DanhSachCaBan.FirstOrDefault(ca => ca.MaCa == Model.MaCaHienTai) : null;
@@ -55,7 +55,7 @@
             }
             else if (hd.CoPhieuTraHieuLuc)
             {
-                lyDoChanHuy = $"Không thể hủy vì hóa đơn đã có phiếu trả hiệu lực ({hd.MaPhieuTraLienQuan}).";
+                lyDoChanHuy = "Không thể hủy vì hóa đơn đã có phiếu trả hiệu lực.";
             }
             else if (coTienMat && Model.CaDao is null)
             {
@@ -202,7 +202,7 @@
                         <span class="pos-badge @StatusClass(hd.TrangThai)">@StatusText(hd.TrangThai)</span>
                         @if (hd.CoPhieuTraHieuLuc)
                         {
-                            <span class="pos-badge pos-badge-amber">Có phiếu trả: @hd.MaPhieuTraLienQuan</span>
+                            <span class="pos-badge pos-badge-amber">Có phiếu trả hiệu lực</span>
                         }
                     </div>
                     <p class="pos-muted" style="font-size: 0.84rem; margin-top: 0.25rem;">

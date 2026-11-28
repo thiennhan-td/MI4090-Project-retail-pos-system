@@ -123,6 +123,50 @@ public sealed class StocktakeServiceTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GhiDemVaGuiDuyet_TuChoiPhieuChuaHopLeMaKhongGhiSoDem(bool daDemDu)
+    {
+        var phieu = new PhieuKiem("PK-1", "TK-KHO", Moc);
+        phieu.ThemDongKiem(new("PK-1", "MH-A", 10, null, null));
+        phieu.ThemDongKiem(new("PK-1", "MH-Z", 12, null, null));
+        _phieuKiem.Setup(repo => repo.KhoaTheoMaAsync(phieu.MaPhieuKiem, default)).ReturnsAsync(phieu);
+        _bienDong.Setup(repo => repo.LayTonTaiMocAsync("MH-A", Moc, default)).ReturnsAsync(10);
+        _bienDong.Setup(repo => repo.LayTonTaiMocAsync("MH-Z", Moc, default)).ReturnsAsync(12);
+        SoLuongDemDto[] soDems = daDemDu ? [new("MH-A", 9), new("MH-Z", 12)] : [new("MH-A", 10)];
+
+        await Assert.ThrowsAsync<BusinessRuleViolationException>(() =>
+            TaoService(Moc.AddMilliseconds(1)).GhiDemVaGuiDuyetAsync("TK-KHO", phieu.MaPhieuKiem, phieu.PhienBan, soDems));
+
+        Assert.Equal(TrangThaiChungTu.DangKiem, phieu.TrangThai);
+        _phieuKiem.Verify(repo => repo.CapNhatDemAsync(It.IsAny<DongKiem>(), default), Times.Never);
+        _phieuKiem.Verify(repo => repo.CapNhatAsync(It.IsAny<PhieuKiem>(), default), Times.Never);
+        _work.Verify(work => work.BeginTransactionAsync(default), Times.Once);
+        _work.Verify(work => work.CommitAsync(default), Times.Never);
+        _work.Verify(work => work.RollbackAsync(CancellationToken.None), Times.Once);
+    }
+
+    [Fact]
+    public async Task GhiDemVaGuiDuyet_LuuDemVaTrangThaiTrongMotGiaoDich()
+    {
+        var phieu = new PhieuKiem("PK-1", "TK-KHO", Moc);
+        phieu.ThemDongKiem(new("PK-1", "MH-A", 10, null, null));
+        _phieuKiem.Setup(repo => repo.KhoaTheoMaAsync(phieu.MaPhieuKiem, default)).ReturnsAsync(phieu);
+        _bienDong.Setup(repo => repo.LayTonTaiMocAsync("MH-A", Moc, default)).ReturnsAsync(10);
+
+        var ketQua = await TaoService(Moc.AddMilliseconds(1))
+            .GhiDemVaGuiDuyetAsync("TK-KHO", phieu.MaPhieuKiem, phieu.PhienBan, [new("MH-A", 9, "Hỏng một hộp")]);
+
+        Assert.Equal(TrangThaiChungTu.ChoDuyet, ketQua.TrangThai);
+        Assert.Equal(9, Assert.Single(ketQua.DongKiems).SoLuongDem);
+        _phieuKiem.Verify(repo => repo.CapNhatDemAsync(It.Is<DongKiem>(dong => dong.SoLuongDem == 9), default), Times.Once);
+        _phieuKiem.Verify(repo => repo.CapNhatAsync(ketQua, default), Times.Once);
+        _work.Verify(work => work.BeginTransactionAsync(default), Times.Once);
+        _work.Verify(work => work.CommitAsync(default), Times.Once);
+        _work.Verify(work => work.RollbackAsync(CancellationToken.None), Times.Never);
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(5)]

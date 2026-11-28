@@ -4,13 +4,13 @@ import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../../src/Pos.Web/wwwroot/js/pos-returns.js', import.meta.url), 'utf8');
-const key = 'pos-return:browser-session:cashier-1';
+const key = 'pos-return-v2:cashier-1';
 const body = JSON.stringify({
     maHoaDon: 'HD-001',
     maYeuCau: 'same-request',
     maCa: 'CA-001',
-    phienBan: 0,
-    dongTra: [{ dong: 0, soLuong: 1, nhapLai: 1 }]
+    phienBan: null,
+    dongTra: [{ maDongBan: 'DB-001', soLuong: 1, nhapLai: 1 }]
 });
 const record = JSON.stringify({ confirm: true, body });
 
@@ -33,16 +33,16 @@ function loadRecovery({ stored = new Map(), actor = 'cashier-1', withForm = fals
     }
 
     const panel = get('return-write');
-    panel.dataset = { actor, session: 'browser-session', save: '/TraHang/Ghi', lookup: '/TraHang/TraCuu' };
+    panel.dataset = { actor, save: '/TraHang/Ghi', lookup: '/TraHang/TraCuu' };
     panel.querySelector = () => ({ value: 'new-token' });
     const form = withForm ? get('return-form') : null;
     if (form) {
-        form.dataset = { invoice: 'HD-001', shift: 'CA-001', version: '0' };
+        form.dataset = { invoice: 'HD-001', shift: 'CA-001', version: '' };
         form.querySelector = () => get('fieldset');
         const qty = { value: '1', valueAsNumber: 1, max: '3' };
         const stock = { value: '1' };
         const controls = { '.qty': qty, '.stock': stock, '.subtotal': get('subtotal') };
-        form.querySelectorAll = () => [{ dataset: { line: '0', price: '12000' }, querySelector: selector => controls[selector] }];
+        form.querySelectorAll = () => [{ dataset: { line: 'DB-001', price: '12000' }, querySelector: selector => controls[selector] }];
         get('mode').value = 'cash';
     }
     runInNewContext(source, {
@@ -131,8 +131,12 @@ test('an uncertain first submit persists the exact request before fetch and relo
         }
     });
     get('return-form').handlers.submit({ preventDefault() {}, submitter: { value: 'confirm' } });
-    assert.equal(JSON.parse(submitted).maYeuCau, 'initial-request');
-    assert.equal(JSON.parse(submitted).tienMat, 12000);
+    const payload = JSON.parse(submitted);
+    assert.equal(payload.maYeuCau, 'initial-request');
+    assert.equal(payload.tienMat, 12000);
+    assert.equal(payload.phienBan, null);
+    assert.deepEqual(payload.dongTra, [{ maDongBan: 'DB-001', soLuong: 1, nhapLai: 1 }]);
+    assert.equal(JSON.parse(stored.get(key)).body, submitted);
 
     let replayed;
     const reloaded = loadRecovery({

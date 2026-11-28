@@ -2,6 +2,43 @@
 
 Bài tập lớn học phần **Lập trình hướng đối tượng (MI4090)** — Nhóm 02 sinh viên.
 
+## Chạy Chặng 3
+
+Cần .NET 8 SDK, SQL Server 2017 trở lên và PowerShell 7.2+. Script reset dùng `sqlcmd` ODBC. Chạy trên một database demo riêng.
+
+```powershell
+pwsh -File Database/03_ResetDatabase.ps1 -Server 'localhost\SQLEXPRESS' -PrepareLogin
+$env:ConnectionStrings__RetailCorePos = 'Server=localhost\SQLEXPRESS;Database=RetailCorePosDemo;Integrated Security=True;Encrypt=True;TrustServerCertificate=True'
+dotnet run --project src/Pos.Web
+```
+
+Chọn mật khẩu ở lời nhắc ẩn cho `quanly`, `kho`, `thungan1` và `thungan2`. Seed giữ các tài khoản ở trạng thái chưa nhận mật khẩu nếu bỏ `-PrepareLogin`. Script tạo schema, nạp 235 bản ghi mẫu và áp dụng migration trước khi đưa database mới vào sử dụng. Dừng Web ở cả hai máy trước khi dùng `-Replace` để thay dữ liệu của một database POS demo sẵn có.
+
+### Hai máy dùng chung SQL Server
+
+1. Trên máy của bạn trong nhóm giữ database, cài **SQL Server Express Database Engine** và dùng SSMS hoặc `sqlcmd` để quản lý. Máy chạy Web chỉ cần .NET. [Tải SQL Server Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) · [Cài SSMS](https://learn.microsoft.com/en-us/ssms/install/install)
+2. Trong SQL Server Configuration Manager, bật TCP/IP, chọn một cổng TCP cố định cho instance và khởi động lại dịch vụ. Ví dụ cấu hình cổng `14330`. Giới hạn rule firewall cho mạng Private hoặc VPN và địa chỉ máy trong nhóm. Tránh chuyển tiếp cổng SQL ra Internet. [Hướng dẫn kết nối từ máy khác](https://learn.microsoft.com/en-us/sql/relational-databases/lesson-2-connecting-from-another-computer)
+3. Chạy script tạo `RetailCorePosDemo` một lần trên máy chủ. Cấu hình ứng dụng trên cả hai máy trỏ đến cùng đích `Server=tcp:IP_MAY_CHU,14330;Database=RetailCorePosDemo`. Trên máy khách, kiểm tra đường truyền với `Test-NetConnection IP_MAY_CHU -Port 14330` trước khi chạy app.
+4. Dùng Windows Authentication nếu tài khoản máy khách được máy chủ SQL xác thực. Với hai máy không cùng miền, quản trị viên có thể bật SQL Server Authentication (Mixed Mode) và cấp login riêng giới hạn vào database POS. Đặt chuỗi kết nối trong biến môi trường `ConnectionStrings__RetailCorePos` của tiến trình chạy Web. Dùng tên máy khớp chứng chỉ và cấu hình `Encrypt=True;TrustServerCertificate=False` khi có chứng chỉ được tin cậy. Cấu hình tự ký trong ví dụ localhost dành cho môi trường phát triển.
+
+### Kiểm thử
+
+```powershell
+dotnet build RetailCorePos.sln
+dotnet test RetailCorePos.sln --no-build
+node --test tests/Frontend/return-recovery.test.mjs
+# Trong phiên có POS_TEST_SQL trỏ tới SQL Server kiểm thử
+dotnet test tests/Pos.Tests/Pos.Tests.csproj --no-build --filter Category=SqlServer
+```
+
+`POS_TEST_SQL` cần login có quyền tạo và xóa database do chính bộ test tạo. Mỗi ca dùng database tên ngẫu nhiên, nạp seed từ script gốc và dọn database sau khi chạy. Khi thiếu biến môi trường, các ca SQL hiện là skipped. Giữ `POS_TEST_SQL` trên instance thử nghiệm hoặc đăng nhập riêng có quyền tạo database thử nghiệm.
+
+### Tài liệu bảo vệ
+
+- [Slide bảo vệ](docs/defense/RetailCorePOS-Chang3.pptx)
+- [Video trình chiếu 4 phút](docs/defense/RetailCorePOS-Chang3.mp4)
+- [Kịch bản trình bày, luyện debug và mở rộng GoF](docs/defense/Kich_ban_bao_ve.md)
+
 ## 1. Phạm vi hệ thống
 - Hệ thống POS cho **01 cửa hàng bán lẻ** gồm quầy thu ngân và kho hàng.
 - **03 vai trò RBAC:** `Thu ngân`, `Nhân viên kho`, `Quản lý` (truy quyền qua `TaiKhoan → VaiTro → QuyenVaiTro → Quyen`).
@@ -37,7 +74,7 @@ docs/
 │   ├── So_do_ERD_POS.html               # Sơ đồ ERD 21 thực thể (6 sơ đồ cụm SVG)
 │   ├── Mo_hinh_du_lieu_quan_he_POS.svg  # Mô hình dữ liệu quan hệ tổng 21 bảng
 │   ├── Mo_hinh_quan_he_POS_vuong_goc.svg
-│   ├── Tu_dien_du_lieu_POS.md           # Từ điển dữ liệu vật lý SQL Server (21 bảng, 123 cột)
+│   ├── Tu_dien_du_lieu_POS.md           # Từ điển dữ liệu vật lý SQL Server (21 bảng, 124 cột)
 │   ├── Bieu_mau_chung_tu_POS.html       # Biểu mẫu chứng từ bán, trả, nhập, kiểm kho, bàn giao
 │   ├── Thiet_ke_kien_truc_va_OOP_POS.md # Kiến trúc 4 tầng, Package Diagram, Hợp đồng TV1–TV2, LSP & 4 mẫu GoF
 │   ├── So_do_lop_UML_POS.html           # Sơ đồ lớp UML tổng (44 lớp/interface, đủ 6 quan hệ)

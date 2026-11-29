@@ -9,21 +9,50 @@ namespace Pos.Counter.Reports;
 public sealed record DuLieuCuoiNgay(IReadOnlyList<SuKienBanTra> SuKien, TongHopChiNccTrongKyDto ChiNcc,
     IReadOnlyList<IReadOnlyList<object?>>? Bang = null);
 
+public sealed record BaoCaoCuoiNgayChiTiet(KhoangBaoCaoUtcDto Ky, KetQuaBaoCaoDto TongHop,
+    IReadOnlyList<SuKienBanTra> ChungTu, IReadOnlyList<DoiSoatCaBaoCao> Ca);
+
 public sealed class BaoCaoTongHopCuoiNgay(IAuthorizationService auth, TimeZoneInfo muiGio,
-    ICounterReportRepository reports, IInventoryReportQueryService kho, IUnitOfWork work)
+    ICounterReportRepository reports, IInventoryReportQueryService kho, IUnitOfWork work, ICaBanRepository caRepo)
     : BaoCaoTemplateBase<KhoangBaoCaoUtcDto, DuLieuCuoiNgay>(auth, muiGio)
 {
     public override string MaQuyenYeuCau => MaQuyenPos.BC_CUOI_NGAY;
     public override string TenBaoCao => "Báo cáo cuối ngày";
+
+    public async Task<BaoCaoCuoiNgayChiTiet> ThucThiChiTietAsync(BoLocBaoCaoDto boLoc, string maTaiKhoan,
+        CancellationToken ct)
+    {
+        var ky = TaoBoLocTruyVan(boLoc, await KiemTraVaChuanHoaKhoangNgayAsync(boLoc, maTaiKhoan, ct));
+        return await work.ThucThiAsync(async () =>
+        {
+            var duLieu = await DocDuLieuAsync(ky, ct);
+            var suKien = duLieu.SuKien;
+            var tongHop = ChuyenThanhBangXuat(TongHopSoLieu(duLieu));
+            var chungTu = suKien.Where(s => s.PhuongThuc is not null).ToArray();
+            var caTheoMa = (await caRepo.LayTrongKyAsync(ky.TuUtc, ky.DenUtc, ct))
+                .ToDictionary(c => c.MaCa, StringComparer.Ordinal);
+            foreach (var maCa in chungTu.Select(s => s.MaCa).Distinct(StringComparer.Ordinal))
+            {
+                if (!caTheoMa.ContainsKey(maCa) && await caRepo.LayTheoMaAsync(maCa, ct) is { } ca)
+                    caTheoMa.Add(maCa, ca);
+            }
+
+            var doiSoat = await DoiSoatCaBaoCao.DocAsync(caTheoMa.Values, ky, suKien, reports, ct);
+            return new BaoCaoCuoiNgayChiTiet(ky, tongHop, chungTu, doiSoat);
+        }, ct);
+    }
 
     protected override KhoangBaoCaoUtcDto TaoBoLocTruyVan(BoLocBaoCaoDto boLoc, KhoangBaoCaoUtcDto ky)
         => boLoc.TuNgay == boLoc.DenNgay ? ky
             : throw new Pos.Domain.Exceptions.BusinessRuleViolationException("Chọn một ngày cho báo cáo cuối ngày.");
 
     protected override Task<DuLieuCuoiNgay> TruyVanDuLieuNguonAsync(KhoangBaoCaoUtcDto ky, CancellationToken ct)
-        => work.ThucThiAsync(async () => new DuLieuCuoiNgay(
+        => work.ThucThiAsync(() => DocDuLieuAsync(ky, ct), ct);
+
+    private async Task<DuLieuCuoiNgay> DocDuLieuAsync(KhoangBaoCaoUtcDto ky, CancellationToken ct)
+        => new(
             await reports.LaySuKienAsync(ky.TuUtc, ky.DenUtc, ct),
-            await kho.LayTongHopChiNccTheoKyAsync(ky.TuUtc, ky.DenUtc, ct)), ct);
+            await kho.LayTongHopChiNccTheoKyAsync(ky.TuUtc, ky.DenUtc, ct));
 
     protected override DuLieuCuoiNgay TongHopSoLieu(DuLieuCuoiNgay duLieu)
     {

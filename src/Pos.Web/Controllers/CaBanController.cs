@@ -3,15 +3,14 @@ using Pos.Contracts;
 using Pos.Counter.Services;
 using Pos.Domain.Exceptions;
 using Pos.Domain.Interfaces;
-using Pos.Infrastructure.Repositories.Counter;
+using Pos.Web.Sql;
 using Pos.Web.ViewModels.CaBan;
 
 namespace Pos.Web.Controllers;
 
 [AutoValidateAntiforgeryToken]
 public sealed class CaBanController(IAuthorizationService auth, ShiftCashService cash, IUnitOfWork work,
-    ICaBanRepository shifts, ICounterReportRepository reports, IPhieuThuChiRepository vouchers,
-    IHoaDonRepository invoices, ITaiKhoanRepository accounts, SqlCounterLookupRepository lookup,
+    ICaBanRepository shifts, ITaiKhoanRepository accounts, SoQuyQuery soQuy,
     TimeProvider clock, TimeZoneInfo zone) : QuayDemoController(auth)
 {
     [HttpGet]
@@ -67,7 +66,7 @@ public sealed class CaBanController(IAuthorizationService auth, ShiftCashService
             if (xemSoQuy && locHopLe && (maChon is null || chon is not null))
             {
                 var maCaDuocXem = maChon is null ? duocXem.Keys.ToHashSet() : new HashSet<string> { chon!.MaCa };
-                so = await LayDongQuyAsync(locTu, locDen, maCaDuocXem, loc.PhuongThuc, ct,
+                so = await soQuy.LayDongQuyAsync(locTu, locDen, maCaDuocXem, loc.PhuongThuc, ct,
                     xemQuyCuaHang: quanLy && maChon is null);
             }
             if (!xemSoQuy && chon is not null)
@@ -75,7 +74,7 @@ public sealed class CaBanController(IAuthorizationService auth, ShiftCashService
                 var c = duocXem[chon.MaCa];
                 banGiao = new(c.TienMatDauCa, c.TienDuKienKhiChot, c.TienThucDem,
                     c.LucDong is { } dong ? Local(dong) : null);
-                dongCa = await LayDongQuyAsync(c.LucMo, MocCuoiSql, [c.MaCa], "TienMat", ct);
+                dongCa = await soQuy.LayDongQuyAsync(c.LucMo, MocCuoiSql, [c.MaCa], "TienMat", ct);
             }
             return View($"~/Views/nv_CaBanThuChi/{view}.cshtml", new CaBanSqlViewModel(loc, ca.ToArray(), lichSu,
                 chon, banGiao, so, dongCa,
@@ -134,50 +133,6 @@ public sealed class CaBanController(IAuthorizationService auth, ShiftCashService
                 return StatusCode(TrangThaiLoi(loi), new { message = loi.Message });
             }
         }, ct, json: true, vaiTro: vaiTro);
-
-    private async Task<DongQuyViewModel[]> LayDongQuyAsync(DateTime tu, DateTime den, HashSet<string> ca,
-        string? phuongThuc, CancellationToken ct, bool xemQuyCuaHang = false)
-    {
-        if (ca.Count == 0 && !xemQuyCuaHang)
-            return [];
-
-        bool DuocChon(string maCa, string phuongThucDong) => ca.Contains(maCa)
-            && (phuongThuc is null || phuongThuc == phuongThucDong);
-        var dong = new List<DongQuyViewModel>();
-        foreach (var e in await reports.LaySuKienAsync(tu, den, ct))
-        {
-            if (e.PhuongThuc is not { } pt || !DuocChon(e.MaCa, pt))
-                continue;
-            var nguon = pt == "TienMat" && e.Loai is not ("ThuQuy" or "ChiQuy") ? "KetCa" : "QuyCuaHang";
-            var luc = Local(e.LucUtc);
-            switch (e.Loai)
-            {
-                case "ThuBan":
-                    dong.Add(new(e.MaCa, luc, e.MaChungTu, "Thu bán", nguon, pt, e.SoTien));
-                    break;
-                case "HoanTra":
-                    dong.Add(new(e.MaCa, luc, e.MaChungTu, "Hoàn trả", nguon, pt, -e.SoTien));
-                    break;
-                case "DaoThanhToan":
-                    var hoaDon = await invoices.LayTheoMaAsync(e.MaChungTu, ct);
-                    dong.Add(new(e.MaCa, luc, e.MaChungTu, "Đảo hủy", nguon, pt, -e.SoTien,
-                        hoaDon?.LyDoHuy ?? "", MaNguoiLapHoaDon: hoaDon?.MaNguoiLap));
-                    break;
-                case "ThuKet" or "ChiKet" or "ThuQuy" or "ChiQuy":
-                    var phieu = await vouchers.LayTheoMaAsync(e.MaChungTu, ct);
-                    var thu = e.Loai is "ThuKet" or "ThuQuy";
-                    dong.Add(new(e.MaCa, luc, e.MaChungTu, thu ? "Thu riêng" : "Chi riêng", nguon, pt,
-                        thu ? e.SoTien : -e.SoTien, phieu?.LyDo ?? "", phieu?.SoChungTuKemTheo));
-                    break;
-            }
-        }
-        foreach (var e in await lookup.LayChiNccAsync(tu, den, xemQuyCuaHang, ct))
-            if (e.MaCa is { } maCa ? DuocChon(maCa, e.PhuongThuc)
-                : xemQuyCuaHang && e.Nguon == "QuyCuaHang" && (phuongThuc is null || phuongThuc == e.PhuongThuc))
-                dong.Add(new(e.MaCa ?? "", Local(e.LucUtc), e.Ma, "Trả nhà cung cấp", e.Nguon, e.PhuongThuc,
-                    -e.SoTien, "Thanh toán phiếu nhập", e.MaPhieuNhap));
-        return dong.OrderByDescending(d => d.Luc).ThenBy(d => d.Ma, StringComparer.Ordinal).ToArray();
-    }
 
     private DateTime Local(DateTime luc) => GioDiaPhuong(luc, zone);
 }

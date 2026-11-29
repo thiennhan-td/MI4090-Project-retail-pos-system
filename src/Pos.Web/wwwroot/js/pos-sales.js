@@ -597,7 +597,7 @@
             setError(confirm ? paymentError : saveActionError, "Số tiền thanh toán phải là số nguyên VND không âm.");
             return null;
         }
-        if (payment.cashAlloc > 0 && (payment.cashGiven.empty || payment.cashGiven.value < payment.cashAlloc)) {
+        if (confirm && payment.cashAlloc > 0 && (payment.cashGiven.empty || payment.cashGiven.value < payment.cashAlloc)) {
             setError(cashGivenError, `Tiền mặt khách đưa phải lớn hơn hoặc bằng tiền mặt phân bổ (${formatMoney(payment.cashAlloc)}).`);
             return null;
         }

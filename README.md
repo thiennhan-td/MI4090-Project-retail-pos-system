@@ -14,6 +14,8 @@ dotnet run --project src/Pos.Web
 
 Chọn mật khẩu ở lời nhắc ẩn cho `quanly`, `kho`, `thungan1` và `thungan2`. Seed giữ các tài khoản ở trạng thái chưa nhận mật khẩu nếu bỏ `-PrepareLogin`. Script tạo schema, nạp 235 bản ghi mẫu và áp dụng migration trước khi đưa database mới vào sử dụng. Dừng Web ở cả hai máy trước khi dùng `-Replace` để thay dữ liệu của một database POS demo sẵn có.
 
+Khi dùng `-Replace`, script chuyển user có login SQL Server, thành viên vai trò và quyền đã cấp ở cấp database, schema, đối tượng hoặc cột sang database mới trước khi đổi tên. Chạy bằng tài khoản quản trị có thể đọc cấu hình quyền đầy đủ và chuyển quyền sở hữu database. Nếu gặp quyền hoặc tài khoản không thể chuyển, script dừng và giữ database cũ để quản trị viên kiểm tra.
+
 ### Hai máy dùng chung SQL Server
 
 1. Trên máy của bạn trong nhóm giữ database, cài **SQL Server Express Database Engine** và dùng SSMS hoặc `sqlcmd` để quản lý. Máy chạy Web chỉ cần .NET. [Tải SQL Server Express](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) · [Cài SSMS](https://learn.microsoft.com/en-us/ssms/install/install)

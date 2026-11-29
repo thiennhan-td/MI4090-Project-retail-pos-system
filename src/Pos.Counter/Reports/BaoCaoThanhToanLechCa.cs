@@ -2,7 +2,6 @@ using Pos.Contracts;
 using Pos.Contracts.Reports;
 using Pos.Counter.Services;
 using Pos.Domain.Constants;
-using Pos.Domain.Entities;
 using Pos.Domain.Exceptions;
 using Pos.Domain.Interfaces;
 
@@ -14,7 +13,7 @@ public sealed record BoLocThanhToanLechCaDto(DateOnly TuNgay, DateOnly DenNgay, 
 
 public sealed record KhoangThanhToanLechCa(DateTime TuUtc, DateTime DenUtc, string? MaCa, string? TrangThaiCa = null);
 
-public sealed record DuLieuThanhToanLechCa(IReadOnlyList<SuKienBanTra> SuKien, IReadOnlyList<CaBan> CaDaChot,
+public sealed record DuLieuThanhToanLechCa(IReadOnlyList<SuKienBanTra> SuKien, IReadOnlyList<DoiSoatCaBaoCao> DoiSoatCa,
     TongHopChiNccTrongKyDto ChiNcc, IReadOnlyList<IReadOnlyList<object?>>? Bang = null);
 
 public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneInfo muiGio,
@@ -45,7 +44,15 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
             TongHopChiNccTrongKyDto chiNcc;
             if (ky.TrangThaiCa is { } trangThai)
             {
-                ca = ca.Where(c => c.TrangThai == trangThai && (ky.MaCa is null || c.MaCa == ky.MaCa)).ToArray();
+                var caTheoMa = ca.ToDictionary(c => c.MaCa, StringComparer.Ordinal);
+                foreach (var ma in suKien.Select(s => s.MaCa).Distinct(StringComparer.Ordinal))
+                {
+                    if (!caTheoMa.ContainsKey(ma) && await caRepo.LayTheoMaAsync(ma, ct) is { } caGoc)
+                        caTheoMa.Add(ma, caGoc);
+                }
+                ca = caTheoMa.Values.Where(c => c.LucMo < ky.DenUtc &&
+                    (c.LucDong < ky.DenUtc ? TrangThaiChungTu.DaDong : TrangThaiChungTu.DangMo) == trangThai &&
+                    (ky.MaCa is null || c.MaCa == ky.MaCa)).ToArray();
                 var cacMa = ca.Select(c => c.MaCa).ToHashSet(StringComparer.Ordinal);
                 suKien = suKien.Where(s => cacMa.Contains(s.MaCa)).ToArray();
                 decimal chiTuKet = 0;
@@ -64,8 +71,9 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
             {
                 chiNcc = await kho.LayTongHopChiNccTheoKyAsync(ky.TuUtc, ky.DenUtc, ct);
             }
-            return new DuLieuThanhToanLechCa(suKien,
-                ca.Where(c => c.LucDong >= ky.TuUtc && c.LucDong < ky.DenUtc).ToArray(), chiNcc);
+            var caDoiSoat = ca.Where(c => c.LucDong is null || c.LucDong >= ky.TuUtc).ToArray();
+            var doiSoat = await DoiSoatCaBaoCao.DocAsync(caDoiSoat, new(ky.TuUtc, ky.DenUtc), suKien, reports, ct);
+            return new DuLieuThanhToanLechCa(suKien, doiSoat, chiNcc);
         }, ct);
 
     protected override DuLieuThanhToanLechCa TongHopSoLieu(DuLieuThanhToanLechCa duLieu)
@@ -82,13 +90,14 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
                 Tong("ThuBan"), Tong("HoanTra"), Tong("DaoThanhToan"), Tong("ThuKet") + Tong("ThuQuy"),
                 Tong("ChiKet") + Tong("ChiQuy"), chiNcc, null, null, null, null]);
         }
-        foreach (var ca in duLieu.CaDaChot)
+        foreach (var dong in duLieu.DoiSoatCa)
         {
-            bang.Add([ca.MaCa, null, null, null, null, null, null,
-                ca.TienMatDauCa, ca.TienDuKienKhiChot, ca.TienThucDem, ca.ChenhLech]);
+            bang.Add([dong.Ca.MaCa, null, null, null, null, null, null,
+                dong.Ca.TienMatDauCa, dong.TienDuKien, dong.DaDong ? dong.Ca.TienThucDem : null,
+                dong.DaDong ? dong.Ca.ChenhLech : null]);
         }
         bang.Add(["Tổng chênh lệch", null, null, null, null, null, null, null, null, null,
-            duLieu.CaDaChot.Sum(ca => ca.ChenhLech ?? 0m)]);
+            duLieu.DoiSoatCa.Where(dong => dong.DaDong).Sum(dong => dong.Ca.ChenhLech ?? 0m)]);
         return duLieu with { Bang = bang };
     }
 

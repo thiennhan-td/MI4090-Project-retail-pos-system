@@ -106,7 +106,7 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
             || (req.CheDoThanhToan == "TienMat" && khoan > 0) || (req.CheDoThanhToan == "ChuyenKhoan" && mat > 0))
             return Loi("payment", "Kiểm tra phương thức và số tiền thanh toán.");
 
-        if (mat > 0 && (dua is null || dua < mat))
+        if (xacNhan && mat > 0 && (dua is null || dua < mat))
             return Loi("cash-given", "Tiền mặt khách đưa phải đủ số tiền mặt phân bổ.");
 
         var thanhToan = new List<ThanhToanNhapDto>();
@@ -312,6 +312,9 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
         }
         var tienMat = h.ThanhToanBans.Where(t => t.PhuongThuc == "TienMat").Sum(t => t.SoTienThanhToan);
         var khoan = h.ThanhToanBans.Where(t => t.PhuongThuc == "ChuyenKhoan").Sum(t => t.SoTienThanhToan);
+        var tongTien = h.TinhGiaTriAnhHuong();
+        var conThieuTienMat = h.TrangThai == "Nhap" && tienMat == 0 && khoan > 0 && khoan < tongTien;
+        var tienMatDuKien = conThieuTienMat ? tongTien - khoan : tienMat;
         return new()
         {
             MaHoaDon = h.MaHoaDon, MaCa = h.MaCa, MaNguoiLap = h.MaNguoiLap,
@@ -320,11 +323,11 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
             LucHuy = h.LucHuy is { } huy ? Local(huy) : null, TrangThai = h.TrangThai, MaCaDao = h.MaCaDao,
             TenNguoiHuy = h.MaNguoiHuy is { } nguoi ? await TenAsync(nguoi, ct) : null, LyDoHuy = h.LyDoHuy,
             CoPhieuTraHieuLuc = chiTiet && await returns.CoPhieuTraHieuLucAsync(h.MaHoaDon, ct),
-            PhienBan = PhienBanNhap.CuaHoaDon(h), TongTienHang = h.TinhGiaTriAnhHuong(),
+            PhienBan = PhienBanNhap.CuaHoaDon(h), TongTienHang = tongTien,
             DongBans = dong, ThanhToans = h.ThanhToanBans,
             ThanhToanNhap = h.ThanhToanBans.Count == 0 ? null : new(
-                tienMat > 0 && khoan > 0 ? "HonHop" : khoan > 0 ? "ChuyenKhoan" : "TienMat",
-                tienMat, h.ThanhToanBans.Sum(t => t.TienKhachDua ?? 0), khoan)
+                tienMatDuKien > 0 && khoan > 0 ? "HonHop" : khoan > 0 ? "ChuyenKhoan" : "TienMat",
+                tienMatDuKien, conThieuTienMat ? null : h.ThanhToanBans.Sum(t => t.TienKhachDua ?? 0), khoan)
         };
     }
 

@@ -304,6 +304,48 @@ public sealed class CounterReviewTests
         Assert.Equal(-2_000m, result.Dong[3][10]);
     }
 
+    [Theory]
+    [InlineData("DaDong", 0, 20_000)]
+    [InlineData("DangMo", 50_000, 0)]
+    public async Task BaoCaoLechCa_LocTheoCuoiKyVaGiuDaoTuCaDaDongTruocKy(string trangThai,
+        int thuTienMat, int daoChuyenKhoan)
+    {
+        var f = new CounterFixture();
+        var tu = Luc.Date;
+        var den = tu.AddDays(1);
+        var caCu = new CaBan("CA-CU", Actor, tu.AddDays(-1), 100_000m);
+        caCu.Dong(Actor, tu.AddHours(-1), 100_000m, 100_000m);
+        var caTrongKy = new CaBan(MaCa, Actor, Luc, 100_000m);
+        caTrongKy.Dong(Actor, den.AddHours(1), 150_000m, 150_000m);
+        f.Ca.Setup(r => r.LayTrongKyAsync(tu, den, default)).ReturnsAsync(new[] { caTrongKy });
+        f.Ca.Setup(r => r.LayTheoMaAsync(caCu.MaCa, default)).ReturnsAsync(caCu);
+        f.BaoCao.Setup(r => r.LaySuKienAsync(tu, den, default)).ReturnsAsync(new SuKienBanTra[]
+        {
+            new(Luc, "HD-CU", caCu.MaCa, "DaoThanhToan", null, 0, 20_000m, PhuongThucThanhToan.ChuyenKhoan),
+            new(Luc, MaHoaDon, MaCa, "ThuBan", null, 0, 50_000m, PhuongThucThanhToan.TienMat)
+        });
+        var report = new BaoCaoThanhToanLechCa(f.Auth.Object, TimeZoneInfo.Utc, f.BaoCao.Object, f.Ca.Object,
+            f.BaoCaoKho.Object, f.Work.Object);
+        var ngay = DateOnly.FromDateTime(Luc);
+
+        var result = await report.ThucThiAsync(new BoLocThanhToanLechCaDto(ngay, ngay, TrangThaiCa: trangThai), Actor, default);
+
+        Assert.Equal((decimal)thuTienMat, result.Dong[0][1]);
+        Assert.Equal((decimal)daoChuyenKhoan, result.Dong[1][3]);
+        if (trangThai == "DangMo")
+        {
+            Assert.Equal(4, result.Dong.Count);
+            Assert.Equal(MaCa, result.Dong[2][0]);
+            Assert.Equal(150_000m, result.Dong[2][8]);
+            Assert.Null(result.Dong[2][9]);
+            Assert.Null(result.Dong[2][10]);
+        }
+        else
+        {
+            Assert.Equal(3, result.Dong.Count);
+        }
+    }
+
     private static void LuuKetQua(CounterFixture f)
     {
         var store = new Dictionary<string, KetQuaYeuCauQuay>();

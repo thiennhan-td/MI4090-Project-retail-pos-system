@@ -28,7 +28,8 @@ public sealed class BaoCaoBanTra(IAuthorizationService auth, TimeZoneInfo muiGio
         {
             var rows = await reports.LaySuKienAsync(loc.Ky.TuUtc, loc.Ky.DenUtc, ct);
             return new DuLieuBaoCaoBanTra(rows.Where(row => row.MaHang is not null &&
-                (string.IsNullOrWhiteSpace(loc.MaHang) || row.MaHang == loc.MaHang)).ToArray());
+                (string.IsNullOrWhiteSpace(loc.MaHang) ||
+                    string.Equals(row.MaHang, loc.MaHang, StringComparison.OrdinalIgnoreCase))).ToArray());
         }, ct);
 
     protected override DuLieuBaoCaoBanTra TongHopSoLieu(DuLieuBaoCaoBanTra duLieu)

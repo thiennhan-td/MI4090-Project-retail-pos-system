@@ -38,6 +38,7 @@ public static class PosSqlRegistration
         services.AddScoped<IPhieuThuChiRepository, SqlPhieuThuChiRepository>();
         services.AddScoped<ICounterReportRepository, SqlCounterReportRepository>();
         services.AddScoped<SqlCounterLookupRepository>();
+        services.AddScoped<SoQuyQuery>();
         services.AddScoped<ICounterRequestRepository, SqlCounterRequestRepository>();
         services.AddScoped<ICounterAuthorizationRepository, SqlCounterAuthorizationRepository>();
         services.AddScoped<SqlPhieuNhapRepository>();

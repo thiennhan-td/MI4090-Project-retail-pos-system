@@ -72,6 +72,8 @@ try {
         Invoke-PosSql master @('-Q', "ALTER DATABASE [$stage] MODIFY NAME = [$Database];")
     }
     else {
+        $copySecurity = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'CopyDemoDatabaseSecurity.sql') -Raw).
+            Replace('__SOURCE_DATABASE__', $Database).Replace('__STAGE_DATABASE__', $stage)
         $promote = @"
 DECLARE @ketQua int, @singleUser bit = 0;
 EXEC @ketQua = sys.sp_getapplock @Resource = N'POS:DemoReset:$Database',
@@ -82,6 +84,7 @@ BEGIN TRY
     BEGIN
         IF OBJECT_ID(N'$Database.dbo.BienDongKho', N'U') IS NULL
             THROW 50032, 'Existing database is not a POS demo database.', 1;
+        $copySecurity
         ALTER DATABASE [$Database] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
         SET @singleUser = 1;
         ALTER DATABASE [$Database] MODIFY NAME = [$backup];

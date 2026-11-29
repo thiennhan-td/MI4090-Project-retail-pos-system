@@ -9,12 +9,14 @@ using Pos.Web.Demo;
 
 namespace Pos.Web.Sql;
 
-public sealed class PosCookieEvents(AuthService auth) : CookieAuthenticationEvents
+public sealed class PosCookieEvents(AuthService auth, PhienDangNhapService sessions) : CookieAuthenticationEvents
 {
     public override async Task ValidatePrincipal(CookieValidatePrincipalContext context)
     {
         var id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-        var current = string.IsNullOrEmpty(id)
+        var session = context.Principal?.FindFirstValue(PosIdentity.Session);
+        var current = string.IsNullOrEmpty(id) || string.IsNullOrEmpty(session)
+            || !await sessions.ConHieuLucAsync(session, id, context.HttpContext.RequestAborted)
             ? null : await auth.LayDanhTinhHienTaiAsync(id, context.HttpContext.RequestAborted);
         if (current is null || !string.Equals(context.Principal?.FindFirstValue(PosIdentity.Stamp),
             current.DauXacThuc, StringComparison.Ordinal))
@@ -24,7 +26,7 @@ public sealed class PosCookieEvents(AuthService auth) : CookieAuthenticationEven
             return;
         }
 
-        context.ReplacePrincipal(PosIdentity.Create(current, includePermissions: true));
+        context.ReplacePrincipal(PosIdentity.Create(current, session!, includePermissions: true));
     }
 }
 
@@ -32,15 +34,17 @@ internal static class PosIdentity
 {
     private const string Permission = "pos_permission";
     internal const string Stamp = "pos_credential_stamp";
+    internal const string Session = "pos_session";
 
-    public static ClaimsPrincipal Create(DanhTinhPosDto account, bool includePermissions = false)
+    public static ClaimsPrincipal Create(DanhTinhPosDto account, string session, bool includePermissions = false)
     {
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, account.MaTaiKhoan),
             new(ClaimTypes.Name, account.HoTen),
             new(ClaimTypes.Role, account.MaVaiTro),
-            new(Stamp, account.DauXacThuc)
+            new(Stamp, account.DauXacThuc),
+            new(Session, session)
         };
         if (includePermissions)
             claims.AddRange(account.Quyen.Select(value => new Claim(Permission, value)));

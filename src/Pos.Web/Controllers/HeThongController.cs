@@ -12,7 +12,7 @@ using Pos.Web.ViewModels.Kho;
 namespace Pos.Web.Controllers;
 
 [Authorize, AutoValidateAntiforgeryToken]
-public sealed class HeThongController(AuthService auth, TaiKhoanService accounts) : Controller
+public sealed class HeThongController(AuthService auth, TaiKhoanService accounts, PhienDangNhapService sessions) : Controller
 {
     private string Actor => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -34,7 +34,8 @@ public sealed class HeThongController(AuthService auth, TaiKhoanService accounts
                 var account = await auth.DangNhapAsync(form.TenDangNhap, form.MatKhau, ct);
                 if (account is not null)
                 {
-                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, PosIdentity.Create(account));
+                    var session = await sessions.TaoAsync(account.MaTaiKhoan, ct);
+                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, PosIdentity.Create(account, session));
                     if (Url.IsLocalUrl(form.TroVe))
                         return LocalRedirect(form.TroVe!);
                     if (account.Quyen.Contains("NHAP_TRA_CUU"))
@@ -60,8 +61,10 @@ public sealed class HeThongController(AuthService auth, TaiKhoanService accounts
     }
 
     [HttpPost]
-    public async Task<IActionResult> DangXuat()
+    public async Task<IActionResult> DangXuat(CancellationToken ct)
     {
+        if (User.FindFirstValue(PosIdentity.Session) is { } session)
+            await sessions.ThuHoiAsync(session, Actor, ct);
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction(nameof(DangNhap));
     }

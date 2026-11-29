@@ -50,6 +50,8 @@ public static class PosSqlRegistration
 
         services.AddSingleton<IMatKhauHasher, Pbkdf2PasswordHasher>();
         services.AddScoped<AuthService>();
+        services.AddScoped<IPhienDangNhapRepository, SqlPhienDangNhapRepository>();
+        services.AddScoped<PhienDangNhapService>();
         services.AddScoped<TaiKhoanService>();
         services.AddScoped<IAuthorizationService, AuthorizationService>();
         services.AddScoped<ICatalogQueryService, CatalogQueryService>();

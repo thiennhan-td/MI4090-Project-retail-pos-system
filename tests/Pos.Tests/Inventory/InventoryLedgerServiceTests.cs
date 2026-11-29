@@ -27,6 +27,18 @@ public sealed class InventoryLedgerServiceTests
     }
 
     [Fact]
+    public async Task KhoaTruocBan_YeuCauTransactionVaKhoaMaTangDanKhongLap()
+    {
+        var locks = new List<string>();
+        _danhMuc.Setup(r => r.KhoaMatHangAsync(It.IsAny<string>(), default))
+            .Callback((string ma, CancellationToken _) => locks.Add(ma)).Returns(Task.CompletedTask);
+        await TaoService().KhoaMatHangBanAsync(["MH-Z", "MH-A", "MH-A"], default);
+        Assert.Equal(new[] { "MH-A", "MH-Z" }, locks);
+        _bienDong.SetupGet(r => r.CoGiaoDich).Returns(false);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => TaoService().KhoaMatHangBanAsync(["MH-Z"], default));
+    }
+
+    [Fact]
     public async Task XuatBan_KhoaHangTheoMaVaKiemTongCacDongTruocKhiGhi()
     {
         var locks = new List<string>();

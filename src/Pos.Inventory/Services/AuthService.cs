@@ -40,7 +40,7 @@ public sealed class AuthService(IQuanTriTaiKhoanRepository repository, IMatKhauH
     public async Task<DanhTinhPosDto?> LayDanhTinhHienTaiAsync(string maTaiKhoan, CancellationToken ct)
     {
         var hoSo = await repository.LayHoSoDangNhapAsync(maTaiKhoan, ct);
-        return hoSo is null ? null : TaoDanhTinh(hoSo);
+        return hoSo?.TaiKhoan.TrangThai != TrangThaiChungTu.HoatDong ? null : TaoDanhTinh(hoSo);
     }
 
     private static DanhTinhPosDto TaoDanhTinh(HoSoDangNhap hoSo)

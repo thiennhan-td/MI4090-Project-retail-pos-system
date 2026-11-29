@@ -1,5 +1,35 @@
 # Cơ sở dữ liệu POS
 
+## Nâng cấp phiên đăng nhập và chống trùng nhập kho
+
+Trước khi chạy bản Web có thu hồi phiên, chạy `Migrations/003_PhienDangNhap.sql` trên CSDL đích.
+Script tạo bảng kỹ thuật `PhienDangNhap`, dùng collation BIN2 tương ứng khóa tài khoản và có thể chạy lại.
+Cookie cũ chưa có mã phiên sẽ yêu cầu đăng nhập lại. Đăng xuất chỉ thu hồi phiên hiện tại; các phiên khác
+của cùng tài khoản tiếp tục dùng được. Tài khoản ứng dụng cần SELECT, INSERT và UPDATE trên bảng phiên.
+
+Luồng lập nháp nhập kho hiện bắt buộc `maYeuCau` từ form tới `PurchaseService.LapNhapAsync`.
+`04_CounterRequests.sql` phải được áp dụng cả ở máy Kho: bảng kỹ thuật `YeuCauGhiQuay` được dùng chung
+để lưu kết quả chống trùng, phân biệt theo thao tác/tài khoản/mã yêu cầu. Không phát sinh bảng nghiệp vụ mới.
+Repository chống trùng phải dùng cùng `SqlUnitOfWork` với phiếu nhập. Giữ nguyên mã khi gửi lại;
+chỉ tạo mã mới khi người dùng chủ ý lập phiếu khác.
+
+Thứ tự nâng cấp (thay `POS_TARGET_DB` bằng CSDL đã chọn, không chạy seed lên CSDL có dữ liệu):
+
+```powershell
+foreach ($script in 'Database/04_CounterRequests.sql',
+    'Database/Migrations/001_DongKiemLucDem.sql',
+    'Database/Migrations/002_NhaCungCapHoatDong.sql',
+    'Database/Migrations/003_PhienDangNhap.sql') {
+    sqlcmd -S $env:POS_SQL_SERVER -d POS_TARGET_DB -E -b -f 65001 -i $script
+    if ($LASTEXITCODE -ne 0) { throw "Migration failed: $script" }
+}
+```
+
+Ví dụ dùng Windows Authentication; với SQL Authentication, dùng `-U` và nhập mật khẩu qua cơ chế bảo mật
+của môi trường. Không lưu mật khẩu trong script hoặc Git. Khởi tạo mới chạy `01_Schema.sql`, `02_SeedData.sql`
+trên CSDL trống rồi toàn bộ script nâng cấp bên trên. `03_ResetDatabase.ps1` và SQL integration đã được
+cập nhật để áp dụng migration 003 khi khởi tạo CSDL riêng.
+
 Khi chạy backend Quầy Chặng 2, chạy thêm `04_CounterRequests.sql` sau `01_Schema.sql` trên cùng CSDL, cả với CSDL đã cài từ trước. Script tạo bảng kỹ thuật `YeuCauGhiQuay` để lưu kết quả gửi lại trong cùng giao dịch với chứng từ. Số 21 bảng nghiệp vụ bên dưới áp dụng cho schema gốc.
 
 Khi tích hợp Web, đăng ký `ICounterRequestRepository` bằng `SqlCounterRequestRepository` dùng chung `SqlUnitOfWork` với các repository ghi chứng từ. Gửi lại cùng `maYeuCau` và nội dung nếu chưa nhận được kết quả. `lucUtc` do tầng gọi cấp ở máy chủ và không dùng để phân biệt hai lần gửi. Màn xác nhận bán và sửa/xác nhận trả cần giữ phiên bản được tính từ chứng từ đã hiển thị bằng `PhienBanNhap`.

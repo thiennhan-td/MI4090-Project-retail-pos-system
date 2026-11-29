@@ -61,7 +61,7 @@ try {
     Invoke-PosSql master @('-Q', "CREATE DATABASE [$stage];")
     $stagingCreated = $true
 
-    foreach ($file in '01_Schema.sql', '02_SeedData.sql', '04_CounterRequests.sql', 'Migrations/001_DongKiemLucDem.sql', 'Migrations/002_NhaCungCapHoatDong.sql') {
+    foreach ($file in '01_Schema.sql', '02_SeedData.sql', '04_CounterRequests.sql', 'Migrations/001_DongKiemLucDem.sql', 'Migrations/002_NhaCungCapHoatDong.sql', 'Migrations/003_PhienDangNhap.sql') {
         Invoke-PosSql $stage @('-i', (Join-Path $PSScriptRoot $file))
     }
     foreach ($entry in $bootstrap.GetEnumerator()) {

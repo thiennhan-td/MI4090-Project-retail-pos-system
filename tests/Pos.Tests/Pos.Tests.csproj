@@ -20,11 +20,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\Database\01_Schema.sql;..\..\Database\02_SeedData.sql;..\..\Database\04_CounterRequests.sql;..\..\Database\Migrations\001_DongKiemLucDem.sql;..\..\Database\Migrations\002_NhaCungCapHoatDong.sql"
+    <None Include="..\..\Database\01_Schema.sql;..\..\Database\02_SeedData.sql;..\..\Database\04_CounterRequests.sql;..\..\Database\Migrations\001_DongKiemLucDem.sql;..\..\Database\Migrations\002_NhaCungCapHoatDong.sql;..\..\Database\Migrations\003_PhienDangNhap.sql"
           Link="Database\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\Pos.Web\Pos.Web.csproj" />
     <ProjectReference Include="..\..\src\Pos.Domain\Pos.Domain.csproj" />
     <ProjectReference Include="..\..\src\Pos.Contracts\Pos.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Pos.Counter\Pos.Counter.csproj" />

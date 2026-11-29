@@ -18,18 +18,23 @@ public sealed record LichSuTraNhaCungCapDto(decimal DaTra, decimal DuNo, IReadOn
 
 public sealed class PurchaseService(IPhieuNhapRepository phieuNhapRepo, IDanhMucRepository danhMucRepo,
     IQuanTriTaiKhoanRepository taiKhoanRepo, IAuthorizationService auth, IShiftCashService shiftCash,
-    IGhiBienDongKhoNoiBo ledger, IUnitOfWork work, TimeProvider? dongHo = null)
+    IGhiBienDongKhoNoiBo ledger, IUnitOfWork work, ICounterRequestRepository requests, TimeProvider? dongHo = null)
 {
     private const string NhanVienKho = "NhanVienKho";
     private const string QuanLy = "QuanLy";
     private readonly TimeProvider _dongHo = dongHo ?? TimeProvider.System;
 
     public async Task<PhieuNhapDto> LapNhapAsync(string maTaiKhoan, string maNhaCungCap, DateOnly? hanThanhToan,
-        IReadOnlyList<DuLieuDongNhapDto> dongNhaps, CancellationToken ct = default)
+        IReadOnlyList<DuLieuDongNhapDto> dongNhaps, string maYeuCau, CancellationToken ct = default)
     {
         await KiemTraQuyenAsync(maTaiKhoan, MaQuyenPos.NHAP_LAP_NHAP, ct);
         var dongs = dongNhaps.ToArray();
-        return await InventoryTransaction.ChayAsync(work, async () =>
+        return await InventoryTransaction.ChayAsync(work, () => PurchaseRequest.GhiMotLanAsync(requests,
+            maTaiKhoan, maYeuCau, new { maNhaCungCap, hanThanhToan, Dongs = dongs.Select(d => new
+            {
+                d.MaHang, d.SoLuongNhap,
+                DonGiaNhap = d.DonGiaNhap.ToString("G29", System.Globalization.CultureInfo.InvariantCulture)
+            }).ToArray() }, async () =>
         {
             await KiemTraDanhMucAsync(maNhaCungCap, dongs, ct);
             var maPhieuNhap = await phieuNhapRepo.SinhMaPhieuNhapAsync(ct);
@@ -37,7 +42,7 @@ public sealed class PurchaseService(IPhieuNhapRepository phieuNhapRepo, IDanhMuc
             phieu.LuuNhap(maNhaCungCap, hanThanhToan, await TaoDongsAsync(phieu, dongs, ct));
             await phieuNhapRepo.ThemAsync(phieu, ct);
             return ToDto(phieu);
-        }, ct);
+        }, ct), ct);
     }
 
     public async Task<PhieuNhapDto> SuaNhapAsync(string maPhieuNhap, string maTaiKhoan, string phienBan,

@@ -1149,3 +1149,5 @@ a.pos-nav-item.is-active {
     color: #067647;
     font-weight: 700;
 }
+.pos-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
+.pos-pagination > span { flex-basis: 100%; }

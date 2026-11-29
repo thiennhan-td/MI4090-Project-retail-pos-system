@@ -5,6 +5,9 @@ namespace Pos.Web.ViewModels.BanHang;
 
 public sealed class TraCuuHoaDonViewModel
 {
+    public int Trang { get; init; } = 1;
+    public int TongSo { get; init; }
+    public int TongTrang => Math.Max(1, (int)Math.Ceiling(TongSo / 20d));
     public string? MaHoaDon { get; init; }
     public DateOnly? TuNgay { get; init; }
     public DateOnly? DenNgay { get; init; }
@@ -26,6 +29,7 @@ public sealed class TraCuuHoaDonViewModel
 
 public sealed class HuyHoaDonRequestViewModel
 {
+    public int Trang { get; init; } = 1;
     [Required, StringLength(32)]
     public string MaHoaDon { get; init; } = string.Empty;
 

@@ -1,5 +1,4 @@
 using Moq;
-using Pos.Contracts;
 using Pos.Contracts.Reports;
 using Pos.Counter.Reports;
 using Pos.Domain.Constants;
@@ -26,7 +25,7 @@ public sealed class CounterReportTests
         IBaoCaoNghiepVu baoCao = quyen switch
         {
             MaQuyenPos.BC_CUOI_NGAY => new BaoCaoTongHopCuoiNgay(f.Auth.Object, MuiGio, f.BaoCao.Object,
-                f.BaoCaoKho.Object, f.Work.Object, f.Ca.Object),
+                f.BaoCaoKho.Object, f.Work.Object, f.Ca.Object, Mock.Of<IChiNccSoQuyRepository>()),
             MaQuyenPos.BC_BAN_TRA => new BaoCaoBanTra(f.Auth.Object, MuiGio, f.BaoCao.Object, f.Work.Object),
             _ => new BaoCaoThanhToanLechCa(f.Auth.Object, MuiGio, f.BaoCao.Object, f.Ca.Object,
                 f.BaoCaoKho.Object, f.Work.Object)
@@ -71,30 +70,44 @@ public sealed class CounterReportTests
     }
 
     [Fact]
-    public async Task BaoCaoCuoiNgay_GiuChungTuVaDoiSoatCaTheoCuoiNgay()
+    public async Task BaoCaoCuoiNgay_DungMotLanDocChiNccChoTongHopChiTietVaDoiSoat()
     {
         var f = new CounterFixture();
         var tu = Luc.Date;
         var den = tu.AddDays(1);
-        var ca = new CaBan(MaCa, Actor, Luc, 100_000m);
+        var lucMo = tu.AddHours(-2);
+        var ca = new CaBan(MaCa, Actor, lucMo, 100_000m);
         ca.Dong(Actor, den.AddHours(1), 200_000m, 200_000m);
         f.Ca.Setup(r => r.LayTrongKyAsync(tu, den, default)).ReturnsAsync(new[] { ca });
-        f.BaoCao.Setup(r => r.LaySuKienAsync(tu, den, default)).ReturnsAsync(new SuKienBanTra[]
+        var suKien = new SuKienBanTra[]
         {
             new(Luc, MaHoaDon, MaCa, "Ban", "MH-1", 2, 50_000m, null),
             new(Luc, MaHoaDon, MaCa, "ThuBan", null, 0, 50_000m, PhuongThucThanhToan.TienMat)
+        };
+        f.BaoCao.Setup(r => r.LaySuKienAsync(tu, den, default)).ReturnsAsync(suKien);
+        f.BaoCao.Setup(r => r.LaySuKienAsync(lucMo, den, default)).ReturnsAsync(suKien);
+        var chiNcc = new Mock<IChiNccSoQuyRepository>(MockBehavior.Strict);
+        chiNcc.Setup(r => r.LayChiNccAsync(lucMo, den, true, default)).ReturnsAsync(new ChiNhaCungCapSoQuy[]
+        {
+            new("NCC-HOM-TRUOC", MaCa, lucMo.AddHours(1), NguonQuy.KetCa, PhuongThucThanhToan.TienMat, 5_000m, "PN-1"),
+            new("NCC-1", MaCa, Luc, NguonQuy.KetCa, PhuongThucThanhToan.TienMat, 10_000m, "PN-2"),
+            new("NCC-2", null, Luc, NguonQuy.QuyCuaHang, PhuongThucThanhToan.TienMat, 20_000m, "PN-3"),
+            new("NCC-3", null, Luc, NguonQuy.QuyCuaHang, PhuongThucThanhToan.ChuyenKhoan, 30_000m, "PN-4")
         });
-        f.BaoCao.Setup(r => r.TinhChiNccTuKetTrongKyAsync(MaCa, Luc, den, default)).ReturnsAsync(10_000m);
-        f.BaoCaoKho.Setup(r => r.LayTongHopChiNccTheoKyAsync(tu, den, default))
-            .ReturnsAsync(new TongHopChiNccTrongKyDto(10_000m, 0m, 0m));
         var baoCao = new BaoCaoTongHopCuoiNgay(f.Auth.Object, TimeZoneInfo.Utc, f.BaoCao.Object,
-            f.BaoCaoKho.Object, f.Work.Object, f.Ca.Object);
+            f.BaoCaoKho.Object, f.Work.Object, f.Ca.Object, chiNcc.Object);
 
         var ketQua = await baoCao.ThucThiChiTietAsync(new(Ngay, Ngay), Actor, default);
 
         Assert.Equal(MaHoaDon, Assert.Single(ketQua.ChungTu).MaChungTu);
+        Assert.Equal(new[] { "NCC-1", "NCC-2", "NCC-3" }, ketQua.ChiNcc.Select(c => c.Ma));
+        Assert.Equal(new[] { 10_000m, 20_000m, 30_000m }, ketQua.TongHop.Dong.Skip(9).Take(3).Select(r => (decimal)r[2]!));
         var doiSoat = Assert.Single(ketQua.Ca);
         Assert.False(doiSoat.DaDong);
-        Assert.Equal(140_000m, doiSoat.TienDuKien);
+        Assert.Equal(135_000m, doiSoat.TienDuKien);
+        chiNcc.Verify(r => r.LayChiNccAsync(lucMo, den, true, default), Times.Once);
+        f.BaoCaoKho.VerifyNoOtherCalls();
+        f.BaoCao.Verify(r => r.TinhChiNccTuKetTrongKyAsync(It.IsAny<string>(), It.IsAny<DateTime>(),
+            It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

@@ -89,8 +89,8 @@ public sealed class BaoCaoQuayController(IAuthorizationService auth, BaoCaoTongH
 
     private async Task<BangBaoCaoQuayViewModel> BangChungTuAsync(BaoCaoCuoiNgayChiTiet baoCao, CancellationToken ct)
     {
-        var dong = await DocAsync(work, () => soQuy.TaoDongQuyAsync(baoCao.ChungTu, baoCao.Ky.TuUtc,
-            baoCao.Ky.DenUtc, null, null, ct, xemQuyCuaHang: true), ct);
+        var dong = await DocAsync(work, () => soQuy.TaoDongQuyAsync(baoCao.ChungTu, baoCao.ChiNcc,
+            null, null, ct, xemQuyCuaHang: true), ct);
         return new("Chi tiết chứng từ trong ngày",
             ["Thời điểm", "Chứng từ", "Ca", "Nghiệp vụ", "Nguồn quỹ", "Phương thức", "Diễn giải", "Giá trị"],
             dong.OrderBy(s => s.Luc).ThenBy(s => s.Ma, StringComparer.Ordinal).Select(s => new object?[]

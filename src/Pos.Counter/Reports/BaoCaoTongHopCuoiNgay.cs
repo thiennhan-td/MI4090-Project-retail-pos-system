@@ -9,11 +9,12 @@ namespace Pos.Counter.Reports;
 public sealed record DuLieuCuoiNgay(IReadOnlyList<SuKienBanTra> SuKien, TongHopChiNccTrongKyDto ChiNcc,
     IReadOnlyList<IReadOnlyList<object?>>? Bang = null);
 
-public sealed record BaoCaoCuoiNgayChiTiet(KhoangBaoCaoUtcDto Ky, KetQuaBaoCaoDto TongHop,
-    IReadOnlyList<SuKienBanTra> ChungTu, IReadOnlyList<DoiSoatCaBaoCao> Ca);
+public sealed record BaoCaoCuoiNgayChiTiet(KetQuaBaoCaoDto TongHop, IReadOnlyList<SuKienBanTra> ChungTu,
+    IReadOnlyList<ChiNhaCungCapSoQuy> ChiNcc, IReadOnlyList<DoiSoatCaBaoCao> Ca);
 
 public sealed class BaoCaoTongHopCuoiNgay(IAuthorizationService auth, TimeZoneInfo muiGio,
-    ICounterReportRepository reports, IInventoryReportQueryService kho, IUnitOfWork work, ICaBanRepository caRepo)
+    ICounterReportRepository reports, IInventoryReportQueryService kho, IUnitOfWork work, ICaBanRepository caRepo,
+    IChiNccSoQuyRepository chiNccRepo)
     : BaoCaoTemplateBase<KhoangBaoCaoUtcDto, DuLieuCuoiNgay>(auth, muiGio)
 {
     public override string MaQuyenYeuCau => MaQuyenPos.BC_CUOI_NGAY;
@@ -25,9 +26,7 @@ public sealed class BaoCaoTongHopCuoiNgay(IAuthorizationService auth, TimeZoneIn
         var ky = TaoBoLocTruyVan(boLoc, await KiemTraVaChuanHoaKhoangNgayAsync(boLoc, maTaiKhoan, ct));
         return await work.ThucThiAsync(async () =>
         {
-            var duLieu = await DocDuLieuAsync(ky, ct);
-            var suKien = duLieu.SuKien;
-            var tongHop = ChuyenThanhBangXuat(TongHopSoLieu(duLieu));
+            var suKien = await reports.LaySuKienAsync(ky.TuUtc, ky.DenUtc, ct);
             var chungTu = suKien.Where(s => s.PhuongThuc is not null).ToArray();
             var caTheoMa = (await caRepo.LayTrongKyAsync(ky.TuUtc, ky.DenUtc, ct))
                 .ToDictionary(c => c.MaCa, StringComparer.Ordinal);
@@ -37,8 +36,17 @@ public sealed class BaoCaoTongHopCuoiNgay(IAuthorizationService auth, TimeZoneIn
                     caTheoMa.Add(maCa, ca);
             }
 
-            var doiSoat = await DoiSoatCaBaoCao.DocAsync(caTheoMa.Values, ky, suKien, reports, ct);
-            return new BaoCaoCuoiNgayChiTiet(ky, tongHop, chungTu, doiSoat);
+            var tuDoiSoat = DoiSoatCaBaoCao.LayMocDau(ky, caTheoMa.Values);
+            var chiNcc = await chiNccRepo.LayChiNccAsync(tuDoiSoat, ky.DenUtc, xemQuyCuaHang: true, ct);
+            var chiNccTrongNgay = chiNcc.Where(c => c.LucUtc >= ky.TuUtc).ToArray();
+            var theoNguon = chiNccTrongNgay.ToLookup(c => (c.Nguon, c.PhuongThuc));
+            var tongChiNcc = new TongHopChiNccTrongKyDto(
+                theoNguon[(NguonQuy.KetCa, PhuongThucThanhToan.TienMat)].Sum(c => c.SoTien),
+                theoNguon[(NguonQuy.QuyCuaHang, PhuongThucThanhToan.TienMat)].Sum(c => c.SoTien),
+                theoNguon[(NguonQuy.QuyCuaHang, PhuongThucThanhToan.ChuyenKhoan)].Sum(c => c.SoTien));
+            var tongHop = ChuyenThanhBangXuat(TongHopSoLieu(new(suKien, tongChiNcc)));
+            var doiSoat = await DoiSoatCaBaoCao.DocAsync(caTheoMa.Values, ky, suKien, reports, ct, chiNcc);
+            return new BaoCaoCuoiNgayChiTiet(tongHop, chungTu, chiNccTrongNgay, doiSoat);
         }, ct);
     }
 

@@ -38,7 +38,7 @@ internal sealed class SqlPosServices : IAsyncDisposable
         ShiftCash = new ShiftCashService(caBans, new SqlPhieuThuChiRepository(_work),
             new InventoryReportQueryService(inventoryReports), auth, _work, counterAuth, requests);
         Purchase = new PurchaseService(new SqlPhieuNhapRepository(_work, factory), danhMuc, taiKhoans, auth,
-            ShiftCash, Ledger, _work, new FixedTimeProvider(lucUtc));
+            ShiftCash, Ledger, _work, requests, new FixedTimeProvider(lucUtc));
         SalesReport = new BaoCaoBanTra(auth, storeTimeZone, new SqlCounterReportRepository(_work), _work);
         StockReport = new BaoCaoXuatNhapTon(inventoryReports, auth, storeTimeZone);
         DebtReport = new BaoCaoNhapCongNo(inventoryReports, auth, storeTimeZone);

@@ -11,6 +11,7 @@
     @if (ma is not null) { <span class="kho-badge">@ma</span> }
 </div>
 <form asp-action="Lap" asp-route-id="@ma" method="post" class="kho-stack" data-kho-receipt>
+    <input asp-for="MaYeuCau" type="hidden" />
     @if (ma is not null) { <input asp-for="PhienBan" type="hidden" /> }
     <div asp-validation-summary="All" class="kho-validation" role="alert"></div>
     <section class="kho-card">

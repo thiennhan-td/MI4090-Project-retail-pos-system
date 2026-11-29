@@ -54,9 +54,12 @@ internal sealed class SqlServerDatabase : IAsyncDisposable
 
         try
         {
+            GhiTaiNguyen("created");
+            // SQL Express có thể kế thừa AUTO_CLOSE=ON từ model; giữ CSDL thử mở ổn định.
+            await ExecuteAsync(master, $"ALTER DATABASE [{_name}] SET AUTO_CLOSE OFF;");
             await using var database = Factory.CreateConnection();
             await database.OpenAsync();
-            foreach (var script in new[] { "01_Schema.sql", "02_SeedData.sql", "04_CounterRequests.sql", "001_DongKiemLucDem.sql", "002_NhaCungCapHoatDong.sql" })
+            foreach (var script in new[] { "01_Schema.sql", "02_SeedData.sql", "04_CounterRequests.sql", "001_DongKiemLucDem.sql", "002_NhaCungCapHoatDong.sql", "003_PhienDangNhap.sql" })
             {
                 await ExecuteAsync(database, await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Database", script)));
             }
@@ -84,8 +87,9 @@ internal sealed class SqlServerDatabase : IAsyncDisposable
 
         await using var master = new SqlConnection(_masterConnection);
         await master.OpenAsync();
-        await ExecuteAsync(master, $"DROP DATABASE IF EXISTS [{_name}];");
+        await ExecuteAsync(master, $"DROP DATABASE [{_name}];");
         _created = false;
+        GhiTaiNguyen("dropped");
     }
 
     public async Task<T> ReadScalarAsync<T>(string sql)
@@ -100,5 +104,15 @@ internal sealed class SqlServerDatabase : IAsyncDisposable
     {
         await using var command = new SqlCommand(sql, connection) { CommandTimeout = 60 };
         await command.ExecuteNonQueryAsync();
+    }
+
+    private void GhiTaiNguyen(string trangThai)
+    {
+        if (Environment.GetEnvironmentVariable("POS_TEST_RESOURCE_LOG") is not { Length: > 0 } path) return;
+        lock (typeof(SqlServerDatabase))
+        {
+            File.AppendAllText(path, System.Text.Json.JsonSerializer.Serialize(new
+                { Database = _name, Status = trangThai, Utc = DateTime.UtcNow }) + Environment.NewLine);
+        }
     }
 }

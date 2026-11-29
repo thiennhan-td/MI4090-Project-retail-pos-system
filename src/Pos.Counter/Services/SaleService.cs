@@ -65,6 +65,9 @@ public sealed class SaleService(
                     PhienBanNhap.KiemTra(PhienBanNhap.CuaHoaDon(draft), phienBanNhap);
             }
 
+            // Lấy khóa mặt hàng theo cùng thứ tự với Kho, trước các lệnh ghi có FK tới MatHang.
+            // Chu trình deadlock cụ thể phải được đối chiếu bằng đồ thị SQL Server.
+            await inventory.KhoaMatHangBanAsync(dongHang.Select(d => d.MaHang).ToArray(), ct);
             var thanhToanCu = draft?.ThanhToanBans
                 .Select(t => new ThanhToanNhapDto(t.PhuongThuc, t.SoTienThanhToan, t.TienKhachDua)) ?? [];
             if (!SapXepThanhToan(thanhToanCu).SequenceEqual(SapXepThanhToan(thanhToan)))
@@ -119,6 +122,7 @@ public sealed class SaleService(
             KiemTraHoaDonTrongCa(hoaDon, maCa, maTaiKhoan);
             BatBuocNhap(hoaDon);
             PhienBanNhap.KiemTra(PhienBanNhap.CuaHoaDon(hoaDon), phienBanNhap);
+            await inventory.KhoaMatHangBanAsync(hoaDon.DongBans.Select(d => d.MaHang).ToArray(), ct);
             foreach (var khoan in hoaDon.ThanhToanBans)
             {
                 payments.KiemTraThanhToan(khoan);

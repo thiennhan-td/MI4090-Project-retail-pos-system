@@ -35,6 +35,7 @@ public sealed class PurchaseServiceTests
     private readonly Mock<IShiftCashService> _kets = new();
     private readonly Mock<IGhiBienDongKhoNoiBo> _ledger = new();
     private readonly Mock<IUnitOfWork> _work = new();
+    private readonly Mock<ICounterRequestRepository> _requests = new();
 
     public PurchaseServiceTests()
     {
@@ -47,7 +48,7 @@ public sealed class PurchaseServiceTests
     }
 
     private PurchaseService TaoService() => new(_phieus.Object, _danhMuc.Object, _taiKhoans.Object,
-        _auth.Object, _kets.Object, _ledger.Object, _work.Object, new DongHoCoDinh());
+        _auth.Object, _kets.Object, _ledger.Object, _work.Object, _requests.Object, new DongHoCoDinh());
 
     [Theory]
     [InlineData(MaQuyenPos.NHAP_XAC_NHAN, MaQuanLy)]

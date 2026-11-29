@@ -70,6 +70,8 @@ public sealed record DanhMucViewModel(string TieuDe, string? TuKhoa, string? Tra
 
 public sealed class PhieuNhapFormViewModel
 {
+    [Required(ErrorMessage = "Tải lại form để lấy mã yêu cầu."), StringLength(128)]
+    public string MaYeuCau { get; set; } = "";
     [StringLength(64)]
     public string? PhienBan { get; set; }
     [Required(ErrorMessage = "Chọn nhà cung cấp.")]

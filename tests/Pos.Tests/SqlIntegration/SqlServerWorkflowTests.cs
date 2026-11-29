@@ -125,7 +125,7 @@ public sealed class SqlServerWorkflowTests : IAsyncLifetime
     {
         await using var pos = CreateServices();
         var tonDau = await pos.Ledger.LayTonHienHanhAsync(Sua, default);
-        var nhap = await pos.Purchase.LapNhapAsync(NhanVienKho, NhaCungCapSua, null, [new(Sua, 4, 15_000)]);
+        var nhap = await pos.Purchase.LapNhapAsync(NhanVienKho, NhaCungCapSua, null, [new(Sua, 4, 15_000)], "lap-nhap-4");
 
         await pos.Purchase.XacNhanNhapAsync(nhap.MaPhieuNhap, NhanVienKho, nhap.PhienBan);
 
@@ -226,12 +226,12 @@ public sealed class SqlServerWorkflowTests : IAsyncLifetime
         await using var pos = CreateServices();
         Assert.Equal(TrangThaiChungTu.Nhap, (await LapHoaDonAsync(pos)).TrangThai);
         Assert.Equal(TrangThaiChungTu.Nhap,
-            (await pos.Purchase.LapNhapAsync(NhanVienKho, NhaCungCapSua, null, [new(Sua, 1, 15_000)])).TrangThai);
+            (await pos.Purchase.LapNhapAsync(NhanVienKho, NhaCungCapSua, null, [new(Sua, 1, 15_000)], "lap-nhap-1")).TrangThai);
 
         var boLoc = new BoLocNhapCongNoDto(DauThangMuoi, CuoiThangMuoi, NhaCungCapSua);
         Assert.Single((await pos.DebtReport.ThucThiAsync(boLoc, QuanLy, default)).Dong);
         var loiThuNgan = await Assert.ThrowsAsync<UnauthorizedActionException>(() =>
-            pos.Purchase.LapNhapAsync(ThuNgan, NhaCungCapSua, null, [new(Sua, 1, 15_000)]));
+            pos.Purchase.LapNhapAsync(ThuNgan, NhaCungCapSua, null, [new(Sua, 1, 15_000)], "lap-nhap-1"));
         Assert.Equal(MaQuyenPos.NHAP_LAP_NHAP, loiThuNgan.MaQuyen);
         var loiNhanVienKho = await Assert.ThrowsAsync<UnauthorizedActionException>(() =>
             pos.DebtReport.ThucThiAsync(boLoc, NhanVienKho, default));

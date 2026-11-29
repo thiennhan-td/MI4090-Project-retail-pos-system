@@ -53,7 +53,7 @@ public sealed class SqlBienDongKhoRepository(SqlUnitOfWork work, SqlConnectionFa
     public Task<IReadOnlyList<NguonBienDongKho>> LayCacNguonAsync(string loaiSuKien, string maChungTu, CancellationToken ct)
         => work.DocAsync(factory, $"""
             SELECT MaNguon, MaHang, MaChungTu, SoLuong, CoHieuLuc, LucHieuLuc
-            FROM ({TruyVanNguon(loaiSuKien)}) AS nguon
+            FROM ({TruyVanNguon(loaiSuKien, theoChungTu: true)}) AS nguon
             WHERE MaChungTu = @chungTu;
             """, (command, token) => DocNhieuAsync(command, AnhXaNguon, token), ct, Ma("@chungTu", maChungTu));
 
@@ -111,21 +111,26 @@ public sealed class SqlBienDongKhoRepository(SqlUnitOfWork work, SqlConnectionFa
         => new(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetInt32(3),
             reader.GetBoolean(4), reader.LucNull(5));
 
-    private static string TruyVanNguon(string loaiSuKien) => loaiSuKien switch
+    private static string TruyVanNguon(string loaiSuKien, bool theoChungTu = false)
     {
-        LoaiBienDongKho.XuatBan => """
+        // Đồ thị deadlock cho thấy scan PK_DongBan chờ dòng của hóa đơn khác.
+        // Đọc theo chứng từ chỉ seek các dòng của chứng từ đó; đọc theo dòng vẫn dùng PK.
+        var khoaDongBan = theoChungTu ? "WITH (INDEX(IX_DongBan_HoaDon), FORCESEEK)" : "";
+        return loaiSuKien switch
+        {
+        LoaiBienDongKho.XuatBan => $"""
             SELECT d.maDongBan AS MaNguon, d.maHang AS MaHang, d.maHoaDon AS MaChungTu, -d.soLuongBan AS SoLuong,
                 CONVERT(bit, CASE WHEN p.trangThai = 'DaXacNhan' THEN 1 ELSE 0 END) AS CoHieuLuc,
                 p.lucXacNhan AS LucHieuLuc
-            FROM dbo.DongBan AS d JOIN dbo.HoaDon AS p ON p.maHoaDon = d.maHoaDon
+            FROM dbo.DongBan AS d {khoaDongBan} JOIN dbo.HoaDon AS p ON p.maHoaDon = d.maHoaDon
             """,
-        LoaiBienDongKho.DaoXuatBan => """
+        LoaiBienDongKho.DaoXuatBan => $"""
             SELECT d.maDongBan AS MaNguon, d.maHang AS MaHang, d.maHoaDon AS MaChungTu, d.soLuongBan AS SoLuong,
                 CONVERT(bit, CASE WHEN p.trangThai = 'DaHuy' AND p.lucXacNhan IS NOT NULL AND EXISTS (
                     SELECT 1 FROM dbo.BienDongKho AS goc WHERE goc.khoaSuKien = CONCAT('XuatBan:', d.maDongBan)
                         AND goc.maHang = d.maHang AND goc.soLuongThayDoi = -d.soLuongBan
                 ) THEN 1 ELSE 0 END) AS CoHieuLuc, p.lucHuy AS LucHieuLuc
-            FROM dbo.DongBan AS d JOIN dbo.HoaDon AS p ON p.maHoaDon = d.maHoaDon
+            FROM dbo.DongBan AS d {khoaDongBan} JOIN dbo.HoaDon AS p ON p.maHoaDon = d.maHoaDon
             """,
         LoaiBienDongKho.NhapTraHang => """
             SELECT d.maDongTra AS MaNguon, ban.maHang AS MaHang, d.maPhieuTra AS MaChungTu, d.soLuongNhapLai AS SoLuong,
@@ -158,7 +163,8 @@ public sealed class SqlBienDongKhoRepository(SqlUnitOfWork work, SqlConnectionFa
             WHERE d.soLuongDem <> d.tonSoTaiMoc
             """,
         _ => throw new ArgumentOutOfRangeException(nameof(loaiSuKien))
-    };
+        };
+    }
 
     private static SqlParameter Khoa(string value) => new("@khoa", SqlDbType.VarChar, 256) { Value = value };
     private static SqlParameter Loai(string value) => new("@loai", SqlDbType.VarChar, 24) { Value = value };

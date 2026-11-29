@@ -51,12 +51,13 @@ public sealed class NhapHangController(PurchaseService purchase,
     public Task<IActionResult> Lap(string? id) => TrongPhienAsync(async () =>
     {
         if (id is null)
-            return await HienFormAsync(null, new PhieuNhapFormViewModel { Dongs = [new()] });
+            return await HienFormAsync(null, new PhieuNhapFormViewModel { MaYeuCau = Guid.NewGuid().ToString("N"), Dongs = [new()] });
         var phieu = await purchase.LayPhieuNhapAsync(id, MaTaiKhoan, Ct);
         if (phieu is null) return NotFound();
         if (phieu.TrangThai != TrangThaiChungTu.Nhap) return RedirectToAction(nameof(ChiTiet), new { id });
         return await HienFormAsync(id, new PhieuNhapFormViewModel
         {
+            MaYeuCau = Guid.NewGuid().ToString("N"),
             PhienBan = phieu.PhienBan,
             MaNcc = phieu.MaNhaCungCap,
             HanThanhToan = phieu.HanThanhToan,
@@ -78,7 +79,7 @@ public sealed class NhapHangController(PurchaseService purchase,
             {
                 var dongs = form.Dongs.Select(x => new DuLieuDongNhapDto(x.MaHang, x.SoLuong!.Value, x.DonGia!.Value)).ToArray();
                 var phieu = id is null
-                    ? await purchase.LapNhapAsync(MaTaiKhoan, form.MaNcc, form.HanThanhToan, dongs, Ct)
+                    ? await purchase.LapNhapAsync(MaTaiKhoan, form.MaNcc, form.HanThanhToan, dongs, form.MaYeuCau, Ct)
                     : await purchase.SuaNhapAsync(id, MaTaiKhoan, form.PhienBan!, form.MaNcc, form.HanThanhToan, dongs, Ct);
                 TempData["KhoSuccess"] = "Đã lưu phiếu nhập nháp.";
                 return RedirectToAction(nameof(ChiTiet), new { id = phieu.MaPhieuNhap });

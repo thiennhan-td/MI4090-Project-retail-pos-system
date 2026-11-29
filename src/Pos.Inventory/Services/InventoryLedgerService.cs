@@ -32,6 +32,14 @@ public sealed class InventoryLedgerService(
     private static readonly DaoNhapKhoLedgerCreator DaoNhapKho = new();
     private static readonly DieuChinhKiemKhoLedgerCreator DieuChinhKiemKho = new();
 
+    public async Task KhoaMatHangBanAsync(IReadOnlyList<string> maHangs, CancellationToken ct)
+    {
+        if (!bienDongRepo.CoGiaoDich)
+            throw new InvalidOperationException("Cần mở giao dịch của chứng từ trước khi khóa mặt hàng.");
+        foreach (var maHang in maHangs.Distinct(StringComparer.Ordinal).OrderBy(m => m, StringComparer.Ordinal))
+            await danhMucRepo.KhoaMatHangAsync(maHang, ct);
+    }
+
     public Task<KetQuaGhiTheKhoDto> GhiNhanXuatBanAsync(YeuCauXuatBanDto req, CancellationToken ct)
         => GhiTheoChungTuAsync(req.DongHang, req.MaHoaDon, (ma, dong) => XuatBan.Tao(ma, dong.MaHang,
             new(dong.MaDongBan), dong.SoLuongBan, req.LucXacNhanUtc), ct);

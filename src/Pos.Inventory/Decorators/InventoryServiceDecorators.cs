@@ -24,6 +24,8 @@ public interface IInventoryAuditSink
 
 public abstract class InventoryServiceDecoratorBase(IInventoryService inner) : IInventoryService
 {
+    public Task KhoaMatHangBanAsync(IReadOnlyList<string> maHangs, CancellationToken ct)
+        => inner.KhoaMatHangBanAsync(maHangs, ct);
     public virtual Task<KetQuaGhiTheKhoDto> GhiNhanXuatBanAsync(YeuCauXuatBanDto req, CancellationToken ct)
         => inner.GhiNhanXuatBanAsync(req, ct);
 

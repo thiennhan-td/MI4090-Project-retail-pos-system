@@ -12,7 +12,7 @@ namespace Pos.Web.Controllers;
 
 public sealed class BanHangController(IAuthorizationService auth, SaleService sales, IUnitOfWork work,
     ICaBanRepository shifts, IHoaDonRepository invoices, IPhieuTraRepository returns, ICatalogQueryService catalog,
-    IDanhMucRepository products, IBienDongKhoRepository stock, ITaiKhoanRepository accounts,
+    IBienDongKhoRepository stock, ITaiKhoanRepository accounts,
     SqlCounterLookupRepository lookup, TimeProvider clock, TimeZoneInfo zone) : QuayDemoController(auth)
 {
     [HttpGet]
@@ -151,11 +151,12 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
 
     [HttpGet]
     public Task<IActionResult> TraCuu(string? maHoaDon, DateOnly? tuNgay, DateOnly? denNgay, string? maCa,
-        string? trangThai, string? chon, CancellationToken ct) =>
+        string? trangThai, string? chon, CancellationToken ct, int trang = 1, [FromQuery(Name = "page")] int? page = null) =>
         QuaQuyenAsync("BAN_TRA_IN_HD", actor => DocAsync<IActionResult>(work, async () =>
         {
             var caMo = await shifts.LayCaMoAsync(actor.Ma, ct);
             var laQuanLy = actor.VaiTro == "QuanLy";
+            trang = page ?? trang;
             var cacCa = await shifts.LayTrongKyAsync(DateTime.MinValue, MocCuoiSql, ct);
             var caHienThi = new List<CaBanTomTatViewModel>();
             foreach (var ca in cacCa.Where(c => laQuanLy || c.MaNguoiMo == actor.Ma))
@@ -167,6 +168,7 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
             chon = LocMa(chon);
             string? loi = null;
             var danhSach = new List<HoaDonViewModel>();
+            var tongSo = 0;
             HoaDonViewModel? dangChon = null;
             if (!ModelState.IsValid || tuNgay > denNgay || !MaHopLe(maCa) || !MaHopLe(maHoaDon)
                 || !MaHopLe(chon) || trangThai is not ("TatCa" or "Nhap" or "DaXacNhan" or "DaHuy"))
@@ -177,11 +179,16 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
             else
             {
                 var maNguoi = laQuanLy ? null : actor.Ma;
-                var ketQua = await lookup.TimHoaDonAsync(maNguoi, maHoaDon, maCa,
-                    trangThai == "TatCa" ? null : trangThai, DauNgayUtc(tuNgay, zone), SauNgayUtc(denNgay, zone), ct);
-                foreach (var ma in ketQua)
-                    if (await invoices.LayTheoMaAsync(ma, ct) is { } h)
-                        danhSach.Add(await HienThiAsync(h, ct, chiTiet: false));
+                var ketQua = await lookup.TimTrangHoaDonAsync(maNguoi, maHoaDon, maCa,
+                    trangThai == "TatCa" ? null : trangThai, DauNgayUtc(tuNgay, zone), SauNgayUtc(denNgay, zone), trang, ct);
+                trang = ketQua.Trang;
+                tongSo = ketQua.TongSo;
+                danhSach.AddRange(ketQua.Dongs.Select(h => new HoaDonViewModel
+                {
+                    MaHoaDon = h.MaHoaDon, MaCa = h.MaCa, MaNguoiLap = h.MaNguoiLap,
+                    TenNguoiLap = h.TenNguoiLap, LucLap = Local(h.LucLap), TrangThai = h.TrangThai,
+                    TongTienHang = h.TongTien, PhienBan = ""
+                }));
 
                 var maChon = chon ?? danhSach.FirstOrDefault()?.MaHoaDon;
                 if (maChon is not null)
@@ -210,6 +217,8 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
             return View("~/Views/nv_BanHang/TraCuu.cshtml", new TraCuuHoaDonViewModel
             {
                 MaHoaDon = maHoaDon,
+                Trang = Math.Max(1, trang),
+                TongSo = tongSo,
                 TuNgay = tuNgay,
                 DenNgay = denNgay,
                 MaCa = maCa,
@@ -217,7 +226,12 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
                 CaDao = dangChon is { TrangThai: "DaXacNhan", TongTienMatPhanBo: > 0 } && laQuanLy
                     ? TimCaDao(cacCa, dangChon.MaCa) : null,
                 MaCaHienTai = caMo?.MaCa,
-                NgoaiBoLoc = dangChon is not null && !danhSach.Any(h => h.MaHoaDon == dangChon.MaHoaDon),
+                NgoaiBoLoc = dangChon is not null &&
+                    ((!string.IsNullOrEmpty(maHoaDon) && !dangChon.MaHoaDon.Contains(maHoaDon, StringComparison.OrdinalIgnoreCase))
+                    || (maCa is not null && dangChon.MaCa != maCa)
+                    || (trangThai != "TatCa" && dangChon.TrangThai != trangThai)
+                    || (tuNgay is not null && DateOnly.FromDateTime(dangChon.LucLap) < tuNgay)
+                    || (denNgay is not null && DateOnly.FromDateTime(dangChon.LucLap) > denNgay)),
                 ThongBaoThanhCong = TempData["F3Success"] as string,
                 ThongBaoLoi = loi ?? TempData["F3Error"] as string,
                 ThongBaoLoiHuy = hienLoiHuy ? TempData["F3CancelError"] as string : null,
@@ -274,12 +288,12 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
             {
                 chon = req.MaHoaDon, maHoaDon = req.LocMaHoaDon,
                 tuNgay = req.TuNgay?.ToString("yyyy-MM-dd"), denNgay = req.DenNgay?.ToString("yyyy-MM-dd"),
-                maCa = req.MaCa, trangThai = req.TrangThai
+                maCa = req.MaCa, trangThai = req.TrangThai, trang = req.Trang
             }, loi is null ? null : "huy-hoa-don");
         }, ct);
 
     [HttpGet]
-    public Task<IActionResult> InHoaDon(string maHoaDon, CancellationToken ct) =>
+    public Task<IActionResult> InHoaDon(string maHoaDon, CancellationToken ct, string? troVe = null) =>
         QuaQuyenAsync("BAN_TRA_IN_HD", actor => DocAsync<IActionResult>(work, async () =>
         {
             var hoaDon = MaHopLe(maHoaDon) ? await invoices.LayTheoMaAsync(maHoaDon, ct) : null;
@@ -295,7 +309,7 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
             return View("~/Views/nv_BanHang/InHoaDon.cshtml", new InHoaDonViewModel
             {
                 HoaDon = await HienThiAsync(hoaDon, ct),
-                QuayLaiUrl = Url.Action(nameof(TraCuu), new { chon = hoaDon.MaHoaDon })
+                QuayLaiUrl = Url.IsLocalUrl(troVe) ? troVe : Url.Action(nameof(TraCuu), new { chon = hoaDon.MaHoaDon })
             });
         }, ct), ct);
 
@@ -304,11 +318,8 @@ public sealed class BanHangController(IAuthorizationService auth, SaleService sa
         var dong = new List<DongBanViewModel>();
         if (chiTiet)
         {
-            foreach (var d in h.DongBans.OrderBy(d => d.MaDongBan, StringComparer.Ordinal))
-            {
-                var matHang = await products.LayMatHangAsync(d.MaHang, ct);
-                dong.Add(new(d.MaHang, matHang?.TenHang ?? d.MaHang, matHang?.DonViTinh ?? "", d.SoLuongBan, d.DonGiaThucBan));
-            }
+            dong.AddRange((await lookup.LayDongBanAsync(h.MaHoaDon, ct))
+                .Select(d => new DongBanViewModel(d.MaHang, d.TenHang, d.DonViTinh, d.SoLuong, d.DonGia)));
         }
         var tienMat = h.ThanhToanBans.Where(t => t.PhuongThuc == "TienMat").Sum(t => t.SoTienThanhToan);
         var khoan = h.ThanhToanBans.Where(t => t.PhuongThuc == "ChuyenKhoan").Sum(t => t.SoTienThanhToan);

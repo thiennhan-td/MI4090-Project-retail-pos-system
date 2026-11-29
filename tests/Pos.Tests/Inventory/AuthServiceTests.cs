@@ -61,6 +61,24 @@ public sealed class AuthServiceTests
     }
 
     [Fact]
+    public async Task LayDanhTinhHienTai_DoiDauXacThucKhiTaiKhoanGiuMaNhungDoiMatKhau()
+    {
+        var repository = new Mock<IQuanTriTaiKhoanRepository>();
+        var account = TaoTaiKhoan();
+        repository.Setup(x => x.LayHoSoDangNhapAsync(account.MaTaiKhoan, default))
+            .ReturnsAsync(new HoSoDangNhap(account, new HashSet<string>()));
+        var service = new AuthService(repository.Object, Mock.Of<IMatKhauHasher>());
+
+        var before = Assert.IsType<DanhTinhPosDto>(await service.LayDanhTinhHienTaiAsync(account.MaTaiKhoan, default));
+        Assert.False(string.IsNullOrEmpty(before.DauXacThuc));
+        account.DoiMatKhauBam("da-bam-moi");
+        var after = Assert.IsType<DanhTinhPosDto>(await service.LayDanhTinhHienTaiAsync(account.MaTaiKhoan, default));
+
+        Assert.Equal(before.MaTaiKhoan, after.MaTaiKhoan);
+        Assert.NotEqual(before.DauXacThuc, after.DauXacThuc);
+    }
+
+    [Fact]
     public async Task KiemTraQuyen_TuChoiQuyenKhongDuocCap()
     {
         var repository = new Mock<ITaiKhoanRepository>();

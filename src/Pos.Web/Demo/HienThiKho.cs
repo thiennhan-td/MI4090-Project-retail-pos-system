@@ -7,6 +7,9 @@ public static class HienThiKho
     public static string Tien(decimal value) => value.ToString("#,##0", CultureInfo.GetCultureInfo("vi-VN")) + " ₫";
     public static string So(long value) => value.ToString("N0", CultureInfo.GetCultureInfo("vi-VN"));
 
+    public static string NgayGio(DateTime lucUtc, TimeZoneInfo muiGio) =>
+        TimeZoneInfo.ConvertTimeFromUtc(lucUtc, muiGio).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
+
     public static string Nhan(string value) => value switch
     {
         "Nhap" => "Nháp",

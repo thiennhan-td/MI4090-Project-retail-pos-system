@@ -1,7 +1,7 @@
 @model Pos.Web.ViewModels.CaBan.DongQuyViewModel
 @{
-    var actor = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
-    var duocXemHoaDonGoc = Model.MaNguoiLapHoaDon is null || actor?.VaiTro == KhoDemoStore.QuanLy
+    var actor = ViewData["NguoiDungQuay"] as Pos.Web.Controllers.NguoiDungQuay;
+    var duocXemHoaDonGoc = Model.MaNguoiLapHoaDon is null || actor?.VaiTro == "QuanLy"
         || actor?.Ma == Model.MaNguoiLapHoaDon;
 }
 @if (Model.Loai is ("Thu bán" or "Đảo hủy") && duocXemHoaDonGoc && actor?.CoQuyen("BAN_TRA_IN_HD") == true)

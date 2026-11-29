@@ -1,60 +1,60 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
-using Pos.Web.Demo;
+using Pos.Contracts.Reports;
+using Pos.Domain.Constants;
+using Pos.Domain.Interfaces;
+using Pos.Inventory.Reports;
 using Pos.Web.ViewModels.Kho;
 
 namespace Pos.Web.Controllers;
 
-public sealed class BaoCaoController(KhoDemoSessionProvider sessions) : KhoDemoController(sessions)
+public sealed class BaoCaoController(BaoCaoXuatNhapTon xuatNhapTon, BaoCaoNhapCongNo congNo,
+    IQuanLyDanhMucRepository danhMuc, TimeZoneInfo muiGio, TimeProvider clock) : KhoController
 {
     [HttpGet]
-    public IActionResult XuatNhapTon(KyBaoCaoViewModel ky, bool csv = false) => TrongPhien(store =>
+    public Task<IActionResult> XuatNhapTon(KyBaoCaoViewModel ky, bool csv = false) => TrongPhienAsync(async () =>
     {
-        var nhomHangs = store.NhomHangs();
-        if (ky.MaNhom is not null && !nhomHangs.Any(x => string.Equals(x.Ma, ky.MaNhom, StringComparison.OrdinalIgnoreCase)))
+        var nhomHangs = await danhMuc.LayNhomHangAsync(Ct);
+        if (ky.MaNhom is not null && !nhomHangs.Any(x => x.MaNhom == ky.MaNhom))
             return NotFound();
-        KiemTraKy(ky);
-        XuatNhapTonDemo[] dongs = ModelState.IsValid ? store.XuatNhapTon(ky.Tu, ky.Den, ky.MaNhom) : [];
-        if (csv && !ModelState.IsValid) return BadRequest("Khoảng ngày báo cáo không hợp lệ.");
+
+        KiemTraKyBaoCao(ky, muiGio, clock);
+        var ketQua = ModelState.IsValid
+            ? await xuatNhapTon.ThucThiAsync(new BoLocXuatNhapTonDto(ky.Tu, ky.Den, ky.MaNhom), MaTaiKhoan, Ct) : null;
         return csv
-            ? Csv("xuat-nhap-ton", ["Mã hàng", "Mặt hàng", "Nhóm hàng", "Đơn vị", "Tồn đầu", "Nhập mua ròng", "Xuất bán ròng",
-                    "Trả nhập lại", "Điều chỉnh tồn", "Tổng nhập", "Tổng xuất", "Tồn cuối"],
-                dongs.Select(x => new object[] { x.Hang.Ma, x.Hang.Ten, x.TenNhom, x.Hang.DonVi, x.TonDau,
-                    x.NhapMuaRong, x.XuatBanRong, x.TraNhapLai, x.DieuChinhTon, x.Nhap, x.Xuat, x.TonCuoi }))
-            : View("~/Views/nv_BaoCao/XuatNhapTon.cshtml", new XuatNhapTonViewModel(ky, nhomHangs, dongs));
-    }, "BC_XUAT_NHAP_TON");
+            ? CsvHoacLoi("xuat-nhap-ton", ketQua)
+            : View("~/Views/nv_BaoCao/XuatNhapTon.cshtml", new XuatNhapTonViewModel(ky, nhomHangs, ketQua));
+    }, MaQuyenPos.BC_XUAT_NHAP_TON);
 
     [HttpGet]
-    public IActionResult CongNoNcc(KyBaoCaoViewModel ky, bool csv = false) => TrongPhien(store =>
+    public Task<IActionResult> CongNoNcc(KyBaoCaoViewModel ky, bool csv = false) => TrongPhienAsync(async () =>
     {
-        var nhaCungCaps = store.NhaCungCaps();
-        if (ky.MaNcc is not null && !nhaCungCaps.Any(x => string.Equals(x.Ma, ky.MaNcc, StringComparison.OrdinalIgnoreCase)))
+        var nhaCungCaps = await danhMuc.LayNhaCungCapAsync(Ct);
+        if (ky.MaNcc is not null && !nhaCungCaps.Any(x => x.MaNhaCungCap == ky.MaNcc))
             return NotFound();
-        KiemTraKy(ky);
-        CongNoNccDemo[] dongs = ModelState.IsValid ? store.CongNoNcc(ky.Tu, ky.Den, ky.MaNcc) : [];
-        if (csv && !ModelState.IsValid) return BadRequest("Khoảng ngày báo cáo không hợp lệ.");
+
+        KiemTraKyBaoCao(ky, muiGio, clock);
+        var ketQua = ModelState.IsValid
+            ? await congNo.ThucThiAsync(new BoLocNhapCongNoDto(ky.Tu, ky.Den, ky.MaNcc), MaTaiKhoan, Ct) : null;
         return csv
-            ? Csv("cong-no-ncc", ["Mã NCC", "Nhà cung cấp", "Dư đầu", "Nhập", "Đảo nhập", "Đã trả", "Dư cuối"],
-                dongs.Select(x => new object[] { x.Ncc.Ma, x.Ncc.Ten, x.Dau, x.Nhap, x.Dao, x.Tra, x.Cuoi }))
-            : View("~/Views/nv_BaoCao/CongNoNcc.cshtml", new CongNoNccViewModel(ky, nhaCungCaps, dongs));
-    }, "BC_NHAP_CONG_NO");
+            ? CsvHoacLoi("cong-no-ncc", ketQua)
+            : View("~/Views/nv_BaoCao/CongNoNcc.cshtml", new CongNoNccViewModel(ky, nhaCungCaps, ketQua));
+    }, MaQuyenPos.BC_NHAP_CONG_NO);
 
-    private void KiemTraKy(KyBaoCaoViewModel ky)
+    private IActionResult CsvHoacLoi(string ten, KetQuaBaoCaoDto? ketQua)
     {
-        if (ky.Tu > ky.Den) ModelState.AddModelError("", "Từ ngày phải trước hoặc bằng đến ngày.");
-    }
+        if (ketQua is null)
+            return BadRequest("Khoảng ngày báo cáo không hợp lệ.");
 
-    private FileContentResult Csv(string ten, object[] headers, IEnumerable<object[]> dongs)
-    {
         var csv = new StringBuilder();
-        foreach (var dong in dongs.Prepend(headers))
+        foreach (var dong in ketQua.Dong.Prepend(ketQua.Cot))
             csv.AppendJoin(',', dong.Select(TruongCsv)).Append("\r\n");
         var utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
         return File([.. utf8.GetPreamble(), .. utf8.GetBytes(csv.ToString())], "text/csv; charset=utf-8", $"{ten}.csv");
     }
 
-    private static string TruongCsv(object value)
+    private static string TruongCsv(object? value)
     {
         var text = Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
         if (value is string && text.TrimStart().FirstOrDefault() is '=' or '+' or '-' or '@')

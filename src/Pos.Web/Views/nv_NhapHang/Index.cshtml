@@ -1,3 +1,4 @@
+@inject TimeZoneInfo MuiGio
 @model SoNhapViewModel
 @{
     ViewData["Title"] = "Sổ phiếu nhập";
@@ -18,7 +19,7 @@
         <option value="">Tất cả nhà cung cấp</option>
         @foreach (var ncc in Model.NhaCungCaps)
         {
-            <option value="@ncc.Ma" selected="@(ncc.Ma == Model.MaNcc)">@ncc.Ten</option>
+            <option value="@ncc.MaNhaCungCap" selected="@(ncc.MaNhaCungCap == Model.MaNcc)">@ncc.TenNhaCungCap</option>
         }
     </select></label>
     <label>Trạng thái<select class="pos-input" name="trangThai">
@@ -48,11 +49,11 @@
             {
                 var phieu = dong.Phieu;
                 <tr>
-                    <td><a asp-action="ChiTiet" asp-route-id="@phieu.Ma">@phieu.Ma</a></td>
-                    <td>@dong.TenNcc</td><td>@KhoDemoStore.HienThiNgayGio(phieu.LucLap)</td>
+                    <td><a asp-action="ChiTiet" asp-route-id="@phieu.MaPhieuNhap">@phieu.MaPhieuNhap</a></td>
+                    <td>@dong.TenNcc</td><td>@HienThiKho.NgayGio(phieu.LucLap, MuiGio)</td>
                     <td><span class="@HienThiKho.Mau(phieu.TrangThai)">@HienThiKho.Nhan(phieu.TrangThai)</span></td>
                     <td class="kho-num">@HienThiKho.Tien(phieu.TongTien)</td>
-                    @if (dong.DuNo is decimal duNo) { <td class="kho-num">@HienThiKho.Tien(duNo)</td> }
+                    @if (phieu.DuNo is decimal duNo) { <td class="kho-num">@HienThiKho.Tien(duNo)</td> }
                 </tr>
             }
             </tbody>

@@ -5,7 +5,7 @@
     var loc = Model.Loc;
     var vi = CultureInfo.GetCultureInfo("vi-VN");
     var successMsg = TempData["F4Success"] as string;
-    var actor = (Pos.Web.Demo.DanhTinhKhoDemo)ViewData["KhoDanhTinh"]!;
+    var actor = (Pos.Web.Controllers.NguoiDungQuay)ViewData["NguoiDungQuay"]!;
 }
 
 @if (actor.CoQuyen("TRA_LAP_PHIEU", "ThuNgan"))
@@ -196,7 +196,7 @@
                     <input type="hidden" name="loc.TuNgay" value="@loc.TuNgay?.ToString("yyyy-MM-dd")" />
                     <input type="hidden" name="loc.DenNgay" value="@loc.DenNgay?.ToString("yyyy-MM-dd")" />
                     <input type="hidden" name="ma" value="@ph.Ma" />
-                    <input type="hidden" name="phienBan" value="@ph.PhienBan" />
+                    <input type="hidden" name="phienBan" value="@ph.PhienBanNhap" />
                     <button type="submit" class="pos-btn pos-btn-danger">Xóa phiếu nháp</button>
                 </form>
             </div>

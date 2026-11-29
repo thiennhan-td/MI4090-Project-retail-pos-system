@@ -1,9 +1,14 @@
+using System.Security.Cryptography;
+using System.Text;
 using Pos.Domain.Constants;
 using Pos.Domain.Interfaces;
 
 namespace Pos.Inventory.Services;
 
-public sealed record DanhTinhPosDto(string MaTaiKhoan, string HoTen, string MaVaiTro, IReadOnlySet<string> Quyen);
+public sealed record DanhTinhPosDto(string MaTaiKhoan, string HoTen, string MaVaiTro, IReadOnlySet<string> Quyen)
+{
+    public string DauXacThuc { get; init; } = "";
+}
 
 public sealed class AuthService(IQuanTriTaiKhoanRepository repository, IMatKhauHasher hasher)
 {
@@ -29,7 +34,21 @@ public sealed class AuthService(IQuanTriTaiKhoanRepository repository, IMatKhauH
             return null;
         }
 
-        var hienTai = hoSo.TaiKhoan;
-        return new(hienTai.MaTaiKhoan, hienTai.HoTen, hienTai.MaVaiTro, hoSo.Quyen);
+        return TaoDanhTinh(hoSo);
+    }
+
+    public async Task<DanhTinhPosDto?> LayDanhTinhHienTaiAsync(string maTaiKhoan, CancellationToken ct)
+    {
+        var hoSo = await repository.LayHoSoDangNhapAsync(maTaiKhoan, ct);
+        return hoSo is null ? null : TaoDanhTinh(hoSo);
+    }
+
+    private static DanhTinhPosDto TaoDanhTinh(HoSoDangNhap hoSo)
+    {
+        var account = hoSo.TaiKhoan;
+        return new(account.MaTaiKhoan, account.HoTen, account.MaVaiTro, hoSo.Quyen)
+        {
+            DauXacThuc = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(account.MatKhauBam)))
+        };
     }
 }

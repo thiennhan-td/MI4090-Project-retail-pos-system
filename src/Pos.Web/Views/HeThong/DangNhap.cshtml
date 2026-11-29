@@ -1,7 +1,6 @@
 @model DangNhapKhoViewModel
 @{
     Layout = null;
-    var demoAccounts = new[] { (Ten: "quanly", VaiTro: "Quản lý"), (Ten: "kho", VaiTro: "Nhân viên kho"), (Ten: "thungan1", VaiTro: "Thu ngân · Lê Linh"), (Ten: "thungan2", VaiTro: "Thu ngân · Trần Minh") };
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -17,7 +16,7 @@
     <section class="kho-card kho-stack">
         <div class="kho-login-brand">
             <span class="pos-brand-mark"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-brand"></use></svg></span>
-            <strong>Retail Core POS</strong><span class="kho-badge kho-badge-wait">Demo</span>
+            <strong>Retail Core POS</strong>
         </div>
         <h1>Đăng nhập hệ thống POS</h1>
         <form asp-action="DangNhap" method="post" class="kho-stack">
@@ -28,17 +27,7 @@
             <button class="pos-btn pos-btn-primary" type="submit">Đăng nhập</button>
         </form>
     </section>
-    <section class="kho-card kho-stack">
-        <h2>Tài khoản mẫu</h2>
-        <dl class="kho-credentials">
-        @foreach (var account in demoAccounts)
-        {
-            <div><dt>@account.VaiTro</dt><dd><code>@account.Ten</code></dd></div>
-        }
-        </dl>
-        <p>Mật khẩu mẫu <code>@KhoDemoStore.MatKhauMau</code></p>
-        <a asp-controller="Home" asp-action="Index" class="kho-back">← Trang chủ</a>
-    </section>
+    <a asp-controller="Home" asp-action="Index" class="kho-back">← Trang chủ</a>
 </main>
 </body>
 </html>

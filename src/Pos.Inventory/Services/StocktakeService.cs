@@ -70,10 +70,19 @@ public sealed class StocktakeService(
         }, ct);
     }
 
-    public async Task<PhieuKiem> GhiDemAsync(string maTaiKhoan, string maPhieuKiem, string phienBan,
+    public Task<PhieuKiem> GhiDemAsync(string maTaiKhoan, string maPhieuKiem, string phienBan,
         IReadOnlyList<SoLuongDemDto> soDems, CancellationToken ct = default)
+        => GhiDemAsync(maTaiKhoan, maPhieuKiem, phienBan, soDems, guiDuyet: false, ct);
+
+    public Task<PhieuKiem> GhiDemVaGuiDuyetAsync(string maTaiKhoan, string maPhieuKiem, string phienBan,
+        IReadOnlyList<SoLuongDemDto> soDems, CancellationToken ct = default)
+        => GhiDemAsync(maTaiKhoan, maPhieuKiem, phienBan, soDems, guiDuyet: true, ct);
+
+    private async Task<PhieuKiem> GhiDemAsync(string maTaiKhoan, string maPhieuKiem, string phienBan,
+        IReadOnlyList<SoLuongDemDto> soDems, bool guiDuyet, CancellationToken ct)
     {
-        var quyenGiaiTrinh = soDems.Any(dong => dong.GiaiTrinh is not null) ? MaQuyenPos.KHO_GIAI_TRINH_KIEM : null;
+        var quyenGiaiTrinh = guiDuyet || soDems.Any(dong => dong.GiaiTrinh is not null)
+            ? MaQuyenPos.KHO_GIAI_TRINH_KIEM : null;
         await KiemTraVaiTroAsync(maTaiKhoan, MaQuyenPos.KHO_LAP_KIEM, NhanVienKho, ct, quyenGiaiTrinh);
         if (soDems.Select(dong => dong.MaHang).Distinct(StringComparer.Ordinal).Count() != soDems.Count)
         {
@@ -99,7 +108,8 @@ public sealed class StocktakeService(
                     throw new EntityNotFoundException($"Mặt hàng {dem.MaHang} không có trong phiếu kiểm.");
                 }
             }
-            await KhoaMatHangAsync(theoMaHang.Select(dem => dem.MaHang), ct);
+            var canKhoa = guiDuyet ? theoHang.Keys.Order(StringComparer.Ordinal) : theoMaHang.Select(dem => dem.MaHang);
+            await KhoaMatHangAsync(canKhoa, ct);
 
             var lucDem = LayLucUtc();
             foreach (var dem in theoMaHang.Where(dem => dem.SoLuongDem.HasValue))
@@ -136,6 +146,11 @@ public sealed class StocktakeService(
                 }
                 phieu.GhiSoLuongDem(dem.MaHang, dem.SoLuongDem, mocDem, giaiTrinh);
             }
+            if (guiDuyet)
+            {
+                phieu.GuiDuyet();
+            }
+
             foreach (var dong in phieu.DongKiems)
             {
                 var cu = theoHang[dong.MaHang];
@@ -143,6 +158,10 @@ public sealed class StocktakeService(
                 {
                     await phieuKiemRepo.CapNhatDemAsync(dong, ct);
                 }
+            }
+            if (guiDuyet)
+            {
+                await phieuKiemRepo.CapNhatAsync(phieu, ct);
             }
             return phieu;
         }, ct);

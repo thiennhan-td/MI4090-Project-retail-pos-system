@@ -5,7 +5,7 @@
     var vi = CultureInfo.GetCultureInfo("vi-VN");
     var nhap = Model.NhapDangMo;
     var caMo = ViewData["CaMo"] as string;
-    var danhTinh = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
+    var danhTinh = ViewData["NguoiDungQuay"] as Pos.Web.Controllers.NguoiDungQuay;
     var dongNhapMap = nhap?.Dong.ToDictionary(d => d.Dong) ?? [];
     var initialMode = nhap == null
         ? "cash"
@@ -45,7 +45,7 @@
     </form>
 </section>
 
-<div id="return-write" data-session="@ViewData["PhienTra"]" data-actor="@ViewData["ActorId"]"
+<div id="return-write" data-actor="@ViewData["ActorId"]"
      data-save="@Url.Action("Ghi")" data-lookup="@Url.Action("TraCuu")">
     @Html.AntiForgeryToken()
     <div class="pos-alert pos-alert-error" id="return-conflict" hidden role="alert" tabindex="-1">
@@ -74,7 +74,7 @@
     <section class="pos-card">
         <form id="return-form"
               data-invoice="@Model.MaHoaDon"
-              data-version="@(nhap?.PhienBan ?? 0)"
+              data-version="@nhap?.PhienBanNhap"
               data-draft="@(nhap?.Ma ?? string.Empty)"
               data-shift="@caMo">
             <fieldset>
@@ -107,7 +107,7 @@
                                 dongNhapMap.TryGetValue(d.Dong, out var dongCu);
                                 var slInit = dongCu?.SoLuong ?? 0;
                                 var nhapLaiInit = dongCu?.NhapLai ?? 0;
-                                <tr data-line="@d.Dong" data-price="@d.Gia.ToString("0")">
+                                <tr data-line="@d.MaDongBan" data-price="@d.Gia.ToString("0")">
                                     <td class="pos-num">@d.MaHang</td>
                                     <td>@d.TenHang</td>
                                     <td>@d.Dvt</td>

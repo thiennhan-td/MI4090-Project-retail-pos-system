@@ -20,20 +20,37 @@ public sealed class SaleService(
     IUnitOfWork work,
     PaymentProcessorContext payments, ICounterRequestRepository requests, ICounterAuthorizationRepository counterAuth)
 {
-    public async Task<HoaDon> LuuNhapAsync(string maTaiKhoan, string maCa, string? maHoaDon,
+    public Task<HoaDon> LuuNhapAsync(string maTaiKhoan, string maCa, string? maHoaDon,
         IReadOnlyList<DongBanNhapDto> dongHang, IReadOnlyList<ThanhToanNhapDto> thanhToan,
         DateTime lucUtc, string maYeuCau, CancellationToken ct = default)
+        => GhiHoaDonAsync(maTaiKhoan, maCa, maHoaDon, dongHang, thanhToan, lucUtc, maYeuCau,
+            phienBanNhap: null, kiemTraPhienBan: false, xacNhan: false, ct);
+
+    public Task<HoaDon> GhiHoaDonAsync(string maTaiKhoan, string maCa, string? maHoaDon,
+        IReadOnlyList<DongBanNhapDto> dongHang, IReadOnlyList<ThanhToanNhapDto> thanhToan, DateTime lucUtc,
+        string maYeuCau, string? phienBanNhap, bool xacNhan, CancellationToken ct = default)
+        => GhiHoaDonAsync(maTaiKhoan, maCa, maHoaDon, dongHang, thanhToan, lucUtc, maYeuCau,
+            phienBanNhap, kiemTraPhienBan: true, xacNhan, ct);
+
+    private async Task<HoaDon> GhiHoaDonAsync(string maTaiKhoan, string maCa, string? maHoaDon,
+        IReadOnlyList<DongBanNhapDto> dongHang, IReadOnlyList<ThanhToanNhapDto> thanhToan, DateTime lucUtc,
+        string maYeuCau, string? phienBanNhap, bool kiemTraPhienBan, bool xacNhan, CancellationToken ct)
     {
         await auth.KiemTraQuyenAsync(maTaiKhoan, MaQuyenPos.BAN_LAP_HD, ct);
-        var noiDung = new
+        if (xacNhan)
         {
-            maCa, maHoaDon, dongHang,
-            ThanhToan = thanhToan.Select(t => new
-            {
-                t.PhuongThuc, SoTien = CounterRequest.ChuanHoaTien(t.SoTien), TienKhachDua = CounterRequest.ChuanHoaTien(t.TienKhachDua)
-            })
-        };
-        return await work.ThucThiAsync(() => requests.GhiMotLanAsync("LuuNhapBan", maTaiKhoan, maYeuCau,
+            await auth.KiemTraQuyenAsync(maTaiKhoan, MaQuyenPos.BAN_XAC_NHAN, ct);
+            await auth.KiemTraQuyenAsync(maTaiKhoan, MaQuyenPos.BAN_THANH_TOAN, ct);
+        }
+        var thanhToanChuanHoa = thanhToan.Select(t => new
+        {
+            t.PhuongThuc, SoTien = CounterRequest.ChuanHoaTien(t.SoTien), TienKhachDua = CounterRequest.ChuanHoaTien(t.TienKhachDua)
+        });
+        object noiDung = kiemTraPhienBan
+            ? new { maCa, maHoaDon, dongHang, ThanhToan = thanhToanChuanHoa, phienBanNhap }
+            : new { maCa, maHoaDon, dongHang, ThanhToan = thanhToanChuanHoa };
+        var thaoTac = xacNhan ? "GhiVaXacNhanBan" : kiemTraPhienBan ? "LuuNhapBanV2" : "LuuNhapBan";
+        return await work.ThucThiAsync(() => requests.GhiMotLanAsync(thaoTac, maTaiKhoan, maYeuCau,
             noiDung, GhiAsync, HoaDonDaGhi.Chup, h => h.KhoiPhuc(), ct), ct);
 
         async Task<HoaDon> GhiAsync()
@@ -44,6 +61,8 @@ public sealed class SaleService(
             {
                 KiemTraHoaDonTrongCa(draft, maCa, maTaiKhoan);
                 BatBuocNhap(draft);
+                if (kiemTraPhienBan)
+                    PhienBanNhap.KiemTra(PhienBanNhap.CuaHoaDon(draft), phienBanNhap);
             }
 
             var thanhToanCu = draft?.ThanhToanBans
@@ -76,6 +95,12 @@ public sealed class SaleService(
             {
                 await hoaDonRepo.CapNhatAsync(hoaDon, ct);
             }
+            if (xacNhan)
+            {
+                hoaDon.XacNhan(lucUtc);
+                await hoaDonRepo.CapNhatAsync(hoaDon, ct);
+                await inventory.GhiNhanXuatBanAsync(new(hoaDon.MaHoaDon, lucUtc, DongXuat(hoaDon)), ct);
+            }
             return hoaDon;
         }
     }
@@ -107,6 +132,10 @@ public sealed class SaleService(
 
     public Task<HoaDon> HuyHoaDonAsync(string maHoaDon, string maTaiKhoan, string lyDo, string? maCaDao,
         DateTime lucUtc, CancellationToken ct = default)
+        => HuyHoaDonAsync(maHoaDon, maTaiKhoan, lyDo, maCaDao, lucUtc, phienBan: null, ct);
+
+    public Task<HoaDon> HuyHoaDonAsync(string maHoaDon, string maTaiKhoan, string lyDo, string? maCaDao,
+        DateTime lucUtc, string? phienBan, CancellationToken ct = default)
         => work.ThucThiAsync(async () =>
         {
             HoaDon hoaDon;
@@ -138,6 +167,8 @@ public sealed class SaleService(
                     throw new ConcurrencyConflictException("Hóa đơn đã đổi trạng thái. Hãy tải lại trước khi hủy.");
                 }
             }
+            if (phienBan is not null)
+                PhienBanNhap.KiemTra(PhienBanNhap.CuaHoaDon(hoaDon), phienBan);
             var daXacNhan = hoaDon.TrangThai == TrangThaiChungTu.DaXacNhan;
             if (daXacNhan)
             {

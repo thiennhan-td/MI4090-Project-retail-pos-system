@@ -1,139 +1,134 @@
 using Microsoft.AspNetCore.Mvc;
-using Pos.Web.Demo;
+using Pos.Domain.Constants;
+using Pos.Domain.Interfaces;
+using Pos.Inventory.Services;
 using Pos.Web.ViewModels.Kho;
 
 namespace Pos.Web.Controllers;
 
-public abstract class DanhMucController(KhoDemoSessionProvider sessions) : KhoDemoController(sessions)
+public abstract class DanhMucController : KhoController
 {
     protected static bool KhopTuKhoa(string ma, string ten, string? tuKhoa) =>
         string.IsNullOrWhiteSpace(tuKhoa) || ma.Contains(tuKhoa.Trim(), StringComparison.OrdinalIgnoreCase)
         || ten.Contains(tuKhoa.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    protected static bool KhopTrangThai(bool hoatDong, string? trangThai) =>
-        trangThai is null || (hoatDong ? "HoatDong" : "NgungSuDung") == trangThai;
+    protected static bool KhopTrangThai(string giaTri, string? trangThai) =>
+        trangThai is null || giaTri == trangThai;
 
-    protected IActionResult LuuDanhMuc(string view, object form, Action save)
-    {
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                save();
-                TempData["KhoSuccess"] = "Đã lưu danh mục.";
-                return RedirectToAction("Index");
-            }
-            catch (ThaoTacKhoDemoException ex) { ModelState.AddModelError("", ex.Message); }
-        }
-        Response.StatusCode = StatusCodes.Status400BadRequest;
-        return View(view, form);
-    }
+    protected Task<IActionResult> LuuDanhMucAsync(string view, object form, Func<Task> save) =>
+        LuuAsync("Index", save, hienLoi: () => Task.FromResult<IActionResult>(View(view, form)));
 }
 
-public sealed class NhomHangController(KhoDemoSessionProvider sessions) : DanhMucController(sessions)
+public sealed class NhomHangController(CatalogService catalog, IDanhMucRepository danhMuc) : DanhMucController
 {
     private const string FormView = "~/Views/dm_NhomHang/Sua.cshtml";
 
     [HttpGet]
-    public IActionResult Index(string? tuKhoa, string? trangThai) => TrongPhien(store =>
+    public Task<IActionResult> Index(string? tuKhoa, string? trangThai) => TrongPhienAsync(async () =>
     {
-        var dongs = store.NhomHangs().Where(x => KhopTuKhoa(x.Ma, x.Ten, tuKhoa) && KhopTrangThai(x.HoatDong, trangThai))
-            .Select(x => new DanhMucDongViewModel(x.Ma, x.Ten, HoatDong: x.HoatDong)).ToArray();
+        var nhomHangs = await catalog.LayNhomHangAsync(MaTaiKhoan, Ct);
+        var dongs = nhomHangs.Where(x => KhopTuKhoa(x.MaNhom, x.TenNhom, tuKhoa) && KhopTrangThai(x.TrangThai, trangThai))
+            .Select(x => new DanhMucDongViewModel(x.MaNhom, x.TenNhom, HoatDong: x.TrangThai == TrangThaiChungTu.HoatDong)).ToArray();
         return View("~/Views/dm_NhomHang/Index.cshtml", new DanhMucViewModel("Nhóm hàng", tuKhoa, trangThai,
-            null, false, false, true, store.CoQuyen("DM_NHOM_QL"), dongs, []));
-    }, "DM_NHOM_XEM");
+            null, false, false, true, CoQuyen(MaQuyenPos.DM_NHOM_QL), dongs, []));
+    }, MaQuyenPos.DM_NHOM_XEM);
 
     [HttpGet]
-    public IActionResult Sua(string? id) => TrongPhien(store =>
+    public Task<IActionResult> Sua(string? id) => TrongPhienAsync(async () =>
     {
-        var nhom = store.NhomHangs().FirstOrDefault(x => x.Ma == id);
+        var nhom = id is null ? null : (await danhMuc.LayNhomHangAsync(Ct)).FirstOrDefault(x => x.MaNhom == id);
         if (id is not null && nhom is null) return NotFound();
         ViewData["Ma"] = id;
-        return View(FormView, new NhomHangFormViewModel { Ten = nhom?.Ten ?? "" });
-    }, "DM_NHOM_QL");
+        return View(FormView, new NhomHangFormViewModel { Ten = nhom?.TenNhom ?? "" });
+    }, MaQuyenPos.DM_NHOM_QL);
 
     [HttpPost]
-    public IActionResult Sua([FromRoute] string? id, NhomHangFormViewModel form) => TrongPhien(store =>
+    public Task<IActionResult> Sua([FromRoute] string? id, NhomHangFormViewModel form) => TrongPhienAsync(() =>
     {
         ViewData["Ma"] = id;
-        return LuuDanhMuc(FormView, form, () => store.LuuNhom(id, form.Ten));
-    }, "DM_NHOM_QL");
+        return LuuDanhMucAsync(FormView, form, () => catalog.LuuNhomAsync(MaTaiKhoan, id, form.Ten, Ct));
+    }, MaQuyenPos.DM_NHOM_QL);
 
     [HttpPost]
-    public IActionResult Ngung([FromRoute] string id) => TrongPhien(store =>
-        Luu(nameof(Index), () => store.NgungNhom(id)), "DM_NHOM_QL");
+    public Task<IActionResult> Ngung([FromRoute] string id) => TrongPhienAsync(() =>
+        LuuAsync(nameof(Index), () => catalog.NgungNhomAsync(MaTaiKhoan, id, Ct)), MaQuyenPos.DM_NHOM_QL);
 }
 
-public sealed class MatHangController(KhoDemoSessionProvider sessions) : DanhMucController(sessions)
+public sealed class MatHangController(CatalogService catalog, IDanhMucRepository danhMuc) : DanhMucController
 {
     private const string FormView = "~/Views/dm_MatHang/Sua.cshtml";
 
     [HttpGet]
-    public IActionResult Index(string? tuKhoa, string? trangThai, string? maNhom) => TrongPhien(store =>
+    public Task<IActionResult> Index(string? tuKhoa, string? trangThai, string? maNhom) => TrongPhienAsync(async () =>
     {
-        var nhomHangs = store.NhomHangs();
-        var nhoms = nhomHangs.ToDictionary(x => x.Ma, x => x.Ten);
-        var dongs = store.MatHangs().Where(x => KhopTuKhoa(x.Ma, x.Ten, tuKhoa) && KhopTrangThai(x.HoatDong, trangThai)
-            && (maNhom is null || x.MaNhom == maNhom))
-            .Select(x => new DanhMucDongViewModel(x.Ma, x.Ten, nhoms[x.MaNhom], x.DonVi, x.GiaBan, x.HoatDong)).ToArray();
+        var nhomHangs = await danhMuc.LayNhomHangAsync(Ct);
+        var nhoms = nhomHangs.ToDictionary(x => x.MaNhom, x => x.TenNhom);
+        var hang = await catalog.TimMatHangAsync(MaTaiKhoan, tuKhoa, maNhom, Ct);
+        var dongs = hang.Where(x => KhopTrangThai(x.TrangThai, trangThai))
+            .Select(x => new DanhMucDongViewModel(x.MaHang, x.TenHang, nhoms.GetValueOrDefault(x.MaNhom, x.MaNhom),
+                x.DonViTinh, x.GiaBanHienHanh, x.TrangThai == TrangThaiChungTu.HoatDong)).ToArray();
         return View("~/Views/dm_MatHang/Index.cshtml", new DanhMucViewModel("Mặt hàng", tuKhoa, trangThai,
-            maNhom, true, false, true, store.CoQuyen("DM_HANG_QL"), dongs, nhomHangs));
-    }, "DM_HANG_XEM");
+            maNhom, true, false, true, CoQuyen(MaQuyenPos.DM_HANG_QL), dongs, nhomHangs));
+    }, MaQuyenPos.DM_HANG_XEM);
 
     [HttpGet]
-    public IActionResult Sua(string? id) => TrongPhien(store =>
+    public Task<IActionResult> Sua(string? id) => TrongPhienAsync(async () =>
     {
-        var matHang = store.MatHangs().FirstOrDefault(x => x.Ma == id);
-        if (id is not null && matHang is null) return NotFound();
-        NapForm(store, id);
-        return View(FormView, matHang is null ? new() : new MatHangFormViewModel
-        { Ten = matHang.Ten, MaNhom = matHang.MaNhom, DonVi = matHang.DonVi, GiaBan = matHang.GiaBan });
-    }, "DM_HANG_QL");
+        var hang = id is null ? null : await danhMuc.LayMatHangAsync(id, Ct);
+        if (id is not null && hang is null) return NotFound();
+        await NapFormAsync(id);
+        return View(FormView, hang is null ? new MatHangFormViewModel() : new MatHangFormViewModel
+        { Ten = hang.TenHang, MaNhom = hang.MaNhom, DonVi = hang.DonViTinh, GiaBan = hang.GiaBanHienHanh });
+    }, MaQuyenPos.DM_HANG_QL);
 
     [HttpPost]
-    public IActionResult Sua([FromRoute] string? id, MatHangFormViewModel form) => TrongPhien(store =>
+    public Task<IActionResult> Sua([FromRoute] string? id, MatHangFormViewModel form) => TrongPhienAsync(async () =>
     {
-        NapForm(store, id);
-        return LuuDanhMuc(FormView, form, () => store.LuuHang(id, form.MaNhom, form.Ten, form.DonVi, form.GiaBan!.Value));
-    }, "DM_HANG_QL");
+        await NapFormAsync(id);
+        return await LuuDanhMucAsync(FormView, form, () => catalog.LuuHangAsync(MaTaiKhoan,
+            new LuuMatHangDto(id, form.MaNhom, form.Ten, form.DonVi, form.GiaBan!.Value), Ct));
+    }, MaQuyenPos.DM_HANG_QL);
 
     [HttpPost]
-    public IActionResult Ngung([FromRoute] string id) => TrongPhien(store =>
-        Luu(nameof(Index), () => store.NgungHang(id)), "DM_HANG_QL");
+    public Task<IActionResult> Ngung([FromRoute] string id) => TrongPhienAsync(() =>
+        LuuAsync(nameof(Index), () => catalog.NgungHangAsync(MaTaiKhoan, id, Ct)), MaQuyenPos.DM_HANG_QL);
 
-    private void NapForm(KhoDemoStore store, string? id)
+    private async Task NapFormAsync(string? id)
     {
         ViewData["Ma"] = id;
-        ViewData["NhomHangs"] = store.NhomHangs().Where(x => x.HoatDong).ToArray();
+        ViewData["NhomHangs"] = (await danhMuc.LayNhomHangAsync(Ct))
+            .Where(x => x.TrangThai == TrangThaiChungTu.HoatDong).ToArray();
     }
 }
 
-public sealed class NhaCungCapController(KhoDemoSessionProvider sessions) : DanhMucController(sessions)
+public sealed class NhaCungCapController(CatalogService catalog, IDanhMucRepository danhMuc) : DanhMucController
 {
     private const string FormView = "~/Views/dm_NhaCungCap/Sua.cshtml";
 
     [HttpGet]
-    public IActionResult Index(string? tuKhoa) => TrongPhien(store =>
+    public Task<IActionResult> Index(string? tuKhoa) => TrongPhienAsync(async () =>
     {
-        var dongs = store.NhaCungCaps().Where(x => KhopTuKhoa(x.Ma, x.Ten, tuKhoa))
-            .Select(x => new DanhMucDongViewModel(x.Ma, x.Ten, LienHe: x.LienHe)).ToArray();
+        var nccs = await catalog.LayNhaCungCapAsync(MaTaiKhoan, Ct);
+        var dongs = nccs.Where(x => KhopTuKhoa(x.MaNhaCungCap, x.TenNhaCungCap, tuKhoa))
+            .Select(x => new DanhMucDongViewModel(x.MaNhaCungCap, x.TenNhaCungCap, LienHe: x.ThongTinLienHe)).ToArray();
         return View("~/Views/dm_NhaCungCap/Index.cshtml", new DanhMucViewModel("Nhà cung cấp", tuKhoa, null,
-            null, false, true, false, store.CoQuyen("DM_NCC_QL"), dongs, []));
-    }, "DM_NCC_XEM");
+            null, false, true, false, CoQuyen(MaQuyenPos.DM_NCC_QL), dongs, []));
+    }, MaQuyenPos.DM_NCC_XEM);
 
     [HttpGet]
-    public IActionResult Sua(string? id) => TrongPhien(store =>
+    public Task<IActionResult> Sua(string? id) => TrongPhienAsync(async () =>
     {
-        var ncc = store.NhaCungCaps().FirstOrDefault(x => x.Ma == id);
+        var ncc = id is null ? null : await danhMuc.LayNhaCungCapAsync(id, Ct);
         if (id is not null && ncc is null) return NotFound();
         ViewData["Ma"] = id;
-        return View(FormView, new NhaCungCapFormViewModel { Ten = ncc?.Ten ?? "", LienHe = ncc?.LienHe });
-    }, "DM_NCC_QL");
+        return View(FormView, new NhaCungCapFormViewModel { Ten = ncc?.TenNhaCungCap ?? "", LienHe = ncc?.ThongTinLienHe });
+    }, MaQuyenPos.DM_NCC_QL);
 
     [HttpPost]
-    public IActionResult Sua([FromRoute] string? id, NhaCungCapFormViewModel form) => TrongPhien(store =>
+    public Task<IActionResult> Sua([FromRoute] string? id, NhaCungCapFormViewModel form) => TrongPhienAsync(() =>
     {
         ViewData["Ma"] = id;
-        return LuuDanhMuc(FormView, form, () => store.LuuNcc(id, form.Ten, form.LienHe));
-    }, "DM_NCC_QL");
+        return LuuDanhMucAsync(FormView, form,
+            () => catalog.LuuNhaCungCapAsync(MaTaiKhoan, id, form.Ten, form.LienHe, Ct));
+    }, MaQuyenPos.DM_NCC_QL);
 }

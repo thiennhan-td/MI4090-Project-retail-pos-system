@@ -2,18 +2,18 @@ using Pos.Contracts;
 using Pos.Contracts.Reports;
 using Pos.Counter.Services;
 using Pos.Domain.Constants;
-using Pos.Domain.Entities;
 using Pos.Domain.Exceptions;
 using Pos.Domain.Interfaces;
 
 namespace Pos.Counter.Reports;
 
-public sealed record BoLocThanhToanLechCaDto(DateOnly TuNgay, DateOnly DenNgay, string? MaCa = null)
+public sealed record BoLocThanhToanLechCaDto(DateOnly TuNgay, DateOnly DenNgay, string? MaCa = null,
+    string? TrangThaiCa = null)
     : BoLocBaoCaoDto(TuNgay, DenNgay);
 
-public sealed record KhoangThanhToanLechCa(DateTime TuUtc, DateTime DenUtc, string? MaCa);
+public sealed record KhoangThanhToanLechCa(DateTime TuUtc, DateTime DenUtc, string? MaCa, string? TrangThaiCa = null);
 
-public sealed record DuLieuThanhToanLechCa(IReadOnlyList<SuKienBanTra> SuKien, IReadOnlyList<CaBan> CaDaChot,
+public sealed record DuLieuThanhToanLechCa(IReadOnlyList<SuKienBanTra> SuKien, IReadOnlyList<DoiSoatCaBaoCao> DoiSoatCa,
     TongHopChiNccTrongKyDto ChiNcc, IReadOnlyList<IReadOnlyList<object?>>? Bang = null);
 
 public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneInfo muiGio,
@@ -25,12 +25,15 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
 
     protected override KhoangThanhToanLechCa TaoBoLocTruyVan(BoLocBaoCaoDto boLoc, KhoangBaoCaoUtcDto ky)
     {
-        var maCa = (boLoc as BoLocThanhToanLechCaDto)?.MaCa?.Trim();
+        var loc = boLoc as BoLocThanhToanLechCaDto;
+        var maCa = loc?.MaCa?.Trim();
         if (maCa is { Length: > 32 })
         {
             throw new BusinessRuleViolationException("Mã ca vượt quá 32 ký tự.");
         }
-        return new(ky.TuUtc, ky.DenUtc, string.IsNullOrEmpty(maCa) ? null : maCa);
+        if (loc?.TrangThaiCa is not (null or TrangThaiChungTu.DangMo or TrangThaiChungTu.DaDong))
+            throw new BusinessRuleViolationException("Trạng thái ca không hợp lệ.");
+        return new(ky.TuUtc, ky.DenUtc, string.IsNullOrEmpty(maCa) ? null : maCa, loc?.TrangThaiCa);
     }
 
     protected override Task<DuLieuThanhToanLechCa> TruyVanDuLieuNguonAsync(KhoangThanhToanLechCa ky, CancellationToken ct)
@@ -39,7 +42,25 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
             var suKien = await reports.LaySuKienAsync(ky.TuUtc, ky.DenUtc, ct);
             var ca = await caRepo.LayTrongKyAsync(ky.TuUtc, ky.DenUtc, ct);
             TongHopChiNccTrongKyDto chiNcc;
-            if (ky.MaCa is { } maCa)
+            if (ky.TrangThaiCa is { } trangThai)
+            {
+                var caTheoMa = ca.ToDictionary(c => c.MaCa, StringComparer.Ordinal);
+                foreach (var ma in suKien.Select(s => s.MaCa).Distinct(StringComparer.Ordinal))
+                {
+                    if (!caTheoMa.ContainsKey(ma) && await caRepo.LayTheoMaAsync(ma, ct) is { } caGoc)
+                        caTheoMa.Add(ma, caGoc);
+                }
+                ca = caTheoMa.Values.Where(c => c.LucMo < ky.DenUtc &&
+                    (c.LucDong < ky.DenUtc ? TrangThaiChungTu.DaDong : TrangThaiChungTu.DangMo) == trangThai &&
+                    (ky.MaCa is null || c.MaCa == ky.MaCa)).ToArray();
+                var cacMa = ca.Select(c => c.MaCa).ToHashSet(StringComparer.Ordinal);
+                suKien = suKien.Where(s => cacMa.Contains(s.MaCa)).ToArray();
+                decimal chiTuKet = 0;
+                foreach (var ma in cacMa)
+                    chiTuKet += await reports.TinhChiNccTuKetTrongKyAsync(ma, ky.TuUtc, ky.DenUtc, ct);
+                chiNcc = new(chiTuKet, 0, 0);
+            }
+            else if (ky.MaCa is { } maCa)
             {
                 suKien = suKien.Where(s => s.MaCa == maCa).ToArray();
                 ca = ca.Where(c => c.MaCa == maCa).ToArray();
@@ -50,8 +71,9 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
             {
                 chiNcc = await kho.LayTongHopChiNccTheoKyAsync(ky.TuUtc, ky.DenUtc, ct);
             }
-            return new DuLieuThanhToanLechCa(suKien,
-                ca.Where(c => c.LucDong >= ky.TuUtc && c.LucDong < ky.DenUtc).ToArray(), chiNcc);
+            var caDoiSoat = ca.Where(c => c.LucDong is null || c.LucDong >= ky.TuUtc).ToArray();
+            var doiSoat = await DoiSoatCaBaoCao.DocAsync(caDoiSoat, new(ky.TuUtc, ky.DenUtc), suKien, reports, ct);
+            return new DuLieuThanhToanLechCa(suKien, doiSoat, chiNcc);
         }, ct);
 
     protected override DuLieuThanhToanLechCa TongHopSoLieu(DuLieuThanhToanLechCa duLieu)
@@ -68,13 +90,14 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
                 Tong("ThuBan"), Tong("HoanTra"), Tong("DaoThanhToan"), Tong("ThuKet") + Tong("ThuQuy"),
                 Tong("ChiKet") + Tong("ChiQuy"), chiNcc, null, null, null, null]);
         }
-        foreach (var ca in duLieu.CaDaChot)
+        foreach (var dong in duLieu.DoiSoatCa)
         {
-            bang.Add([ca.MaCa, null, null, null, null, null, null,
-                ca.TienMatDauCa, ca.TienDuKienKhiChot, ca.TienThucDem, ca.ChenhLech]);
+            bang.Add([dong.Ca.MaCa, null, null, null, null, null, null,
+                dong.Ca.TienMatDauCa, dong.TienDuKien, dong.DaDong ? dong.Ca.TienThucDem : null,
+                dong.DaDong ? dong.Ca.ChenhLech : null]);
         }
         bang.Add(["Tổng chênh lệch", null, null, null, null, null, null, null, null, null,
-            duLieu.CaDaChot.Sum(ca => ca.ChenhLech ?? 0m)]);
+            duLieu.DoiSoatCa.Where(dong => dong.DaDong).Sum(dong => dong.Ca.ChenhLech ?? 0m)]);
         return duLieu with { Bang = bang };
     }
 

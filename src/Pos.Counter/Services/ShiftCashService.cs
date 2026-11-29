@@ -11,11 +11,20 @@ public sealed class ShiftCashService(
     IAuthorizationService auth, IUnitOfWork work, ICounterAuthorizationRepository counterAuth,
     ICounterRequestRepository requests) : IShiftCashService
 {
-    public async Task<CaBan> MoCaAsync(string maTaiKhoan, decimal tienMatDauCa, DateTime lucUtc,
+    public Task<CaBan> MoCaAsync(string maTaiKhoan, decimal tienMatDauCa, DateTime lucUtc,
         CancellationToken ct = default)
+        => MoCaAsync(maTaiKhoan, tienMatDauCa, lucUtc, maYeuCau: null, ct);
+
+    public async Task<CaBan> MoCaAsync(string maTaiKhoan, decimal tienMatDauCa, DateTime lucUtc,
+        string? maYeuCau, CancellationToken ct = default)
     {
         await auth.KiemTraQuyenAsync(maTaiKhoan, MaQuyenPos.CA_MO, ct);
-        return await work.ThucThiAsync(async () =>
+        return await work.ThucThiAsync(() => maYeuCau is null ? MoAsync() :
+            requests.GhiMotLanAsync("MoCa", maTaiKhoan, maYeuCau, new { Tien = CounterRequest.ChuanHoaTien(tienMatDauCa) },
+                MoAsync, ca => new ThongTinCaMoDto(ca.MaCa, ca.MaNguoiMo, ca.LucMo),
+                ca => new CaBan(ca.MaCa, ca.MaNguoiMo, ca.LucMoUtc, tienMatDauCa), ct), ct);
+
+        async Task<CaBan> MoAsync()
         {
             if (await caRepo.LayCaMoAsync(maTaiKhoan, ct) is not null)
             {
@@ -25,7 +34,7 @@ public sealed class ShiftCashService(
             // Unique filtered index chặn hai phiên cùng mở ca sau khi cả hai đã đọc.
             await caRepo.ThemAsync(ca, ct);
             return ca;
-        }, ct);
+        }
     }
 
     public async Task<CaBan> DongCaAsync(string maCa, string maTaiKhoan, decimal tienThucDem,
@@ -34,8 +43,16 @@ public sealed class ShiftCashService(
         await auth.KiemTraQuyenAsync(maTaiKhoan, MaQuyenPos.CA_DONG, ct);
         return await work.ThucThiAsync(async () =>
         {
-            var ca = await caRepo.KhoaCaMoAsync(maCa, ct);
-            CounterTransaction.KiemTraChuCa(ca, maTaiKhoan);
+            var ca = await caRepo.KhoaTheoMaAsync(maCa, ct)
+                ?? throw new EntityNotFoundException("Không tìm thấy ca bán.");
+            if (ca.MaNguoiMo != maTaiKhoan)
+                throw new UnauthorizedActionException(MaQuyenPos.CA_DONG);
+            if (ca.TrangThai != TrangThaiChungTu.DangMo)
+            {
+                if (ca.TienThucDem == tienThucDem)
+                    return ca;
+                throw new InvalidStateTransitionException("Ca bán đã đóng.");
+            }
             var ket = await caRepo.TongHopKetAsync(maCa, ct);
             var chiNcc = await inventoryReports.TinhTongChiNccTuKetTheoCaAsync(maCa, ct);
             var duKien = ca.TienMatDauCa + ket.ThuBan - ket.HoanTra + ket.ThuRieng - ket.ChiRieng - ket.DaoHuy - chiNcc;

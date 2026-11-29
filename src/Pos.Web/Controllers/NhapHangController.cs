@@ -1,59 +1,74 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Pos.Web.Demo;
+using Pos.Domain.Constants;
+using Pos.Domain.Exceptions;
+using Pos.Domain.Interfaces;
+using Pos.Inventory.Services;
 using Pos.Web.ViewModels.Kho;
 
 namespace Pos.Web.Controllers;
 
-public sealed class NhapHangController(KhoDemoSessionProvider sessions) : KhoDemoController(sessions)
+public sealed class NhapHangController(PurchaseService purchase,
+    IQuanLyDanhMucRepository danhMuc, TimeZoneInfo muiGio) : KhoController
 {
     [HttpGet]
-    public IActionResult Index(string? tuKhoa, string? maNcc, string? trangThai,
+    public Task<IActionResult> Index(string? tuKhoa, string? maNcc, string? trangThai,
         [ModelBinder(BinderType = typeof(NgayKhoModelBinder))] DateOnly? tu,
-        [ModelBinder(BinderType = typeof(NgayKhoModelBinder))] DateOnly? den) => TrongPhien(store =>
+        [ModelBinder(BinderType = typeof(NgayKhoModelBinder))] DateOnly? den) => TrongPhienAsync(async () =>
     {
-        if (tu > den) ModelState.AddModelError("", "Từ ngày phải trước hoặc bằng đến ngày.");
-        var nhaps = store.PhieuNhaps().Where(x => (maNcc is null || Trung(x.MaNcc, maNcc))
-            && (trangThai is null || Trung(x.TrangThai, trangThai))
-            && (tu is null || KhoDemoStore.NgayDiaPhuong(x.LucLap) >= tu)
-            && (den is null || KhoDemoStore.NgayDiaPhuong(x.LucLap) <= den)
-            && (string.IsNullOrWhiteSpace(tuKhoa) || x.Ma.Contains(tuKhoa.Trim(), StringComparison.OrdinalIgnoreCase)
-                || store.TenNcc(x.MaNcc).Contains(tuKhoa.Trim(), StringComparison.OrdinalIgnoreCase)));
-        var xemNo = store.CoQuyen("NCC_TRA_NO");
-        PhieuNhapDongViewModel[] dongs = ModelState.IsValid ? nhaps.Select(x => Dong(store, x, xemNo)).ToArray() : [];
+        KiemTraKy(tu, den);
+        if (trangThai is not (null or TrangThaiChungTu.Nhap or TrangThaiChungTu.DaXacNhan or TrangThaiChungTu.DaHuy))
+            ModelState.AddModelError("", "Trạng thái phiếu nhập không hợp lệ.");
+
+        var nccs = await danhMuc.LayNhaCungCapAsync(Ct);
+        if (maNcc is not null && !nccs.Any(x => x.MaNhaCungCap == maNcc))
+            ModelState.AddModelError("", "Nhà cung cấp không hợp lệ.");
+
+        var tenNcc = nccs.ToDictionary(x => x.MaNhaCungCap, x => x.TenNhaCungCap);
+        var xemNo = CoQuyen(MaQuyenPos.NCC_TRA_NO);
+        IReadOnlyList<TomTatPhieuNhap> phieus = ModelState.IsValid
+            ? await purchase.TraCuuAsync(MaTaiKhoan, maNcc, trangThai,
+                tu is null ? null : DauNgayUtc(tu.Value, muiGio),
+                den is null ? null : DauNgayUtc(den.Value.AddDays(1), muiGio), xemNo, Ct)
+            : [];
+        var loc = tuKhoa?.Trim();
+        var dongs = phieus.Select(x => new SoNhapDongViewModel(x, tenNcc.GetValueOrDefault(x.MaNhaCungCap, x.MaNhaCungCap)))
+            .Where(x => string.IsNullOrEmpty(loc) || x.Phieu.MaPhieuNhap.Contains(loc, StringComparison.OrdinalIgnoreCase)
+                || x.TenNcc.Contains(loc, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
         return View("~/Views/nv_NhapHang/Index.cshtml",
-            new SoNhapViewModel(tuKhoa, maNcc, trangThai, tu, den, store.NhaCungCaps(), dongs, xemNo ? dongs.Sum(x => x.DuNo) : null));
-    }, "NHAP_TRA_CUU");
+            new SoNhapViewModel(tuKhoa, maNcc, trangThai, tu, den, nccs, dongs, xemNo ? dongs.Sum(x => x.Phieu.DuNo) : null));
+    }, MaQuyenPos.NHAP_TRA_CUU);
 
     [HttpGet]
-    public IActionResult ChiTiet(string? id) => TrongPhien(store =>
+    public Task<IActionResult> ChiTiet(string? id) => TrongPhienAsync(async () =>
     {
-        var phieu = id is null ? null : store.PhieuNhap(id);
-        return phieu is null ? NotFound() : HienChiTiet(store, phieu);
-    }, "NHAP_TRA_CUU");
+        var phieu = id is null ? null : await purchase.LayPhieuNhapAsync(id, MaTaiKhoan, Ct);
+        return phieu is null ? NotFound() : await HienChiTietAsync(phieu);
+    }, MaQuyenPos.NHAP_TRA_CUU);
 
     [HttpGet]
-    public IActionResult Lap(string? id) => TrongPhien(store =>
+    public Task<IActionResult> Lap(string? id) => TrongPhienAsync(async () =>
     {
         if (id is null)
-            return HienForm(store, null, new PhieuNhapFormViewModel { Dongs = [new()] });
-        var phieu = store.PhieuNhap(id);
+            return await HienFormAsync(null, new PhieuNhapFormViewModel { Dongs = [new()] });
+        var phieu = await purchase.LayPhieuNhapAsync(id, MaTaiKhoan, Ct);
         if (phieu is null) return NotFound();
-        if (phieu.TrangThai != KhoDemoStore.Nhap) return RedirectToAction(nameof(ChiTiet), new { id });
-        return HienForm(store, id, new PhieuNhapFormViewModel
+        if (phieu.TrangThai != TrangThaiChungTu.Nhap) return RedirectToAction(nameof(ChiTiet), new { id });
+        return await HienFormAsync(id, new PhieuNhapFormViewModel
         {
             PhienBan = phieu.PhienBan,
-            MaNcc = phieu.MaNcc, HanThanhToan = phieu.HanThanhToan,
-            Dongs = phieu.Dongs.Select(x => new DongNhapFormViewModel
-            { MaHang = x.MaHang, SoLuong = x.SoLuong, DonGia = x.DonGia }).ToList()
+            MaNcc = phieu.MaNhaCungCap,
+            HanThanhToan = phieu.HanThanhToan,
+            Dongs = phieu.DongNhaps.Select(x => new DongNhapFormViewModel
+            { MaHang = x.MaHang, SoLuong = x.SoLuongNhap, DonGia = x.DonGiaNhap }).ToList()
         });
-    }, "NHAP_LAP_NHAP");
+    }, MaQuyenPos.NHAP_LAP_NHAP);
 
     [HttpPost]
-    public IActionResult Lap([FromRoute] string? id, PhieuNhapFormViewModel form) => TrongPhien(store =>
+    public Task<IActionResult> Lap([FromRoute] string? id, PhieuNhapFormViewModel form) => TrongPhienAsync(async () =>
     {
-        if (id is not null && store.PhieuNhap(id) is null) return NotFound();
-        if (id is not null && form.PhienBan is null)
+        if (id is not null && string.IsNullOrWhiteSpace(form.PhienBan))
             ModelState.AddModelError(nameof(form.PhienBan), "Mở lại phiếu nhập để lấy phiên bản hiện tại.");
         if (form.Dongs.Count is < 1 or > 100)
             ModelState.AddModelError("", "Phiếu nhập cần từ 1 đến 100 dòng.");
@@ -61,75 +76,81 @@ public sealed class NhapHangController(KhoDemoSessionProvider sessions) : KhoDem
         {
             try
             {
-                var ma = store.LuuNhap(id, form.PhienBan, form.MaNcc, form.HanThanhToan,
-                    form.Dongs.Select(x => (x.MaHang, x.SoLuong!.Value, x.DonGia!.Value)));
+                var dongs = form.Dongs.Select(x => new DuLieuDongNhapDto(x.MaHang, x.SoLuong!.Value, x.DonGia!.Value)).ToArray();
+                var phieu = id is null
+                    ? await purchase.LapNhapAsync(MaTaiKhoan, form.MaNcc, form.HanThanhToan, dongs, Ct)
+                    : await purchase.SuaNhapAsync(id, MaTaiKhoan, form.PhienBan!, form.MaNcc, form.HanThanhToan, dongs, Ct);
                 TempData["KhoSuccess"] = "Đã lưu phiếu nhập nháp.";
-                return RedirectToAction(nameof(ChiTiet), new { id = ma });
+                return RedirectToAction(nameof(ChiTiet), new { id = phieu.MaPhieuNhap });
             }
-            catch (XungDotPhienBanKhoDemoException ex)
+            catch (PosDomainException ex) when (ex is not UnauthorizedActionException)
             {
-                ModelState.AddModelError("", ex.Message);
-                Response.StatusCode = StatusCodes.Status409Conflict;
-                return HienForm(store, id, form, xungDot: true);
+                GhiLoi(ex);
             }
-            catch (ThaoTacKhoDemoException ex) { ModelState.AddModelError("", ex.Message); }
         }
         if (form.Dongs.Count == 0) form.Dongs.Add(new());
-        Response.StatusCode = StatusCodes.Status400BadRequest;
-        return HienForm(store, id, form);
-    }, "NHAP_LAP_NHAP");
+        if (Response.StatusCode < 400) Response.StatusCode = StatusCodes.Status400BadRequest;
+        return await HienFormAsync(id, form);
+    }, MaQuyenPos.NHAP_LAP_NHAP);
 
     [HttpPost]
-    public IActionResult XacNhan([FromRoute] string id, [FromForm, BindRequired] int phienBan) => TrongPhien(store =>
-        Luu(nameof(ChiTiet), () => store.XacNhanNhap(id, phienBan), id), "NHAP_XAC_NHAN", KhoDemoStore.NhanVienKho);
+    public Task<IActionResult> XacNhan([FromRoute] string id, [FromForm, BindRequired] string phienBan) =>
+        TrongPhienAsync(() => LuuAsync(nameof(ChiTiet),
+            () => purchase.XacNhanNhapAsync(id, MaTaiKhoan, phienBan, Ct), id),
+            MaQuyenPos.NHAP_XAC_NHAN, NhanVienKho);
 
     [HttpPost]
-    public IActionResult Huy([FromRoute] string id, HuyNhapFormViewModel form) => TrongPhien(store =>
+    public Task<IActionResult> Huy([FromRoute] string id, HuyNhapFormViewModel form) => TrongPhienAsync(async () =>
     {
-        if (store.DanhTinh is null || (!store.CoQuyen("NHAP_HUY_NHAP") && !store.CoQuyen("NHAP_HUY_XAC_NHAN", KhoDemoStore.QuanLy)))
+        if (!CoQuyen(MaQuyenPos.NHAP_HUY_NHAP) && !CoQuyen(MaQuyenPos.NHAP_HUY_XAC_NHAN, QuanLy))
             return ThieuQuyen();
-        var phieu = store.PhieuNhap(id);
-        if (phieu is null) return NotFound();
-        var duocHuy = phieu.LucXacNhan is null ? store.CoQuyen("NHAP_HUY_NHAP")
-            : store.CoQuyen("NHAP_HUY_XAC_NHAN", KhoDemoStore.QuanLy);
-        if (!duocHuy) return ThieuQuyen();
-        return Luu(nameof(ChiTiet), () => store.HuyNhap(id, form.LyDo), id,
-            () => HienChiTiet(store, phieu, huyDaNhap: form));
+
+        return await LuuAsync(nameof(ChiTiet),
+            () => purchase.HuyNhapAsync(id, MaTaiKhoan, form.TrangThai, form.PhienBan, form.LyDo, Ct), id,
+            () => HienLoiChiTietAsync(id, huyDaNhap: form));
     });
 
     [HttpPost]
-    public IActionResult TraTien([FromRoute] string id, TraTienNccViewModel form) => TrongPhien(store =>
+    public Task<IActionResult> TraTien([FromRoute] string id, TraTienNccViewModel form) => TrongPhienAsync(() =>
     {
-        var phieu = store.PhieuNhap(id);
-        if (phieu is null) return NotFound();
-        if (form.KhoaYeuCau == Guid.Empty) ModelState.AddModelError("", "Tải lại trang trước khi ghi khoản trả.");
-        return Luu(nameof(ChiTiet), () => store.TraNcc(id, form.SoTien!.Value, form.PhuongThuc, form.Nguon,
-            form.MaCa, form.KhoaYeuCau!.Value), id,
-            () => HienChiTiet(store, phieu, traTienDaNhap: form));
-    }, "NCC_GHI_TRA_TIEN", KhoDemoStore.QuanLy);
+        if (form.KhoaYeuCau == Guid.Empty)
+            ModelState.AddModelError("", "Tải lại trang trước khi ghi khoản trả.");
+        return LuuAsync(nameof(ChiTiet), () => purchase.GhiTraNhaCungCapAsync(id, MaTaiKhoan,
+            form.SoTien!.Value, form.PhuongThuc, form.Nguon, form.MaCa, form.KhoaYeuCau!.Value, Ct), id,
+            () => HienLoiChiTietAsync(id, traTienDaNhap: form));
+    }, MaQuyenPos.NCC_GHI_TRA_TIEN, QuanLy);
 
-    private IActionResult HienChiTiet(KhoDemoStore store, PhieuNhapDemo phieu,
-        TraTienNccViewModel? traTienDaNhap = null, HuyNhapFormViewModel? huyDaNhap = null)
+    private async Task<IActionResult> HienLoiChiTietAsync(string id, TraTienNccViewModel? traTienDaNhap = null,
+        HuyNhapFormViewModel? huyDaNhap = null)
     {
-        var xemNo = store.CoQuyen("NCC_TRA_NO");
-        var traTien = store.CoQuyen("NCC_GHI_TRA_TIEN", KhoDemoStore.QuanLy);
-        return View("~/Views/nv_NhapHang/ChiTiet.cshtml", new ChiTietNhapViewModel(Dong(store, phieu, xemNo),
-            phieu.Dongs.ToDictionary(x => x.MaHang, x => store.TenHang(x.MaHang)),
-            xemNo ? store.LichSuTra(phieu.Ma) : [], traTien ? store.CaDangMo() : [],
-            store.CoTheDaoNhap(phieu), traTien ? store.DuNo(phieu) : null, Guid.NewGuid(), traTienDaNhap, huyDaNhap));
+        var phieu = await purchase.LayPhieuNhapAsync(id, MaTaiKhoan, Ct);
+        return phieu is null ? NotFound() : await HienChiTietAsync(phieu, traTienDaNhap, huyDaNhap);
     }
 
-    private IActionResult HienForm(KhoDemoStore store, string? id, PhieuNhapFormViewModel form, bool xungDot = false)
+    private async Task<IActionResult> HienChiTietAsync(PhieuNhapDto phieu, TraTienNccViewModel? traTienDaNhap = null,
+        HuyNhapFormViewModel? huyDaNhap = null)
+    {
+        var lichSu = CoQuyen(MaQuyenPos.NCC_TRA_NO)
+            ? await purchase.LayLichSuTraAsync(phieu.MaPhieuNhap, MaTaiKhoan, Ct) : null;
+        var traTien = CoQuyen(MaQuyenPos.NCC_GHI_TRA_TIEN, QuanLy);
+        var caDangMo = traTien && phieu.TrangThai == TrangThaiChungTu.DaXacNhan
+            ? await purchase.LayDanhSachCaChiAsync(MaTaiKhoan, Ct) : [];
+        var ncc = await danhMuc.LayNhaCungCapAsync(phieu.MaNhaCungCap, Ct);
+        var matHangs = await danhMuc.TimMatHangAsync(null, null, Ct);
+        var tenHangs = matHangs.ToDictionary(x => x.MaHang, x => x.TenHang);
+        return View("~/Views/nv_NhapHang/ChiTiet.cshtml", new ChiTietNhapViewModel(phieu,
+            ncc?.TenNhaCungCap ?? phieu.MaNhaCungCap, tenHangs, lichSu, caDangMo,
+            traTienDaNhap?.KhoaYeuCau is Guid khoa && khoa != Guid.Empty ? khoa : Guid.NewGuid(),
+            traTienDaNhap, huyDaNhap));
+    }
+
+    private async Task<IActionResult> HienFormAsync(string? id, PhieuNhapFormViewModel form)
     {
         ViewData["Ma"] = id;
-        ViewData["XungDot"] = xungDot;
-        ViewData["NhaCungCaps"] = store.NhaCungCaps();
-        ViewData["MatHangs"] = store.MatHangDangDung();
+        ViewData["XungDot"] = Response.StatusCode == StatusCodes.Status409Conflict;
+        ViewData["NhaCungCaps"] = await danhMuc.LayNhaCungCapAsync(Ct);
+        ViewData["MatHangs"] = (await danhMuc.TimMatHangAsync(null, null, Ct))
+            .Where(x => x.TrangThai == TrangThaiChungTu.HoatDong).ToArray();
         return View("~/Views/nv_NhapHang/Lap.cshtml", form);
     }
-
-    private static bool Trung(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
-
-    private static PhieuNhapDongViewModel Dong(KhoDemoStore store, PhieuNhapDemo phieu, bool xemNo) =>
-        new(phieu, store.TenNcc(phieu.MaNcc), xemNo ? store.DaTra(phieu.Ma) : null, xemNo ? store.DuNo(phieu) : null);
 }

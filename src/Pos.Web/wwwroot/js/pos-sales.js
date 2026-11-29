@@ -510,7 +510,7 @@
     }
 
     function pendingStorageKey(draftCode) {
-        return "retail-pos:f3:pending:" + app.dataset.actorId + ":" + (draftCode?.toUpperCase() ?? "new");
+        return "retail-pos:f3:sql:pending:" + app.dataset.actorId + ":" + (draftCode?.toUpperCase() ?? "new");
     }
 
     function readPendingRequest(draftCode) {
@@ -597,14 +597,14 @@
             setError(confirm ? paymentError : saveActionError, "Số tiền thanh toán phải là số nguyên VND không âm.");
             return null;
         }
+        if (confirm && payment.cashAlloc > 0 && (payment.cashGiven.empty || payment.cashGiven.value < payment.cashAlloc)) {
+            setError(cashGivenError, `Tiền mặt khách đưa phải lớn hơn hoặc bằng tiền mặt phân bổ (${formatMoney(payment.cashAlloc)}).`);
+            return null;
+        }
         if (confirm) {
             const allocated = payment.cashAlloc + payment.transfer.value;
             if (allocated !== payment.due) {
                 setError(paymentError, `Tổng phân bổ (${formatMoney(allocated)}) phải bằng đúng giá trị hóa đơn (${formatMoney(payment.due)}).`);
-                return null;
-            }
-            if (payment.cashAlloc > 0 && (payment.cashGiven.empty || payment.cashGiven.value < payment.cashAlloc)) {
-                setError(cashGivenError, `Tiền mặt khách đưa phải lớn hơn hoặc bằng tiền mặt phân bổ (${formatMoney(payment.cashAlloc)}).`);
                 return null;
             }
         }
@@ -618,7 +618,6 @@
             tienKhachDua: payment.cashGiven.empty || (confirm && payment.cashAlloc === 0)
                 ? null : payment.cashGiven.value,
             tienChuyenKhoan: payment.transfer.empty ? null : payment.transfer.value,
-            caDangMo: shiftToggle.checked,
             maCa: app.dataset.currentShift,
             dongBans: lines
         };
@@ -697,12 +696,12 @@
                 setError(getWriteError(confirm), message + " Yêu cầu chờ vẫn được giữ lại.");
                 return;
             }
+            if (typeof data?.ok !== "boolean") {
+                throw new Error("Missing invoice response");
+            }
             if (res.status === 409 && data?.traCuuUrl) {
                 showConflict(data);
             } else if (!res.ok || !data?.ok) {
-                if (res.ok) {
-                    throw new Error("Missing invoice response");
-                }
                 const errors = { cart: cartError, "cash-given": cashGivenError, payment: paymentError };
                 const message = data?.message || "Không thể ghi hóa đơn. Vui lòng kiểm tra dữ liệu hoặc mở lại màn bán hàng.";
                 if (recoveryCode) {

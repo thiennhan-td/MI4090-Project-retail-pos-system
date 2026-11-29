@@ -1,6 +1,5 @@
-@inject KhoDemoSessionProvider KhoSessions
 @{
-    var khoUser = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo ?? KhoSessions.DanhTinhHienTai(Context);
+    var khoUser = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
     var pageTitle = ViewData["Title"] as string ?? "Retail Core POS";
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var stackHeaderOnMobile = currentController is "BanHang" or "HeThong" or "NhomHang" or "MatHang" or "NhaCungCap"

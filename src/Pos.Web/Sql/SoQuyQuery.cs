@@ -1,11 +1,10 @@
 using Pos.Domain.Interfaces;
-using Pos.Infrastructure.Repositories.Counter;
 using Pos.Web.ViewModels.CaBan;
 
 namespace Pos.Web.Sql;
 
 public sealed class SoQuyQuery(ICounterReportRepository reports, IPhieuThuChiRepository vouchers,
-    IHoaDonRepository invoices, SqlCounterLookupRepository lookup, TimeZoneInfo zone)
+    IHoaDonRepository invoices, IChiNccSoQuyRepository chiNccRepo, TimeZoneInfo zone)
 {
     public async Task<DongQuyViewModel[]> LayDongQuyAsync(DateTime tu, DateTime den, HashSet<string> ca,
         string? phuongThuc, CancellationToken ct, bool xemQuyCuaHang = false)
@@ -13,12 +12,14 @@ public sealed class SoQuyQuery(ICounterReportRepository reports, IPhieuThuChiRep
         if (ca.Count == 0 && !xemQuyCuaHang)
             return [];
 
-        return await TaoDongQuyAsync(await reports.LaySuKienAsync(tu, den, ct), tu, den,
+        return await TaoDongQuyAsync(await reports.LaySuKienAsync(tu, den, ct),
+            await chiNccRepo.LayChiNccAsync(tu, den, xemQuyCuaHang, ct),
             ca, phuongThuc, ct, xemQuyCuaHang);
     }
 
     public async Task<DongQuyViewModel[]> TaoDongQuyAsync(IReadOnlyList<SuKienBanTra> suKien,
-        DateTime tu, DateTime den, HashSet<string>? ca, string? phuongThuc, CancellationToken ct, bool xemQuyCuaHang)
+        IReadOnlyList<ChiNhaCungCapSoQuy> chiNcc, HashSet<string>? ca, string? phuongThuc,
+        CancellationToken ct, bool xemQuyCuaHang)
     {
         bool DuocChon(string maCa, string phuongThucDong) => (ca is null || ca.Contains(maCa))
             && (phuongThuc is null || phuongThuc == phuongThucDong);
@@ -50,7 +51,7 @@ public sealed class SoQuyQuery(ICounterReportRepository reports, IPhieuThuChiRep
                     break;
             }
         }
-        foreach (var e in await lookup.LayChiNccAsync(tu, den, xemQuyCuaHang, ct))
+        foreach (var e in chiNcc)
             if (e.MaCa is { } maCa ? DuocChon(maCa, e.PhuongThuc)
                 : xemQuyCuaHang && e.Nguon == "QuyCuaHang" && (phuongThuc is null || phuongThuc == e.PhuongThuc))
                 dong.Add(new(e.MaCa ?? "", TimeZoneInfo.ConvertTimeFromUtc(e.LucUtc, zone), e.Ma, "Trả nhà cung cấp", e.Nguon, e.PhuongThuc,

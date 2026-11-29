@@ -1,13 +1,11 @@
 using Microsoft.Data.SqlClient;
+using Pos.Domain.Interfaces;
 using Pos.Infrastructure.Persistence;
 using static Pos.Infrastructure.Repositories.Counter.CounterSql;
 
 namespace Pos.Infrastructure.Repositories.Counter;
 
-public sealed record ChiNhaCungCapSoQuy(string Ma, string? MaCa, DateTime LucUtc,
-    string Nguon, string PhuongThuc, decimal SoTien, string MaPhieuNhap);
-
-public sealed class SqlCounterLookupRepository(SqlUnitOfWork work)
+public sealed class SqlCounterLookupRepository(SqlUnitOfWork work) : IChiNccSoQuyRepository
 {
     public Task<IReadOnlyList<string>> TimHoaDonAsync(string? maNguoi, string? ma, string? ca,
         string? trangThai, DateTime tuUtc, DateTime denUtc, CancellationToken ct) =>

@@ -99,6 +99,32 @@ public sealed class CatalogServiceTests
         work.Verify(x => x.RollbackAsync(CancellationToken.None), Times.Once);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task KichHoatHang_TonTrongTrangThaiNhomCha(bool nhomHoatDong)
+    {
+        var nhom = new NhomHang("NH-1", "Thực phẩm");
+        if (!nhomHoatDong)
+            nhom.NgungSuDung();
+        var hang = new MatHang("MH-1", nhom.MaNhom, "Sữa", "Hộp", 20_000);
+        hang.NgungSuDung();
+        var repo = new Mock<IQuanLyDanhMucRepository>();
+        repo.Setup(r => r.LayMatHangAsync(hang.MaHang, default)).ReturnsAsync(hang);
+        repo.Setup(r => r.KhoaNhomHangAsync(nhom.MaNhom, default)).ReturnsAsync(nhom);
+        var work = new Mock<IUnitOfWork>();
+        var service = new CatalogService(repo.Object, work.Object, Mock.Of<IAuthorizationService>());
+
+        if (nhomHoatDong)
+            await service.KichHoatHangAsync("TK-1", hang.MaHang, default);
+        else
+            await Assert.ThrowsAsync<BusinessRuleViolationException>(
+                () => service.KichHoatHangAsync("TK-1", hang.MaHang, default));
+
+        Assert.Equal(nhomHoatDong ? TrangThaiChungTu.HoatDong : TrangThaiChungTu.NgungSuDung, hang.TrangThai);
+        repo.Verify(r => r.CapNhatHangAsync(hang, default), Times.Exactly(nhomHoatDong ? 1 : 0));
+    }
+
     private static Mock<IQuanLyDanhMucRepository> TaoRepositoryMatHang(bool donViDaDuocSuDung)
     {
         var repository = new Mock<IQuanLyDanhMucRepository>();

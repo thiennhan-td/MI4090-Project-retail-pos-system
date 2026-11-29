@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\..\Database\01_Schema.sql;..\..\Database\02_SeedData.sql;..\..\Database\04_CounterRequests.sql;..\..\Database\Migrations\001_DongKiemLucDem.sql"
+    <None Include="..\..\Database\01_Schema.sql;..\..\Database\02_SeedData.sql;..\..\Database\04_CounterRequests.sql;..\..\Database\Migrations\001_DongKiemLucDem.sql;..\..\Database\Migrations\002_NhaCungCapHoatDong.sql"
           Link="Database\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

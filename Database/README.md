@@ -17,6 +17,9 @@ Tạo trước database `RetailCorePosDemo` trên máy chủ đã chọn. Mỗi 
 
 ## Nâng cấp kiểm kê F6
 
+Bản có trạng thái hợp tác nhà cung cấp cần thêm [002_NhaCungCapHoatDong.sql](Migrations/002_NhaCungCapHoatDong.sql).
+Chạy migration này trên đúng CSDL sẽ dùng cho Web. Mọi nhà cung cấp hiện có ban đầu được đánh dấu đang hợp tác.
+
 Đối với cơ sở dữ liệu POS hiện hữu, chạy [001_DongKiemLucDem.sql](Migrations/001_DongKiemLucDem.sql) trước khi triển khai service mới. Script bổ sung cột `DongKiem.lucDem`, ràng buộc và chỉ mục theo mã hàng. Có thể chạy lại script. Các dòng cũ nhận giá trị NULL.
 
 ```powershell

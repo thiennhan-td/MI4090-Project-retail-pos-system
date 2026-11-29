@@ -290,9 +290,12 @@ public sealed class CounterReviewTests
             new(Luc, MaHoaDon, MaCa, "DaoThanhToan", null, 0, 10_000, PhuongThucThanhToan.TienMat),
             new(Luc, MaHoaDon, caKhac.MaCa, "DaoThanhToan", null, 0, 20_000, PhuongThucThanhToan.ChuyenKhoan)
         });
-        f.BaoCao.Setup(r => r.TinhChiNccTuKetTrongKyAsync(MaCa, tu, den, default)).ReturnsAsync(15_000m);
+        var chiNcc = new Mock<IChiNccSoQuyRepository>();
+        chiNcc.Setup(r => r.LayChiNccAsync(tu, den, false, default)).ReturnsAsync(
+            [new("NCC-1", MaCa, Luc, NguonQuy.KetCa, PhuongThucThanhToan.TienMat, 15_000m, "PN-1"),
+             new("NCC-2", caKhac.MaCa, Luc, NguonQuy.KetCa, PhuongThucThanhToan.TienMat, 99_000m, "PN-2")]);
         var report = new BaoCaoThanhToanLechCa(f.Auth.Object, TimeZoneInfo.Utc, f.BaoCao.Object, f.Ca.Object,
-            f.BaoCaoKho.Object, f.Work.Object);
+            f.BaoCaoKho.Object, f.Work.Object, chiNcc.Object);
 
         var result = await report.ThucThiAsync(new BoLocThanhToanLechCaDto(ngay, ngay, MaCa), Actor, default);
 
@@ -302,6 +305,7 @@ public sealed class CounterReviewTests
         Assert.Equal(0m, result.Dong[1][3]);
         Assert.Equal(MaCa, result.Dong[2][0]);
         Assert.Equal(-2_000m, result.Dong[3][10]);
+        chiNcc.Verify(r => r.LayChiNccAsync(tu, den, false, default), Times.Once);
     }
 
     [Theory]
@@ -324,8 +328,10 @@ public sealed class CounterReviewTests
             new(Luc, "HD-CU", caCu.MaCa, "DaoThanhToan", null, 0, 20_000m, PhuongThucThanhToan.ChuyenKhoan),
             new(Luc, MaHoaDon, MaCa, "ThuBan", null, 0, 50_000m, PhuongThucThanhToan.TienMat)
         });
+        var chiNcc = new Mock<IChiNccSoQuyRepository>();
+        chiNcc.Setup(r => r.LayChiNccAsync(tu, den, false, default)).ReturnsAsync([]);
         var report = new BaoCaoThanhToanLechCa(f.Auth.Object, TimeZoneInfo.Utc, f.BaoCao.Object, f.Ca.Object,
-            f.BaoCaoKho.Object, f.Work.Object);
+            f.BaoCaoKho.Object, f.Work.Object, chiNcc.Object);
         var ngay = DateOnly.FromDateTime(Luc);
 
         var result = await report.ThucThiAsync(new BoLocThanhToanLechCaDto(ngay, ngay, TrangThaiCa: trangThai), Actor, default);

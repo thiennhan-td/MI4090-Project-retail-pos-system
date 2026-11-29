@@ -17,7 +17,8 @@ public sealed record DuLieuThanhToanLechCa(IReadOnlyList<SuKienBanTra> SuKien, I
     TongHopChiNccTrongKyDto ChiNcc, IReadOnlyList<IReadOnlyList<object?>>? Bang = null);
 
 public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneInfo muiGio,
-    ICounterReportRepository reports, ICaBanRepository caRepo, IInventoryReportQueryService kho, IUnitOfWork work)
+    ICounterReportRepository reports, ICaBanRepository caRepo, IInventoryReportQueryService kho, IUnitOfWork work,
+    IChiNccSoQuyRepository chiNccRepo)
     : BaoCaoTemplateBase<KhoangThanhToanLechCa, DuLieuThanhToanLechCa>(auth, muiGio)
 {
     public override string MaQuyenYeuCau => MaQuyenPos.BC_THANH_TOAN_CA;
@@ -41,7 +42,7 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
         {
             var suKien = await reports.LaySuKienAsync(ky.TuUtc, ky.DenUtc, ct);
             var ca = await caRepo.LayTrongKyAsync(ky.TuUtc, ky.DenUtc, ct);
-            TongHopChiNccTrongKyDto chiNcc;
+            HashSet<string>? cacMaLoc = null;
             if (ky.TrangThaiCa is { } trangThai)
             {
                 var caTheoMa = ca.ToDictionary(c => c.MaCa, StringComparer.Ordinal);
@@ -55,24 +56,25 @@ public sealed class BaoCaoThanhToanLechCa(IAuthorizationService auth, TimeZoneIn
                     (ky.MaCa is null || c.MaCa == ky.MaCa)).ToArray();
                 var cacMa = ca.Select(c => c.MaCa).ToHashSet(StringComparer.Ordinal);
                 suKien = suKien.Where(s => cacMa.Contains(s.MaCa)).ToArray();
-                decimal chiTuKet = 0;
-                foreach (var ma in cacMa)
-                    chiTuKet += await reports.TinhChiNccTuKetTrongKyAsync(ma, ky.TuUtc, ky.DenUtc, ct);
-                chiNcc = new(chiTuKet, 0, 0);
+                cacMaLoc = cacMa;
             }
             else if (ky.MaCa is { } maCa)
             {
                 suKien = suKien.Where(s => s.MaCa == maCa).ToArray();
                 ca = ca.Where(c => c.MaCa == maCa).ToArray();
                 // Khoản từ quỹ cửa hàng không gắn với ca nên không thuộc kết quả lọc theo ca.
-                chiNcc = new(await reports.TinhChiNccTuKetTrongKyAsync(maCa, ky.TuUtc, ky.DenUtc, ct), 0, 0);
+                cacMaLoc = new(StringComparer.Ordinal) { maCa };
             }
-            else
-            {
-                chiNcc = await kho.LayTongHopChiNccTheoKyAsync(ky.TuUtc, ky.DenUtc, ct);
-            }
+
             var caDoiSoat = ca.Where(c => c.LucDong is null || c.LucDong >= ky.TuUtc).ToArray();
-            var doiSoat = await DoiSoatCaBaoCao.DocAsync(caDoiSoat, new(ky.TuUtc, ky.DenUtc), suKien, reports, ct);
+            var khoang = new KhoangBaoCaoUtcDto(ky.TuUtc, ky.DenUtc);
+            var chiTuKet = await chiNccRepo.LayChiNccAsync(DoiSoatCaBaoCao.LayMocDau(khoang, caDoiSoat),
+                ky.DenUtc, xemQuyCuaHang: false, ct);
+            TongHopChiNccTrongKyDto chiNcc = cacMaLoc is null
+                ? await kho.LayTongHopChiNccTheoKyAsync(ky.TuUtc, ky.DenUtc, ct)
+                : new(chiTuKet.Where(c => c.LucUtc >= ky.TuUtc && c.MaCa is { } ma && cacMaLoc.Contains(ma))
+                    .Sum(c => c.SoTien), 0, 0);
+            var doiSoat = await DoiSoatCaBaoCao.DocAsync(caDoiSoat, khoang, suKien, reports, ct, chiTuKet);
             return new DuLieuThanhToanLechCa(suKien, doiSoat, chiNcc);
         }, ct);
 

@@ -5,6 +5,9 @@
         var user = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
         var tabs = new[] { ("NhomHang", "Nhóm hàng", "DM_NHOM_XEM"), ("MatHang", "Mặt hàng", "DM_HANG_XEM"), ("NhaCungCap", "Nhà cung cấp", "DM_NCC_XEM") };
         var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        var laNhaCungCap = controller == "NhaCungCap";
+        var nhanHoatDong = laNhaCungCap ? "Đang hợp tác" : "Hoạt động";
+        var nhanNgung = laNhaCungCap ? "Ngừng hợp tác" : "Ngừng sử dụng";
     }
     @foreach (var tab in tabs.Where(x => user?.CoQuyen(x.Item3) == true))
     {
@@ -25,15 +28,15 @@
     {
         <label>Trạng thái<select class="pos-input" name="trangThai">
             <option value="">Tất cả trạng thái</option>
-            <option value="HoatDong" selected="@(Model.TrangThai == "HoatDong")">Hoạt động</option>
-            <option value="NgungSuDung" selected="@(Model.TrangThai == "NgungSuDung")">Ngừng sử dụng</option>
+            <option value="HoatDong" selected="@(Model.TrangThai == "HoatDong")">@nhanHoatDong</option>
+            <option value="NgungSuDung" selected="@(Model.TrangThai == "NgungSuDung")">@nhanNgung</option>
         </select></label>
     }
     <button class="pos-btn pos-btn-secondary" type="submit">Lọc danh mục</button>
 </form>
 <div class="kho-card">
     <div class="kho-card-head"><h2>@Model.TieuDe <span class="kho-badge">@Model.Dongs.Count</span></h2>
-        @if (Model.DuocSua) { <a asp-action="Sua" class="pos-btn pos-btn-primary">Thêm mới</a> }
+        @if (Model.DuocSua) { <a asp-action="Sua" class="pos-btn pos-btn-primary">Thêm @(Model.TieuDe.ToLowerInvariant())</a> }
     </div>
     <div class="pos-table-wrap"><table class="pos-table kho-table">
         <thead><tr><th>Mã</th><th>Tên</th>
@@ -49,7 +52,7 @@
                 @if (Model.CoNhom) { <td>@dong.Nhom</td><td>@dong.DonVi</td><td class="kho-num">@HienThiKho.Tien(dong.GiaBan ?? 0)</td> }
                 @if (Model.CoLienHe) { <td>@(dong.LienHe ?? "—")</td> }
                 @if (Model.CoTrangThai)
-                { <td><span class="@(dong.HoatDong == true ? "kho-badge kho-badge-ok" : "kho-badge")">@(dong.HoatDong == true ? "Hoạt động" : "Ngừng sử dụng")</span></td> }
+                { <td><span class="@(dong.HoatDong == true ? "kho-badge kho-badge-ok" : "kho-badge")">@(dong.HoatDong == true ? nhanHoatDong : nhanNgung)</span></td> }
                 @if (Model.DuocSua)
                 {
                     <td><div class="kho-actions">
@@ -57,7 +60,13 @@
                         @if (dong.HoatDong == true)
                         {
                             <form asp-action="Ngung" asp-route-id="@dong.Ma" method="post">
-                                <button class="pos-btn pos-btn-danger" type="submit">Ngừng dùng</button>
+                                <button class="pos-btn pos-btn-danger" type="submit">@(laNhaCungCap ? nhanNgung : "Ngừng dùng")</button>
+                            </form>
+                        }
+                        else if (dong.HoatDong == false)
+                        {
+                            <form asp-action="KichHoat" asp-route-id="@dong.Ma" method="post">
+                                <button class="pos-btn pos-btn-secondary" type="submit">@(laNhaCungCap ? "Hợp tác lại" : "Kích hoạt lại")</button>
                             </form>
                         }
                     </div></td>

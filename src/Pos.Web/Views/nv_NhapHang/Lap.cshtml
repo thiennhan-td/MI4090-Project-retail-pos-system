@@ -18,7 +18,7 @@
         <div class="kho-fields">
             <label asp-for="MaNcc">Nhà cung cấp<select asp-for="MaNcc" class="pos-input" required>
                 <option value="">Chọn nhà cung cấp</option>
-                @foreach (var ncc in nccs) { <option value="@ncc.MaNhaCungCap">@ncc.TenNhaCungCap</option> }
+                @foreach (var ncc in nccs) { <option value="@ncc.MaNhaCungCap">@ncc.TenNhaCungCap@(ncc.HoatDong ? "" : " (ngừng hợp tác)")</option> }
             </select></label>
             <label asp-for="HanThanhToan">Hạn thanh toán<input asp-for="HanThanhToan" asp-format="{0:dd/MM/yyyy}" type="text" class="pos-input" placeholder="dd/MM/yyyy" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" /></label>
         </div>

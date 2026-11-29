@@ -14,7 +14,7 @@ public sealed class SqlDanhMucRepository(SqlUnitOfWork work, SqlConnectionFactor
 {
     private const string CotHang = "maHang, maNhom, tenHang, donViTinh, giaBanHienHanh, trangThai";
     private const string CotNhom = "maNhom, tenNhom, trangThai";
-    private const string CotNhaCungCap = "maNhaCungCap, tenNhaCungCap, thongTinLienHe";
+    private const string CotNhaCungCap = "maNhaCungCap, tenNhaCungCap, thongTinLienHe, hoatDong";
 
     public Task<MatHang?> LayMatHangAsync(string maHang, CancellationToken ct)
         => work.DocAsync(factory, $"SELECT {CotHang} FROM dbo.MatHang WHERE maHang = @ma;",
@@ -37,12 +37,12 @@ public sealed class SqlDanhMucRepository(SqlUnitOfWork work, SqlConnectionFactor
             WHERE (@nhom IS NULL OR maNhom = @nhom)
               AND (@tukhoa IS NULL OR CHARINDEX(@tukhoa, maHang COLLATE DATABASE_DEFAULT) > 0
                    OR CHARINDEX(@tukhoa, tenHang) > 0)
-            ORDER BY tenHang, maHang;
+            ORDER BY CASE WHEN trangThai = 'HoatDong' THEN 0 ELSE 1 END, tenHang, maHang;
             """, (command, token) => DocNhieuAsync(command, DocHang, token), ct,
             Ma("@nhom", maNhom), Chu("@tukhoa", tuKhoa, 150));
 
     public Task<IReadOnlyList<NhomHang>> LayNhomHangAsync(CancellationToken ct)
-        => work.DocAsync(factory, $"SELECT {CotNhom} FROM dbo.NhomHang ORDER BY tenNhom, maNhom;",
+        => work.DocAsync(factory, $"SELECT {CotNhom} FROM dbo.NhomHang ORDER BY CASE WHEN trangThai = 'HoatDong' THEN 0 ELSE 1 END, tenNhom, maNhom;",
             (command, token) => DocNhieuAsync(command, DocNhom, token), ct);
 
     public Task<NhaCungCap?> LayNhaCungCapAsync(string maNhaCungCap, CancellationToken ct)
@@ -50,7 +50,7 @@ public sealed class SqlDanhMucRepository(SqlUnitOfWork work, SqlConnectionFactor
             (command, token) => DocMotAsync(command, DocNhaCungCap, token), ct, Ma("@ma", maNhaCungCap));
 
     public Task<IReadOnlyList<NhaCungCap>> LayNhaCungCapAsync(CancellationToken ct)
-        => work.DocAsync(factory, $"SELECT {CotNhaCungCap} FROM dbo.NhaCungCap ORDER BY tenNhaCungCap, maNhaCungCap;",
+        => work.DocAsync(factory, $"SELECT {CotNhaCungCap} FROM dbo.NhaCungCap ORDER BY hoatDong DESC, tenNhaCungCap, maNhaCungCap;",
             (command, token) => DocNhieuAsync(command, DocNhaCungCap, token), ct);
 
     public async Task<NhomHang?> KhoaNhomHangAsync(string maNhom, CancellationToken ct)
@@ -121,13 +121,17 @@ public sealed class SqlDanhMucRepository(SqlUnitOfWork work, SqlConnectionFactor
 
     public Task ThemNhaCungCapAsync(NhaCungCap nhaCungCap, CancellationToken ct)
         => ChanTrungAsync(() => work.Ghi($"""
-            INSERT INTO dbo.NhaCungCap ({CotNhaCungCap}) VALUES (@ma, @ten, @lienHe);
+            INSERT INTO dbo.NhaCungCap (maNhaCungCap, tenNhaCungCap, thongTinLienHe) VALUES (@ma, @ten, @lienHe);
             """, ct, ThamSoNhaCungCap(nhaCungCap)), "Tên nhà cung cấp đã được sử dụng.");
 
     public Task CapNhatNhaCungCapAsync(NhaCungCap nhaCungCap, CancellationToken ct)
         => ChanTrungAsync(() => work.SuaMot("""
             UPDATE dbo.NhaCungCap SET tenNhaCungCap = @ten, thongTinLienHe = @lienHe WHERE maNhaCungCap = @ma;
             """, ct, ThamSoNhaCungCap(nhaCungCap)), "Tên nhà cung cấp đã được sử dụng.");
+
+    public Task DoiTrangThaiNhaCungCapAsync(string ma, bool hoatDong, CancellationToken ct)
+        => work.SuaMot("UPDATE dbo.NhaCungCap SET hoatDong = @hoatDong WHERE maNhaCungCap = @ma;",
+            ct, Ma("@ma", ma), new SqlParameter("@hoatDong", SqlDbType.Bit) { Value = hoatDong });
 
     private static MatHang DocHang(SqlDataReader reader)
     {
@@ -153,7 +157,7 @@ public sealed class SqlDanhMucRepository(SqlUnitOfWork work, SqlConnectionFactor
     }
 
     private static NhaCungCap DocNhaCungCap(SqlDataReader reader)
-        => new(reader.GetString(0), reader.GetString(1), reader.GetString(2));
+        => new(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetBoolean(3));
 
     private static SqlParameter TrangThai(string value) => new("@trangThai", SqlDbType.VarChar, 24) { Value = value };
 

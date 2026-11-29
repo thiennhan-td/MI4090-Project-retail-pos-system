@@ -145,11 +145,11 @@
                     </span>
                     @if (khoUser is null)
                     {
-                        <a class="pos-pill pos-pill-teal" asp-controller="HeThong" asp-action="DangNhap">Đăng nhập demo</a>
+                        <a class="pos-pill pos-pill-teal" asp-controller="HeThong" asp-action="DangNhap">Đăng nhập</a>
                     }
                     else
                     {
-                        <span class="pos-pill pos-pill-teal">Demo · @khoUser.HoTen · @KhoDemoStore.VaiTros[khoUser.VaiTro]</span>
+                        <span class="pos-pill pos-pill-teal">@khoUser.HoTen · @KhoDemoStore.VaiTros[khoUser.VaiTro]</span>
                         <form asp-controller="HeThong" asp-action="DangXuat" method="post">
                             <button class="pos-btn pos-btn-ghost" type="submit">Đăng xuất</button>
                         </form>

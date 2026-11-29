@@ -28,7 +28,7 @@ public sealed class CounterReportTests
                 f.BaoCaoKho.Object, f.Work.Object, f.Ca.Object, Mock.Of<IChiNccSoQuyRepository>()),
             MaQuyenPos.BC_BAN_TRA => new BaoCaoBanTra(f.Auth.Object, MuiGio, f.BaoCao.Object, f.Work.Object),
             _ => new BaoCaoThanhToanLechCa(f.Auth.Object, MuiGio, f.BaoCao.Object, f.Ca.Object,
-                f.BaoCaoKho.Object, f.Work.Object)
+                f.BaoCaoKho.Object, f.Work.Object, Mock.Of<IChiNccSoQuyRepository>())
         };
         f.Auth.Setup(a => a.KiemTraQuyenAsync(Actor, quyen, default)).ThrowsAsync(new UnauthorizedActionException(quyen));
 

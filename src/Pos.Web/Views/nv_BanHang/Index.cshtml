@@ -21,7 +21,7 @@
         <input type="checkbox" id="pos-shift-open-toggle" checked="@(Model.MaCaHienTai.Length > 0)" hidden />
         @if (Model.MaCaHienTai.Length == 0 && actor.CoQuyen("CA_MO"))
         {
-            <a class="pos-btn pos-btn-primary" asp-controller="CaBan" asp-action="Index">Mở ca</a>
+            <a class="pos-btn pos-btn-primary" asp-controller="CaBan" asp-action="Index" asp-fragment="mo-ca">Mở ca bán hàng</a>
         }
         @if (actor.CoQuyen("BAN_TRA_IN_HD"))
         {

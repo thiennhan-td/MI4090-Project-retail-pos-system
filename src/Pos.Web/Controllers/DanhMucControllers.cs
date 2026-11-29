@@ -52,6 +52,10 @@ public sealed class NhomHangController(CatalogService catalog, IDanhMucRepositor
     [HttpPost]
     public Task<IActionResult> Ngung([FromRoute] string id) => TrongPhienAsync(() =>
         LuuAsync(nameof(Index), () => catalog.NgungNhomAsync(MaTaiKhoan, id, Ct)), MaQuyenPos.DM_NHOM_QL);
+
+    [HttpPost]
+    public Task<IActionResult> KichHoat([FromRoute] string id) => TrongPhienAsync(() =>
+        LuuAsync(nameof(Index), () => catalog.KichHoatNhomAsync(MaTaiKhoan, id, Ct)), MaQuyenPos.DM_NHOM_QL);
 }
 
 public sealed class MatHangController(CatalogService catalog, IDanhMucRepository danhMuc) : DanhMucController
@@ -93,6 +97,10 @@ public sealed class MatHangController(CatalogService catalog, IDanhMucRepository
     public Task<IActionResult> Ngung([FromRoute] string id) => TrongPhienAsync(() =>
         LuuAsync(nameof(Index), () => catalog.NgungHangAsync(MaTaiKhoan, id, Ct)), MaQuyenPos.DM_HANG_QL);
 
+    [HttpPost]
+    public Task<IActionResult> KichHoat([FromRoute] string id) => TrongPhienAsync(() =>
+        LuuAsync(nameof(Index), () => catalog.KichHoatHangAsync(MaTaiKhoan, id, Ct)), MaQuyenPos.DM_HANG_QL);
+
     private async Task NapFormAsync(string? id)
     {
         ViewData["Ma"] = id;
@@ -106,14 +114,24 @@ public sealed class NhaCungCapController(CatalogService catalog, IDanhMucReposit
     private const string FormView = "~/Views/dm_NhaCungCap/Sua.cshtml";
 
     [HttpGet]
-    public Task<IActionResult> Index(string? tuKhoa) => TrongPhienAsync(async () =>
+    public Task<IActionResult> Index(string? tuKhoa, string? trangThai) => TrongPhienAsync(async () =>
     {
         var nccs = await catalog.LayNhaCungCapAsync(MaTaiKhoan, Ct);
-        var dongs = nccs.Where(x => KhopTuKhoa(x.MaNhaCungCap, x.TenNhaCungCap, tuKhoa))
-            .Select(x => new DanhMucDongViewModel(x.MaNhaCungCap, x.TenNhaCungCap, LienHe: x.ThongTinLienHe)).ToArray();
-        return View("~/Views/dm_NhaCungCap/Index.cshtml", new DanhMucViewModel("Nhà cung cấp", tuKhoa, null,
-            null, false, true, false, CoQuyen(MaQuyenPos.DM_NCC_QL), dongs, []));
+        var dongs = nccs.Where(x => KhopTuKhoa(x.MaNhaCungCap, x.TenNhaCungCap, tuKhoa)
+                && KhopTrangThai(x.HoatDong ? TrangThaiChungTu.HoatDong : TrangThaiChungTu.NgungSuDung, trangThai))
+            .Select(x => new DanhMucDongViewModel(x.MaNhaCungCap, x.TenNhaCungCap, LienHe: x.ThongTinLienHe,
+                HoatDong: x.HoatDong)).ToArray();
+        return View("~/Views/dm_NhaCungCap/Index.cshtml", new DanhMucViewModel("Nhà cung cấp", tuKhoa, trangThai,
+            null, false, true, true, CoQuyen(MaQuyenPos.DM_NCC_QL), dongs, []));
     }, MaQuyenPos.DM_NCC_XEM);
+
+    [HttpPost]
+    public Task<IActionResult> Ngung([FromRoute] string id) => TrongPhienAsync(() =>
+        LuuAsync(nameof(Index), () => catalog.DoiTrangThaiNhaCungCapAsync(MaTaiKhoan, id, false, Ct)), MaQuyenPos.DM_NCC_QL);
+
+    [HttpPost]
+    public Task<IActionResult> KichHoat([FromRoute] string id) => TrongPhienAsync(() =>
+        LuuAsync(nameof(Index), () => catalog.DoiTrangThaiNhaCungCapAsync(MaTaiKhoan, id, true, Ct)), MaQuyenPos.DM_NCC_QL);
 
     [HttpGet]
     public Task<IActionResult> Sua(string? id) => TrongPhienAsync(async () =>

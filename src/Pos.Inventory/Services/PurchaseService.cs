@@ -316,6 +316,8 @@ public sealed class PurchaseService(IPhieuNhapRepository phieuNhapRepo, IDanhMuc
         {
             throw new EntityNotFoundException("Không tìm thấy nhà cung cấp.");
         }
+        if (!nhaCungCap.HoatDong)
+            throw new BusinessRuleViolationException("Nhà cung cấp đã ngừng hợp tác.");
         await KhoaHangAsync(dongs.Select(dong => dong.MaHang), kiemTraHoatDong: true, ct);
     }
 

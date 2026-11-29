@@ -56,7 +56,7 @@ internal sealed class SqlServerDatabase : IAsyncDisposable
         {
             await using var database = Factory.CreateConnection();
             await database.OpenAsync();
-            foreach (var script in new[] { "01_Schema.sql", "02_SeedData.sql", "04_CounterRequests.sql", "001_DongKiemLucDem.sql" })
+            foreach (var script in new[] { "01_Schema.sql", "02_SeedData.sql", "04_CounterRequests.sql", "001_DongKiemLucDem.sql", "002_NhaCungCapHoatDong.sql" })
             {
                 await ExecuteAsync(database, await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Database", script)));
             }

@@ -9,7 +9,7 @@
 <partial name="~/Views/nv_CaBanThuChi/_Loc.cshtml" model="Model" />
 @if (Model.CoTheMo)
 {
-    <section class="pos-card">
+    <section id="mo-ca" class="pos-card">
         <h2>Mở ca bán hàng</h2>
         <form asp-action="Mo" method="post" class="pos-filter-grid" data-shift="ca" data-login-url="@loginUrl">
             <input type="hidden" name="MaYeuCau" value="@Guid.NewGuid()" />

@@ -148,7 +148,7 @@ public sealed class NhapHangController(PurchaseService purchase,
     {
         ViewData["Ma"] = id;
         ViewData["XungDot"] = Response.StatusCode == StatusCodes.Status409Conflict;
-        ViewData["NhaCungCaps"] = await danhMuc.LayNhaCungCapAsync(Ct);
+        ViewData["NhaCungCaps"] = (await danhMuc.LayNhaCungCapAsync(Ct)).Where(ncc => ncc.HoatDong || ncc.MaNhaCungCap == form.MaNcc).ToArray();
         ViewData["MatHangs"] = (await danhMuc.TimMatHangAsync(null, null, Ct))
             .Where(x => x.TrangThai == TrangThaiChungTu.HoatDong).ToArray();
         return View("~/Views/nv_NhapHang/Lap.cshtml", form);

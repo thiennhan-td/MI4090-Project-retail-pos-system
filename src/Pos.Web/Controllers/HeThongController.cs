@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Pos.Domain.Exceptions;
 using Pos.Inventory.Services;
 using Pos.Web.Sql;
@@ -23,24 +24,34 @@ public sealed class HeThongController(AuthService auth, TaiKhoanService accounts
         View(new DangNhapKhoViewModel { TroVe = Url.IsLocalUrl(troVe) ? troVe : null });
 
     [HttpPost, AllowAnonymous]
-    public async Task<IActionResult> DangNhap(DangNhapKhoViewModel form, CancellationToken ct)
+    public async Task<IActionResult> DangNhap(DangNhapKhoViewModel form,
+        [FromServices] ILogger<HeThongController> logger, CancellationToken ct)
     {
         if (ModelState.IsValid)
         {
-            var account = await auth.DangNhapAsync(form.TenDangNhap, form.MatKhau, ct);
-            if (account is not null)
+            try
             {
-                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, PosIdentity.Create(account));
-                if (Url.IsLocalUrl(form.TroVe))
-                    return LocalRedirect(form.TroVe!);
-                if (account.Quyen.Contains("NHAP_TRA_CUU"))
-                    return RedirectToAction("Index", "NhapHang");
-                if (account.Quyen.Contains("BAN_LAP_HD") && account.MaVaiTro == "ThuNgan")
-                    return RedirectToAction("Index", "BanHang");
-                return RedirectToAction("Index", "Home");
-            }
+                var account = await auth.DangNhapAsync(form.TenDangNhap, form.MatKhau, ct);
+                if (account is not null)
+                {
+                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, PosIdentity.Create(account));
+                    if (Url.IsLocalUrl(form.TroVe))
+                        return LocalRedirect(form.TroVe!);
+                    if (account.Quyen.Contains("NHAP_TRA_CUU"))
+                        return RedirectToAction("Index", "NhapHang");
+                    if (account.Quyen.Contains("BAN_LAP_HD") && account.MaVaiTro == "ThuNgan")
+                        return RedirectToAction("Index", "BanHang");
+                    return RedirectToAction("Index", "Home");
+                }
 
-            ModelState.AddModelError("", "Thông tin đăng nhập không đúng hoặc tài khoản đã bị khóa.");
+                ModelState.AddModelError("", "Thông tin đăng nhập không đúng hoặc tài khoản đã bị khóa.");
+            }
+            catch (SqlException ex)
+            {
+                logger.LogError(ex, "Không thể truy cập SQL Server khi đăng nhập POS.");
+                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                ModelState.AddModelError("", "Tạm thời không kết nối được cơ sở dữ liệu. Vui lòng thử lại sau.");
+            }
         }
 
         ClearPassword(nameof(form.MatKhau), "Nhập mật khẩu hợp lệ.");

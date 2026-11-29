@@ -11,7 +11,7 @@ body { margin: 0; background: #f5f5f5; color: #2d3142; font: 16px/1.62 Geist, "S
 main { max-width: 1344px; width: calc(100% - 48px); margin: auto }
 header { padding: 48px 0 12px; max-width: 880px }
 .kicker { font: 12px/1.5 "Geist Mono", Consolas, monospace; letter-spacing: .13em; color: #4f5d75 }
-h1, h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; line-height: 1.14 }
+h1, h2 { font-family: "Instrument Serif", "Segoe UI", sans-serif; font-weight: 400; line-height: 1.14 }
 h1 { font-size: clamp(38px, 5vw, 68px); margin: 8px 0 }
 h2 { font-size: 36px; margin: 8px 0 }
 nav { display: flex; flex-wrap: wrap; gap: 10px 24px; padding: 14px 0; border-block: 1px solid #bfc0c0 }
@@ -20,7 +20,15 @@ a:focus-visible, .scroll:focus-visible { outline: 2px solid #bf4520 }
 section { margin: 28px 0 44px }
 .diagram { border: 1px solid #bfc0c0; background: #fcfcfb }
 .scroll { width: 100%; overflow-x: auto }
-svg { min-width: 1280px; width: 100%; display: block }
+.diagram svg { min-width: 1120px; width: 100%; display: block }
+.erd-kicker, .erd-card-tag, .erd-relation-label, .erd-field { font-family: "Geist Mono", Consolas, monospace }
+.erd-kicker { font-size: 11px; letter-spacing: .1em }
+.erd-title { font: 600 29px Geist, "Segoe UI", sans-serif }
+.erd-entity-name { font-size: 15px; font-weight: 600 }
+.erd-card-tag { font-size: 9px; font-weight: 500 }
+.erd-relation-label { font-size: 11px }
+.erd-field { font-size: 12px }
+.erd-legend { font-size: 13px }
 .caption { border-top: 1px solid #bfc0c0; margin: 0; padding: 14px 3.75% }
 table { border-collapse: collapse; width: 100%; min-width: 740px; background: #fcfcfb; text-align: left }
 th, td { border-bottom: 1px solid #bfc0c0; padding: 8px 12px; vertical-align: top }
@@ -31,7 +39,7 @@ li { margin-bottom: 8px }
 footer { padding-bottom: 32px }
 @media(max-width:640px) { main { width: calc(100% - 24px) } header { padding-top: 20px } }
 @page { size: A4 landscape; margin: 10mm }
-@media print { main { width: 100% } nav { display: none } .diagram { break-before: page; break-inside: avoid; margin: 0 } .scroll { overflow: visible } svg { min-width: 0 } .caption { font-size: 11px } tr { break-inside: avoid } }
+@media print { main { width: 100% } nav { display: none } .diagram { break-before: page; break-inside: avoid; margin: 0 } .scroll { overflow: visible } .diagram svg { min-width: 0 } .caption { font-size: 11px } tr { break-inside: avoid } }
 </style>
 </head>
 <body>
@@ -52,12 +60,779 @@ footer { padding-bottom: 32px }
 <a href="#khoa-ngoai">Tra 38 khóa ngoại</a>
 <a href="#ra-soat">Kết quả rà soát</a>
 </nav>
-<section class="diagram" id="rbac"><div class="scroll" tabindex="0" role="region" aria-label="Tài khoản, vai trò và quyền"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="so-do-erd-pos-rbac-title so-do-erd-pos-rbac-desc" font-family="Geist, Segoe UI, sans-serif" fill="#2d3142"><title id="so-do-erd-pos-rbac-title">Tài khoản, vai trò và quyền</title><desc id="so-do-erd-pos-rbac-desc">Mỗi tài khoản có đúng một vai trò. QuyenVaiTro triển khai quan hệ nhiều–nhiều giữa vai trò và quyền. Khóa chính ghép chặn việc gán trùng một quyền cho cùng vai trò.</desc><rect x="0" y="0" width="1280" height="720" fill="#f5f5f5" /><text x="48" y="42" font-size="13" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">TV2 · F1</text><text x="48" y="88" font-size="34" font-weight="600">Tài khoản, vai trò và quyền</text><line x1="48" y1="110" x2="1232" y2="110" stroke="#bfc0c0"/><g data-relation="FK01"><title>TaiKhoan (maVaiTro) → VaiTro (maVaiTro)</title><path d="M 268 288 L 368 288" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK02"><title>QuyenVaiTro (maVaiTro) → VaiTro (maVaiTro)</title><path d="M 688 288 L 588 288" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK03"><title>QuyenVaiTro (maQuyen) → Quyen (maQuyen)</title><path d="M 908 288 L 1008 288" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><rect x="273" y="267" width="34" height="14" fill="#f5f5f5" /><text x="290" y="278" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="338.75" y="267" width="14.5" height="14" fill="#f5f5f5" /><text x="346" y="278" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="649" y="267" width="34" height="14" fill="#f5f5f5" /><text x="666" y="278" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="602.75" y="267" width="14.5" height="14" fill="#f5f5f5" /><text x="610" y="278" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="913" y="267" width="34" height="14" fill="#f5f5f5" /><text x="930" y="278" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="978.75" y="267" width="14.5" height="14" fill="#f5f5f5" /><text x="986" y="278" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><g data-table="TaiKhoan"><rect x="48" y="236" width="220" height="160" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="48" y1="272" x2="268" y2="272" stroke="#bfc0c0"/><text x="60" y="260" font-size="17" font-weight="600">TaiKhoan</text><text x="60" y="292" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="110" y="292" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maTaiKhoan</text><text x="60" y="310" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="110" y="310" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maVaiTro</text><text x="110" y="328" font-size="12.5" font-family="Geist Mono, Consolas, monospace">hoTen</text><text x="60" y="346" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">UK</text><text x="110" y="346" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tenDangNhap</text><text x="110" y="364" font-size="12.5" font-family="Geist Mono, Consolas, monospace">matKhauBam</text><text x="110" y="382" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text></g><g data-table="VaiTro"><rect x="368" y="236" width="220" height="88" fill="#f5e9e3" rx="6" stroke="#bf4520" stroke-width="1.4"/><line x1="368" y1="272" x2="588" y2="272" stroke="#bfc0c0"/><text x="380" y="260" font-size="17" font-weight="600">VaiTro</text><text x="380" y="292" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="430" y="292" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maVaiTro</text><text x="380" y="310" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">UK</text><text x="430" y="310" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tenVaiTro</text></g><g data-table="QuyenVaiTro"><rect x="688" y="236" width="220" height="88" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="688" y1="272" x2="908" y2="272" stroke="#bfc0c0"/><text x="700" y="260" font-size="17" font-weight="600">QuyenVaiTro</text><text x="700" y="292" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK FK</text><text x="750" y="292" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maVaiTro</text><text x="700" y="310" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK FK</text><text x="750" y="310" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maQuyen</text></g><g data-table="Quyen"><rect x="1008" y="236" width="224" height="88" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="1008" y1="272" x2="1232" y2="272" stroke="#bfc0c0"/><text x="1020" y="260" font-size="17" font-weight="600">Quyen</text><text x="1020" y="292" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="1070" y="292" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maQuyen</text><text x="1070" y="310" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tenQuyen</text></g><line x1="48" y1="662" x2="1232" y2="662" stroke="#bfc0c0"/><line x1="50" y1="690" x2="85" y2="690" stroke="#4f5d75"/><text x="96" y="695" font-size="13" >Tham chiếu bắt buộc</text><line x1="360" y1="690" x2="395" y2="690" stroke="#4f5d75" stroke-dasharray="5 4"/><text x="406" y="695" font-size="13" >Tham chiếu tùy chọn</text><text x="720" y="695" font-size="13" >?  Cột cho phép NULL</text><text x="1000" y="695" font-size="13" >0..n  Số dòng con</text></svg></div><p class="caption">Mỗi tài khoản có đúng một vai trò. QuyenVaiTro triển khai quan hệ nhiều–nhiều giữa vai trò và quyền. Khóa chính ghép chặn việc gán trùng một quyền cho cùng vai trò.</p></section>
-<section class="diagram" id="ban-tra"><div class="scroll" tabindex="0" role="region" aria-label="Hóa đơn, thanh toán và nhận trả"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="so-do-erd-pos-ban-tra-title so-do-erd-pos-ban-tra-desc" font-family="Geist, Segoe UI, sans-serif" fill="#2d3142"><title id="so-do-erd-pos-ban-tra-title">Hóa đơn, thanh toán và nhận trả</title><desc id="so-do-erd-pos-ban-tra-desc">DongTra tham chiếu DongBan để dùng đúng giá thực bán và cộng dồn số lượng đã trả. Mốc 0..n cho phép lưu nháp. Khi xác nhận, nghiệp vụ kiểm dòng hàng, tổng tiền thanh toán hoặc hoàn tiền và điều kiện tồn kho.</desc><rect x="0" y="0" width="1280" height="720" fill="#f5f5f5" /><text x="48" y="42" font-size="13" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">TV1 · F3–F4</text><text x="48" y="88" font-size="34" font-weight="600">Hóa đơn, thanh toán và nhận trả</text><line x1="48" y1="110" x2="1232" y2="110" stroke="#bfc0c0"/><g data-relation="FK14"><title>ThanhToanBan (maHoaDon) → HoaDon (maHoaDon)</title><path d="M 296 196 L 516 196" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK12"><title>DongBan (maHoaDon) → HoaDon (maHoaDon)</title><path d="M 984 196 L 764 196" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK20"><title>KhoanHoan (maPhieuTra) → PhieuTra (maPhieuTra)</title><path d="M 296 488 L 516 488" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK18"><title>DongTra (maPhieuTra) → PhieuTra (maPhieuTra)</title><path d="M 984 488 L 764 488" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK15"><title>PhieuTra (maHoaDon) → HoaDon (maHoaDon)</title><path d="M 640 436 L 640 376" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK19"><title>DongTra (maDongBan) → DongBan (maDongBan)</title><path d="M 1108 436 L 1108 288" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><rect x="301" y="175" width="34" height="14" fill="#f5f5f5" /><text x="318" y="186" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="486.75" y="175" width="14.5" height="14" fill="#f5f5f5" /><text x="494" y="186" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="945" y="175" width="34" height="14" fill="#f5f5f5" /><text x="962" y="186" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="778.75" y="175" width="14.5" height="14" fill="#f5f5f5" /><text x="786" y="186" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="301" y="467" width="34" height="14" fill="#f5f5f5" /><text x="318" y="478" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="486.75" y="467" width="14.5" height="14" fill="#f5f5f5" /><text x="494" y="478" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="945" y="467" width="34" height="14" fill="#f5f5f5" /><text x="962" y="478" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="778.75" y="467" width="14.5" height="14" fill="#f5f5f5" /><text x="786" y="478" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="647" y="412" width="34" height="14" fill="#f5f5f5" /><text x="664" y="423" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="656.75" y="384" width="14.5" height="14" fill="#f5f5f5" /><text x="664" y="395" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="1115" y="412" width="34" height="14" fill="#f5f5f5" /><text x="1132" y="423" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="1124.75" y="296" width="14.5" height="14" fill="#f5f5f5" /><text x="1132" y="307" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><g data-table="ThanhToanBan"><rect x="48" y="144" width="248" height="144" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="48" y1="180" x2="296" y2="180" stroke="#bfc0c0"/><text x="60" y="168" font-size="17" font-weight="600">ThanhToanBan</text><text x="60" y="200" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="110" y="200" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maThanhToan</text><text x="60" y="218" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="110" y="218" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHoaDon</text><text x="110" y="236" font-size="12.5" font-family="Geist Mono, Consolas, monospace">phuongThuc</text><text x="110" y="254" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soTienThanhToan</text><text x="110" y="272" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tienKhachDua ?</text></g><g data-table="HoaDon"><rect x="516" y="144" width="248" height="232" fill="#f5e9e3" rx="6" stroke="#bf4520" stroke-width="1.4"/><line x1="516" y1="180" x2="764" y2="180" stroke="#bfc0c0"/><text x="528" y="168" font-size="17" font-weight="600">HoaDon</text><text x="528" y="200" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="578" y="200" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHoaDon</text><text x="528" y="218" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="218" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maCa</text><text x="528" y="236" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="236" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiLap</text><text x="528" y="254" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="254" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiHuy ?</text><text x="528" y="272" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="272" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maCaDao ?</text><text x="578" y="290" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucLap</text><text x="578" y="308" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucXacNhan ?</text><text x="578" y="326" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text><text x="578" y="344" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucHuy ?</text><text x="578" y="362" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lyDoHuy ?</text></g><g data-table="DongBan"><rect x="984" y="144" width="248" height="144" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="984" y1="180" x2="1232" y2="180" stroke="#bfc0c0"/><text x="996" y="168" font-size="17" font-weight="600">DongBan</text><text x="996" y="200" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="1046" y="200" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maDongBan</text><text x="996" y="218" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1046" y="218" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHoaDon</text><text x="996" y="236" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1046" y="236" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHang</text><text x="1046" y="254" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soLuongBan</text><text x="1046" y="272" font-size="12.5" font-family="Geist Mono, Consolas, monospace">donGiaThucBan</text></g><g data-table="KhoanHoan"><rect x="48" y="436" width="248" height="124" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="48" y1="472" x2="296" y2="472" stroke="#bfc0c0"/><text x="60" y="460" font-size="17" font-weight="600">KhoanHoan</text><text x="60" y="492" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="110" y="492" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maKhoanHoan</text><text x="60" y="510" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="110" y="510" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuTra</text><text x="110" y="528" font-size="12.5" font-family="Geist Mono, Consolas, monospace">phuongThuc</text><text x="110" y="546" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soTienHoan</text></g><g data-table="PhieuTra"><rect x="516" y="436" width="248" height="180" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="516" y1="472" x2="764" y2="472" stroke="#bfc0c0"/><text x="528" y="460" font-size="17" font-weight="600">PhieuTra</text><text x="528" y="492" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="578" y="492" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuTra</text><text x="528" y="510" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="510" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHoaDon</text><text x="528" y="528" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="528" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maCaNhan</text><text x="528" y="546" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="546" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiNhan</text><text x="578" y="564" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucLap</text><text x="578" y="582" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucXacNhan ?</text><text x="578" y="600" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text></g><g data-table="DongTra"><rect x="984" y="436" width="248" height="144" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="984" y1="472" x2="1232" y2="472" stroke="#bfc0c0"/><text x="996" y="460" font-size="17" font-weight="600">DongTra</text><text x="996" y="492" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="1046" y="492" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maDongTra</text><text x="996" y="510" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1046" y="510" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuTra</text><text x="996" y="528" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1046" y="528" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maDongBan</text><text x="1046" y="546" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soLuongTra</text><text x="1046" y="564" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soLuongNhapLai</text></g><line x1="48" y1="662" x2="1232" y2="662" stroke="#bfc0c0"/><line x1="50" y1="690" x2="85" y2="690" stroke="#4f5d75"/><text x="96" y="695" font-size="13" >Tham chiếu bắt buộc</text><line x1="360" y1="690" x2="395" y2="690" stroke="#4f5d75" stroke-dasharray="5 4"/><text x="406" y="695" font-size="13" >Tham chiếu tùy chọn</text><text x="720" y="695" font-size="13" >?  Cột cho phép NULL</text><text x="1000" y="695" font-size="13" >0..n  Số dòng con</text></svg></div><p class="caption">DongTra tham chiếu DongBan để dùng đúng giá thực bán và cộng dồn số lượng đã trả. Mốc 0..n cho phép lưu nháp. Khi xác nhận, nghiệp vụ kiểm dòng hàng, tổng tiền thanh toán hoặc hoàn tiền và điều kiện tồn kho.</p></section>
-<section class="diagram" id="ca-quy"><div class="scroll" tabindex="0" role="region" aria-label="Ca bán, chứng từ và số dư két"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="so-do-erd-pos-ca-quy-title so-do-erd-pos-ca-quy-desc" font-family="Geist, Segoe UI, sans-serif" fill="#2d3142"><title id="so-do-erd-pos-ca-quy-title">Ca bán, chứng từ và số dư két</title><desc id="so-do-erd-pos-ca-quy-desc">Phân biệt ca bán, ca nhận trả, ca đảo và ca chi nhà cung cấp. maCaDao và maCaChi cho phép trống. Khóa duy nhất có điều kiện trên người mở chỉ giới hạn ca đang mở. Một người vẫn có thể có nhiều ca trong lịch sử.</desc><rect x="0" y="0" width="1280" height="720" fill="#f5f5f5" /><text x="48" y="42" font-size="13" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">TV1 ↔ TV2 · F3–F5, F7</text><text x="48" y="88" font-size="34" font-weight="600">Ca bán, chứng từ và số dư két</text><line x1="48" y1="110" x2="1232" y2="110" stroke="#bfc0c0"/><g data-relation="FK04"><title>CaBan (maNguoiMo) → TaiKhoan (maTaiKhoan)</title><path d="M 504 212 L 312 212" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK05"><title>CaBan (maNguoiChot) → TaiKhoan (maTaiKhoan)</title><path d="M 504 252 L 312 252" fill="none" stroke="#4f5d75" stroke-width="1.55" stroke-dasharray="5 4"/></g><g data-relation="FK06"><title>PhieuThuChi (maCa) → CaBan (maCa)</title><path d="M 976 228 L 776 228" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK08"><title>HoaDon (maCa) → CaBan (maCa)</title><path d="M 144 448 L 144 400 Q 144 392 152 392 L 536 392 Q 544 392 544 384 L 544 360" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK11"><title>HoaDon (maCaDao) → CaBan (maCa)</title><path d="M 224 448 L 224 428 Q 224 420 232 420 L 584 420 Q 592 420 592 412 L 592 360" fill="none" stroke="#4f5d75" stroke-width="1.55" stroke-dasharray="5 4"/></g><g data-relation="FK16"><title>PhieuTra (maCaNhan) → CaBan (maCa)</title><path d="M 640 448 L 640 360" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK28"><title>TraNhaCungCap (maCaChi) → CaBan (maCa)</title><path d="M 1096 448 L 1096 404 Q 1096 396 1088 396 L 744 396 Q 736 396 736 388 L 736 360" fill="none" stroke="#4f5d75" stroke-width="1.55" stroke-dasharray="5 4"/></g><rect x="465" y="191" width="34" height="14" fill="#f5f5f5" /><text x="482" y="202" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="326.75" y="191" width="14.5" height="14" fill="#f5f5f5" /><text x="334" y="202" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="391" y="191" width="34" height="14" fill="#f5f5f5" /><text x="408" y="202" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">FK04</text><rect x="465" y="231" width="34" height="14" fill="#f5f5f5" /><text x="482" y="242" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="317" y="231" width="34" height="14" fill="#f5f5f5" /><text x="334" y="242" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..1</text><rect x="391" y="231" width="34" height="14" fill="#f5f5f5" /><text x="408" y="242" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">FK05</text><rect x="937" y="207" width="34" height="14" fill="#f5f5f5" /><text x="954" y="218" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="790.75" y="207" width="14.5" height="14" fill="#f5f5f5" /><text x="798" y="218" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="859" y="207" width="34" height="14" fill="#f5f5f5" /><text x="876" y="218" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">FK06</text><rect x="151" y="424" width="34" height="14" fill="#f5f5f5" /><text x="168" y="435" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="560.75" y="368" width="14.5" height="14" fill="#f5f5f5" /><text x="568" y="379" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="327" y="371" width="34" height="14" fill="#f5f5f5" /><text x="344" y="382" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">FK08</text><rect x="231" y="424" width="34" height="14" fill="#f5f5f5" /><text x="248" y="435" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="599" y="368" width="34" height="14" fill="#f5f5f5" /><text x="616" y="379" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..1</text><rect x="391" y="399" width="34" height="14" fill="#f5f5f5" /><text x="408" y="410" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">FK11</text><rect x="647" y="424" width="34" height="14" fill="#f5f5f5" /><text x="664" y="435" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="656.75" y="368" width="14.5" height="14" fill="#f5f5f5" /><text x="664" y="379" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="1103" y="424" width="34" height="14" fill="#f5f5f5" /><text x="1120" y="435" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="743" y="368" width="34" height="14" fill="#f5f5f5" /><text x="760" y="379" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..1</text><rect x="899" y="375" width="34" height="14" fill="#f5f5f5" /><text x="916" y="386" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">FK28</text><g data-table="TaiKhoan"><rect x="56" y="144" width="256" height="160" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="56" y1="180" x2="312" y2="180" stroke="#bfc0c0"/><text x="68" y="168" font-size="17" font-weight="600">TaiKhoan</text><text x="68" y="200" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="118" y="200" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maTaiKhoan</text><text x="68" y="218" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="118" y="218" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maVaiTro</text><text x="118" y="236" font-size="12.5" font-family="Geist Mono, Consolas, monospace">hoTen</text><text x="68" y="254" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">UK</text><text x="118" y="254" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tenDangNhap</text><text x="118" y="272" font-size="12.5" font-family="Geist Mono, Consolas, monospace">matKhauBam</text><text x="118" y="290" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text></g><g data-table="CaBan"><rect x="504" y="144" width="272" height="216" fill="#f5e9e3" rx="6" stroke="#bf4520" stroke-width="1.4"/><line x1="504" y1="180" x2="776" y2="180" stroke="#bfc0c0"/><text x="516" y="168" font-size="17" font-weight="600">CaBan</text><text x="516" y="200" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="566" y="200" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maCa</text><text x="516" y="218" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="566" y="218" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiMo</text><text x="516" y="236" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="566" y="236" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiChot ?</text><text x="566" y="254" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucMo</text><text x="566" y="272" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tienMatDauCa</text><text x="566" y="290" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text><text x="566" y="308" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucDong ?</text><text x="566" y="326" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tienDuKienKhiChot ?</text><text x="566" y="344" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tienThucDem ?</text></g><g data-table="PhieuThuChi"><rect x="976" y="144" width="248" height="232" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="976" y1="180" x2="1224" y2="180" stroke="#bfc0c0"/><text x="988" y="168" font-size="17" font-weight="600">PhieuThuChi</text><text x="988" y="200" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="1038" y="200" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuThuChi</text><text x="988" y="218" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1038" y="218" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maCa</text><text x="988" y="236" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1038" y="236" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiLap</text><text x="1038" y="254" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucGhi</text><text x="1038" y="272" font-size="12.5" font-family="Geist Mono, Consolas, monospace">loaiThuChi</text><text x="1038" y="290" font-size="12.5" font-family="Geist Mono, Consolas, monospace">nguonQuy</text><text x="1038" y="308" font-size="12.5" font-family="Geist Mono, Consolas, monospace">phuongThuc</text><text x="1038" y="326" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soTien</text><text x="1038" y="344" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lyDo</text><text x="1038" y="362" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soChungTuKemTheo ?</text></g><g data-table="HoaDon"><rect x="56" y="448" width="256" height="144" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="56" y1="484" x2="312" y2="484" stroke="#bfc0c0"/><text x="68" y="472" font-size="17" font-weight="600">HoaDon</text><text x="302" y="472" font-size="9" font-family="Geist Mono, Consolas, monospace" text-anchor="end" fill="#4f5d75">TRÍCH</text><text x="68" y="504" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="118" y="504" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHoaDon</text><text x="68" y="522" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="118" y="522" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maCa</text><text x="68" y="540" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="118" y="540" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiLap</text><text x="68" y="558" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="118" y="558" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maCaDao ?</text><text x="118" y="576" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text></g><g data-table="PhieuTra"><rect x="512" y="448" width="256" height="108" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="512" y1="484" x2="768" y2="484" stroke="#bfc0c0"/><text x="524" y="472" font-size="17" font-weight="600">PhieuTra</text><text x="758" y="472" font-size="9" font-family="Geist Mono, Consolas, monospace" text-anchor="end" fill="#4f5d75">TRÍCH</text><text x="524" y="504" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="574" y="504" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuTra</text><text x="524" y="522" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="574" y="522" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maCaNhan</text><text x="574" y="540" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text></g><g data-table="TraNhaCungCap"><rect x="976" y="448" width="248" height="108" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="976" y1="484" x2="1224" y2="484" stroke="#bfc0c0"/><text x="988" y="472" font-size="17" font-weight="600">TraNhaCungCap</text><text x="1214" y="472" font-size="9" font-family="Geist Mono, Consolas, monospace" text-anchor="end" fill="#4f5d75">TRÍCH</text><text x="988" y="504" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="1038" y="504" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maKhoanTra</text><text x="988" y="522" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1038" y="522" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maCaChi ?</text><text x="1038" y="540" font-size="12.5" font-family="Geist Mono, Consolas, monospace">nguonChi</text></g><line x1="48" y1="662" x2="1232" y2="662" stroke="#bfc0c0"/><line x1="50" y1="690" x2="85" y2="690" stroke="#4f5d75"/><text x="96" y="695" font-size="13" >Tham chiếu bắt buộc</text><line x1="360" y1="690" x2="395" y2="690" stroke="#4f5d75" stroke-dasharray="5 4"/><text x="406" y="695" font-size="13" >Tham chiếu tùy chọn</text><text x="720" y="695" font-size="13" >?  Cột cho phép NULL</text><text x="1000" y="695" font-size="13" >0..n  Số dòng con</text></svg></div><p class="caption">Phân biệt ca bán, ca nhận trả, ca đảo và ca chi nhà cung cấp. maCaDao và maCaChi cho phép trống. Khóa duy nhất có điều kiện trên người mở chỉ giới hạn ca đang mở. Một người vẫn có thể có nhiều ca trong lịch sử.</p></section>
-<section class="diagram" id="nhap-hang"><div class="scroll" tabindex="0" role="region" aria-label="Nhập hàng và công nợ nhà cung cấp"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="so-do-erd-pos-nhap-hang-title so-do-erd-pos-nhap-hang-desc" font-family="Geist, Segoe UI, sans-serif" fill="#2d3142"><title id="so-do-erd-pos-nhap-hang-title">Nhập hàng và công nợ nhà cung cấp</title><desc id="so-do-erd-pos-nhap-hang-desc">Một phiếu nhập có thể có nhiều lần trả tiền. Dư nợ lấy tổng giá trị dòng nhập hiệu lực trừ số tiền đã trả. Tổng hợp hai tập dữ liệu riêng trước khi ghép để tránh nhân giá trị. Tham chiếu ca chi được vẽ ở cụm Ca bán.</desc><rect x="0" y="0" width="1280" height="720" fill="#f5f5f5" /><text x="48" y="42" font-size="13" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">TV2 · F5</text><text x="48" y="88" font-size="34" font-weight="600">Nhập hàng và công nợ nhà cung cấp</text><line x1="48" y1="110" x2="1232" y2="110" stroke="#bfc0c0"/><g data-relation="FK21"><title>PhieuNhap (maNhaCungCap) → NhaCungCap (maNhaCungCap)</title><path d="M 516 208 L 304 208" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK26"><title>TraNhaCungCap (maPhieuNhap) → PhieuNhap (maPhieuNhap)</title><path d="M 976 208 L 764 208" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK24"><title>DongNhap (maPhieuNhap) → PhieuNhap (maPhieuNhap)</title><path d="M 640 448 L 640 376" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK25"><title>DongNhap (maHang) → MatHang (maHang)</title><path d="M 764 496 L 976 496" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><rect x="477" y="187" width="34" height="14" fill="#f5f5f5" /><text x="494" y="198" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="318.75" y="187" width="14.5" height="14" fill="#f5f5f5" /><text x="326" y="198" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="937" y="187" width="34" height="14" fill="#f5f5f5" /><text x="954" y="198" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="778.75" y="187" width="14.5" height="14" fill="#f5f5f5" /><text x="786" y="198" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="647" y="424" width="34" height="14" fill="#f5f5f5" /><text x="664" y="435" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="656.75" y="384" width="14.5" height="14" fill="#f5f5f5" /><text x="664" y="395" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="769" y="475" width="34" height="14" fill="#f5f5f5" /><text x="786" y="486" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="946.75" y="475" width="14.5" height="14" fill="#f5f5f5" /><text x="954" y="486" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><g data-table="NhaCungCap"><rect x="56" y="144" width="248" height="108" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="56" y1="180" x2="304" y2="180" stroke="#bfc0c0"/><text x="68" y="168" font-size="17" font-weight="600">NhaCungCap</text><text x="68" y="200" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="118" y="200" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNhaCungCap</text><text x="68" y="218" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">UK</text><text x="118" y="218" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tenNhaCungCap</text><text x="118" y="236" font-size="12.5" font-family="Geist Mono, Consolas, monospace">thongTinLienHe</text></g><g data-table="PhieuNhap"><rect x="516" y="144" width="248" height="232" fill="#f5e9e3" rx="6" stroke="#bf4520" stroke-width="1.4"/><line x1="516" y1="180" x2="764" y2="180" stroke="#bfc0c0"/><text x="528" y="168" font-size="17" font-weight="600">PhieuNhap</text><text x="528" y="200" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="578" y="200" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuNhap</text><text x="528" y="218" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="218" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNhaCungCap</text><text x="528" y="236" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="236" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiLap</text><text x="528" y="254" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="254" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiHuy ?</text><text x="578" y="272" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucLap</text><text x="578" y="290" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucXacNhan ?</text><text x="578" y="308" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text><text x="578" y="326" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucHuy ?</text><text x="578" y="344" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lyDoHuy ?</text><text x="578" y="362" font-size="12.5" font-family="Geist Mono, Consolas, monospace">hanThanhToan ?</text></g><g data-table="TraNhaCungCap"><rect x="976" y="144" width="248" height="196" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="976" y1="180" x2="1224" y2="180" stroke="#bfc0c0"/><text x="988" y="168" font-size="17" font-weight="600">TraNhaCungCap</text><text x="988" y="200" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="1038" y="200" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maKhoanTra</text><text x="988" y="218" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1038" y="218" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuNhap</text><text x="988" y="236" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1038" y="236" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiGhi</text><text x="988" y="254" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1038" y="254" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maCaChi ?</text><text x="1038" y="272" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucTra</text><text x="1038" y="290" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soTienTra</text><text x="1038" y="308" font-size="12.5" font-family="Geist Mono, Consolas, monospace">phuongThuc</text><text x="1038" y="326" font-size="12.5" font-family="Geist Mono, Consolas, monospace">nguonChi</text></g><g data-table="DongNhap"><rect x="516" y="448" width="248" height="144" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="516" y1="484" x2="764" y2="484" stroke="#bfc0c0"/><text x="528" y="472" font-size="17" font-weight="600">DongNhap</text><text x="528" y="504" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="578" y="504" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maDongNhap</text><text x="528" y="522" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="522" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuNhap</text><text x="528" y="540" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="540" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHang</text><text x="578" y="558" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soLuongNhap</text><text x="578" y="576" font-size="12.5" font-family="Geist Mono, Consolas, monospace">donGiaNhap</text></g><g data-table="MatHang"><rect x="976" y="448" width="248" height="160" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="976" y1="484" x2="1224" y2="484" stroke="#bfc0c0"/><text x="988" y="472" font-size="17" font-weight="600">MatHang</text><text x="988" y="504" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="1038" y="504" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHang</text><text x="988" y="522" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1038" y="522" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNhom</text><text x="988" y="540" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">UK</text><text x="1038" y="540" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tenHang</text><text x="1038" y="558" font-size="12.5" font-family="Geist Mono, Consolas, monospace">donViTinh</text><text x="1038" y="576" font-size="12.5" font-family="Geist Mono, Consolas, monospace">giaBanHienHanh</text><text x="1038" y="594" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text></g><line x1="48" y1="662" x2="1232" y2="662" stroke="#bfc0c0"/><line x1="50" y1="690" x2="85" y2="690" stroke="#4f5d75"/><text x="96" y="695" font-size="13" >Tham chiếu bắt buộc</text><line x1="360" y1="690" x2="395" y2="690" stroke="#4f5d75" stroke-dasharray="5 4"/><text x="406" y="695" font-size="13" >Tham chiếu tùy chọn</text><text x="720" y="695" font-size="13" >?  Cột cho phép NULL</text><text x="1000" y="695" font-size="13" >0..n  Số dòng con</text></svg></div><p class="caption">Một phiếu nhập có thể có nhiều lần trả tiền. Dư nợ lấy tổng giá trị dòng nhập hiệu lực trừ số tiền đã trả. Tổng hợp hai tập dữ liệu riêng trước khi ghép để tránh nhân giá trị. Tham chiếu ca chi được vẽ ở cụm Ca bán.</p></section>
-<section class="diagram" id="kiem-kho"><div class="scroll" tabindex="0" role="region" aria-label="Danh mục và kiểm kê hàng hóa"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="so-do-erd-pos-kiem-kho-title so-do-erd-pos-kiem-kho-desc" font-family="Geist, Segoe UI, sans-serif" fill="#2d3142"><title id="so-do-erd-pos-kiem-kho-title">Danh mục và kiểm kê hàng hóa</title><desc id="so-do-erd-pos-kiem-kho-desc">Khóa chính ghép (maPhieuKiem, maHang) cho phép một mặt hàng xuất hiện tối đa một lần trên mỗi phiếu kiểm. soLuongDem trống nghĩa là chưa đếm. Giá trị 0 nghĩa là đã đếm và không còn hàng.</desc><rect x="0" y="0" width="1280" height="720" fill="#f5f5f5" /><text x="48" y="42" font-size="13" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">TV2 · F2, F6.2–F6.4</text><text x="48" y="88" font-size="34" font-weight="600">Danh mục và kiểm kê hàng hóa</text><line x1="48" y1="110" x2="1232" y2="110" stroke="#bfc0c0"/><g data-relation="FK32"><title>DongKiem (maPhieuKiem) → PhieuKiem (maPhieuKiem)</title><path d="M 516 268 L 304 268" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK33"><title>DongKiem (maHang) → MatHang (maHang)</title><path d="M 764 268 L 976 268" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK29"><title>MatHang (maNhom) → NhomHang (maNhom)</title><path d="M 1100 372 L 1100 480" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><rect x="477" y="247" width="34" height="14" fill="#f5f5f5" /><text x="494" y="258" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="318.75" y="247" width="14.5" height="14" fill="#f5f5f5" /><text x="326" y="258" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="769" y="247" width="34" height="14" fill="#f5f5f5" /><text x="786" y="258" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="946.75" y="247" width="14.5" height="14" fill="#f5f5f5" /><text x="954" y="258" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="1107" y="380" width="34" height="14" fill="#f5f5f5" /><text x="1124" y="391" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="1116.75" y="456" width="14.5" height="14" fill="#f5f5f5" /><text x="1124" y="467" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><g data-table="PhieuKiem"><rect x="56" y="212" width="248" height="160" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="56" y1="248" x2="304" y2="248" stroke="#bfc0c0"/><text x="68" y="236" font-size="17" font-weight="600">PhieuKiem</text><text x="68" y="268" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="118" y="268" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuKiem</text><text x="68" y="286" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="118" y="286" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiLap</text><text x="68" y="304" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="118" y="304" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNguoiDuyet ?</text><text x="118" y="322" font-size="12.5" font-family="Geist Mono, Consolas, monospace">mocKiem</text><text x="118" y="340" font-size="12.5" font-family="Geist Mono, Consolas, monospace">lucHoanTat ?</text><text x="118" y="358" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text></g><g data-table="DongKiem"><rect x="516" y="212" width="248" height="144" fill="#f5e9e3" rx="6" stroke="#bf4520" stroke-width="1.4"/><line x1="516" y1="248" x2="764" y2="248" stroke="#bfc0c0"/><text x="528" y="236" font-size="17" font-weight="600">DongKiem</text><text x="528" y="268" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK FK</text><text x="578" y="268" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuKiem</text><text x="528" y="286" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK FK</text><text x="578" y="286" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHang</text><text x="578" y="304" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tonSoTaiMoc</text><text x="578" y="322" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soLuongDem ?</text><text x="578" y="340" font-size="12.5" font-family="Geist Mono, Consolas, monospace">giaiTrinh ?</text></g><g data-table="MatHang"><rect x="976" y="212" width="248" height="160" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="976" y1="248" x2="1224" y2="248" stroke="#bfc0c0"/><text x="988" y="236" font-size="17" font-weight="600">MatHang</text><text x="988" y="268" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="1038" y="268" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHang</text><text x="988" y="286" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="1038" y="286" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNhom</text><text x="988" y="304" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">UK</text><text x="1038" y="304" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tenHang</text><text x="1038" y="322" font-size="12.5" font-family="Geist Mono, Consolas, monospace">donViTinh</text><text x="1038" y="340" font-size="12.5" font-family="Geist Mono, Consolas, monospace">giaBanHienHanh</text><text x="1038" y="358" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text></g><g data-table="NhomHang"><rect x="976" y="480" width="248" height="108" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="976" y1="516" x2="1224" y2="516" stroke="#bfc0c0"/><text x="988" y="504" font-size="17" font-weight="600">NhomHang</text><text x="988" y="536" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="1038" y="536" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNhom</text><text x="988" y="554" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">UK</text><text x="1038" y="554" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tenNhom</text><text x="1038" y="572" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text></g><line x1="48" y1="662" x2="1232" y2="662" stroke="#bfc0c0"/><line x1="50" y1="690" x2="85" y2="690" stroke="#4f5d75"/><text x="96" y="695" font-size="13" >Tham chiếu bắt buộc</text><line x1="360" y1="690" x2="395" y2="690" stroke="#4f5d75" stroke-dasharray="5 4"/><text x="406" y="695" font-size="13" >Tham chiếu tùy chọn</text><text x="720" y="695" font-size="13" >?  Cột cho phép NULL</text><text x="1000" y="695" font-size="13" >0..n  Số dòng con</text></svg></div><p class="caption">Khóa chính ghép (maPhieuKiem, maHang) cho phép một mặt hàng xuất hiện tối đa một lần trên mỗi phiếu kiểm. soLuongDem trống nghĩa là chưa đếm. Giá trị 0 nghĩa là đã đếm và không còn hàng.</p></section>
-<section class="diagram" id="the-kho"><div class="scroll" tabindex="0" role="region" aria-label="Thẻ kho và nguồn phát sinh"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="so-do-erd-pos-the-kho-title so-do-erd-pos-the-kho-desc" font-family="Geist, Segoe UI, sans-serif" fill="#2d3142"><title id="so-do-erd-pos-the-kho-title">Thẻ kho và nguồn phát sinh</title><desc id="so-do-erd-pos-the-kho-desc">Mỗi thẻ bắt buộc có mặt hàng và đúng một nguồn trong DongBan, DongTra, DongNhap hoặc DongKiem. Với kiểm kho, dùng cặp (maPhieuKiem, maHang) để truy đúng dòng kiểm. Giữ thẻ gốc khi đảo giao dịch và thêm thẻ mang dấu ngược.</desc><rect x="0" y="0" width="1280" height="720" fill="#f5f5f5" /><text x="48" y="42" font-size="13" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">TV1 ↔ TV2 · QT12</text><text x="48" y="88" font-size="34" font-weight="600">Thẻ kho và nguồn phát sinh</text><line x1="48" y1="110" x2="1232" y2="110" stroke="#bfc0c0"/><g data-relation="FK34"><title>BienDongKho (maHang) → MatHang (maHang)</title><path d="M 640 360 L 640 300" fill="none" stroke="#4f5d75" stroke-width="1.55" /></g><g data-relation="FK35"><title>BienDongKho (maDongBan) → DongBan (maDongBan)</title><path d="M 516 410 L 424 410 Q 416 410 416 402 L 416 342 Q 416 334 408 334 L 304 334" fill="none" stroke="#4f5d75" stroke-width="1.55" stroke-dasharray="5 4"/></g><g data-relation="FK36"><title>BienDongKho (maDongTra) → DongTra (maDongTra)</title><path d="M 516 548 L 304 548" fill="none" stroke="#4f5d75" stroke-width="1.55" stroke-dasharray="5 4"/></g><g data-relation="FK37"><title>BienDongKho (maDongNhap) → DongNhap (maDongNhap)</title><path d="M 764 410 L 856 410 Q 864 410 864 402 L 864 342 Q 864 334 872 334 L 976 334" fill="none" stroke="#4f5d75" stroke-width="1.55" stroke-dasharray="5 4"/></g><g data-relation="FK38"><title>BienDongKho (maPhieuKiem, maHang) → DongKiem (maPhieuKiem, maHang)</title><path d="M 764 548 L 976 548" fill="none" stroke="#4f5d75" stroke-width="1.55" stroke-dasharray="5 4"/></g><rect x="647" y="336" width="34" height="14" fill="#f5f5f5" /><text x="664" y="347" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="656.75" y="308" width="14.5" height="14" fill="#f5f5f5" /><text x="664" y="319" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">1</text><rect x="477" y="389" width="34" height="14" fill="#f5f5f5" /><text x="494" y="400" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="309" y="313" width="34" height="14" fill="#f5f5f5" /><text x="326" y="324" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..1</text><rect x="477" y="527" width="34" height="14" fill="#f5f5f5" /><text x="494" y="538" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="309" y="527" width="34" height="14" fill="#f5f5f5" /><text x="326" y="538" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..1</text><rect x="769" y="389" width="34" height="14" fill="#f5f5f5" /><text x="786" y="400" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="937" y="313" width="34" height="14" fill="#f5f5f5" /><text x="954" y="324" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..1</text><rect x="769" y="527" width="34" height="14" fill="#f5f5f5" /><text x="786" y="538" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..n</text><rect x="937" y="527" width="34" height="14" fill="#f5f5f5" /><text x="954" y="538" font-size="11" font-family="Geist Mono, Consolas, monospace" text-anchor="middle" fill="#4f5d75">0..1</text><g data-table="MatHang"><rect x="516" y="140" width="248" height="160" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="516" y1="176" x2="764" y2="176" stroke="#bfc0c0"/><text x="528" y="164" font-size="17" font-weight="600">MatHang</text><text x="528" y="196" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="578" y="196" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHang</text><text x="528" y="214" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="214" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maNhom</text><text x="528" y="232" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">UK</text><text x="578" y="232" font-size="12.5" font-family="Geist Mono, Consolas, monospace">tenHang</text><text x="578" y="250" font-size="12.5" font-family="Geist Mono, Consolas, monospace">donViTinh</text><text x="578" y="268" font-size="12.5" font-family="Geist Mono, Consolas, monospace">giaBanHienHanh</text><text x="578" y="286" font-size="12.5" font-family="Geist Mono, Consolas, monospace">trangThai</text></g><g data-table="BienDongKho"><rect x="516" y="360" width="248" height="232" fill="#f5e9e3" rx="6" stroke="#bf4520" stroke-width="1.4"/><line x1="516" y1="396" x2="764" y2="396" stroke="#bfc0c0"/><text x="528" y="384" font-size="17" font-weight="600">BienDongKho</text><text x="528" y="416" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="578" y="416" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maBienDong</text><text x="528" y="434" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="434" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHang</text><text x="528" y="452" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="452" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maDongBan ?</text><text x="528" y="470" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="470" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maDongTra ?</text><text x="528" y="488" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="488" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maDongNhap ?</text><text x="528" y="506" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">FK</text><text x="578" y="506" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuKiem ?</text><text x="578" y="524" font-size="12.5" font-family="Geist Mono, Consolas, monospace">loaiSuKien</text><text x="578" y="542" font-size="12.5" font-family="Geist Mono, Consolas, monospace">soLuongThayDoi</text><text x="578" y="560" font-size="12.5" font-family="Geist Mono, Consolas, monospace">thoiDiemGhi</text><text x="528" y="578" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">UK</text><text x="578" y="578" font-size="12.5" font-family="Geist Mono, Consolas, monospace">khoaSuKien</text></g><g data-table="DongBan"><rect x="56" y="282" width="248" height="72" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="56" y1="318" x2="304" y2="318" stroke="#bfc0c0"/><text x="68" y="306" font-size="17" font-weight="600">DongBan</text><text x="294" y="306" font-size="9" font-family="Geist Mono, Consolas, monospace" text-anchor="end" fill="#4f5d75">TRÍCH</text><text x="68" y="338" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="118" y="338" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maDongBan</text></g><g data-table="DongTra"><rect x="56" y="492" width="248" height="72" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="56" y1="528" x2="304" y2="528" stroke="#bfc0c0"/><text x="68" y="516" font-size="17" font-weight="600">DongTra</text><text x="294" y="516" font-size="9" font-family="Geist Mono, Consolas, monospace" text-anchor="end" fill="#4f5d75">TRÍCH</text><text x="68" y="548" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="118" y="548" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maDongTra</text></g><g data-table="DongNhap"><rect x="976" y="282" width="248" height="72" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="976" y1="318" x2="1224" y2="318" stroke="#bfc0c0"/><text x="988" y="306" font-size="17" font-weight="600">DongNhap</text><text x="1214" y="306" font-size="9" font-family="Geist Mono, Consolas, monospace" text-anchor="end" fill="#4f5d75">TRÍCH</text><text x="988" y="338" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK</text><text x="1038" y="338" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maDongNhap</text></g><g data-table="DongKiem"><rect x="976" y="492" width="248" height="88" fill="#fcfcfb" rx="6" stroke="#4f5d75" stroke-width="1.4"/><line x1="976" y1="528" x2="1224" y2="528" stroke="#bfc0c0"/><text x="988" y="516" font-size="17" font-weight="600">DongKiem</text><text x="1214" y="516" font-size="9" font-family="Geist Mono, Consolas, monospace" text-anchor="end" fill="#4f5d75">TRÍCH</text><text x="988" y="548" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK FK</text><text x="1038" y="548" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maPhieuKiem</text><text x="988" y="566" font-size="10" font-family="Geist Mono, Consolas, monospace" fill="#4f5d75">PK FK</text><text x="1038" y="566" font-size="12.5" font-family="Geist Mono, Consolas, monospace">maHang</text></g><line x1="48" y1="662" x2="1232" y2="662" stroke="#bfc0c0"/><line x1="50" y1="690" x2="85" y2="690" stroke="#4f5d75"/><text x="96" y="695" font-size="13" >Tham chiếu bắt buộc</text><line x1="360" y1="690" x2="395" y2="690" stroke="#4f5d75" stroke-dasharray="5 4"/><text x="406" y="695" font-size="13" >Tham chiếu tùy chọn</text><text x="720" y="695" font-size="13" >?  Cột cho phép NULL</text><text x="1000" y="695" font-size="13" >0..n  Số dòng con</text></svg></div><p class="caption">Mỗi thẻ bắt buộc có mặt hàng và đúng một nguồn trong DongBan, DongTra, DongNhap hoặc DongKiem. Với kiểm kho, dùng cặp (maPhieuKiem, maHang) để truy đúng dòng kiểm. Giữ thẻ gốc khi đảo giao dịch và thêm thẻ mang dấu ngược.</p></section>
+<section class="diagram" id="rbac"><div class="scroll" tabindex="0" role="region" aria-label="Tài khoản, vai trò và quyền">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 356" role="img" aria-labelledby="so-do-erd-pos-rbac-title so-do-erd-pos-rbac-desc">
+<title id="so-do-erd-pos-rbac-title">Tài khoản, vai trò và quyền</title>
+<desc id="so-do-erd-pos-rbac-desc">Mỗi tài khoản có đúng một vai trò. QuyenVaiTro triển khai quan hệ nhiều–nhiều giữa vai trò và quyền. Khóa chính ghép chặn việc gán trùng một quyền cho cùng vai trò.</desc>
+<defs><marker id="so-do-erd-pos-rbac-fk" markerWidth="7" markerHeight="8" markerUnits="userSpaceOnUse" refX="6" refY="4" orient="auto"><path d="M 1 1 L 6 4 L 1 7" fill="none" stroke="#4f5d75" stroke-width="1.25"/></marker></defs>
+<rect x="0" y="0" width="1120" height="356" fill="#f5f5f5"/>
+<text x="28" y="28" class="erd-kicker" fill="#4f5d75" text-anchor="start">TV2 · F1</text>
+<text x="28" y="64" class="erd-title" fill="#2d3142" text-anchor="start">Tài khoản, vai trò và quyền</text>
+<line x1="28" y1="80" x2="1092" y2="80" stroke="#bfc0c0"/>
+<g data-relation="FK01"><title>TaiKhoan (maVaiTro) → VaiTro (maVaiTro)</title><path d="M 240 148 L 312 148" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-rbac-fk)"/></g>
+<g data-relation="FK02"><title>QuyenVaiTro (maVaiTro) → VaiTro (maVaiTro)</title><path d="M 596 148 L 524 148" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-rbac-fk)"/></g>
+<g data-relation="FK03"><title>QuyenVaiTro (maQuyen) → Quyen (maQuyen)</title><path d="M 808 156 L 880 156" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-rbac-fk)"/></g>
+<rect x="243.0" y="127" width="36" height="14" fill="#f5f5f5"/><text x="261" y="138" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="290.5" y="127" width="15" height="14" fill="#f5f5f5"/><text x="298" y="138" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="557.0" y="127" width="36" height="14" fill="#f5f5f5"/><text x="575" y="138" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="530.5" y="127" width="15" height="14" fill="#f5f5f5"/><text x="538" y="138" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="811.0" y="135" width="36" height="14" fill="#f5f5f5"/><text x="829" y="146" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="858.5" y="135" width="15" height="14" fill="#f5f5f5"/><text x="866" y="146" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<g data-table="TaiKhoan">
+<rect x="28" y="104" width="212" height="176" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="29" y="105" width="210" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="28" y1="136" x2="240" y2="136" stroke="#bfc0c0"/>
+<text x="40" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">TaiKhoan</text>
+<rect x="38" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="42" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="88" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maTaiKhoan</text>
+<rect x="29" y="160" width="210" height="24" fill="#eeeeef"/>
+<rect x="38" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="42" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="88" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maVaiTro</text>
+<text x="88" y="201" class="erd-field" fill="#2d3142" text-anchor="start">hoTen</text>
+<rect x="29" y="208" width="210" height="24" fill="#eeeeef"/>
+<rect x="38" y="213" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="42" y="224" class="erd-card-tag" fill="#4f5d75" text-anchor="start">UK</text>
+<text x="88" y="225" class="erd-field" fill="#2d3142" text-anchor="start">tenDangNhap</text>
+<text x="88" y="249" class="erd-field" fill="#2d3142" text-anchor="start">matKhauBam</text>
+<text x="88" y="273" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+</g>
+<g data-table="VaiTro">
+<rect x="312" y="104" width="212" height="80" rx="6" fill="#fcfcfb" stroke="#bf4520" stroke-width="1.25"/>
+<rect x="313" y="105" width="210" height="31" rx="5" fill="#f5e9e3"/>
+<line x1="312" y1="136" x2="524" y2="136" stroke="#bfc0c0"/>
+<text x="324" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">VaiTro</text>
+<rect x="322" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="326" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="372" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maVaiTro</text>
+<rect x="322" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="326" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">UK</text>
+<text x="372" y="177" class="erd-field" fill="#2d3142" text-anchor="start">tenVaiTro</text>
+</g>
+<g data-table="QuyenVaiTro">
+<rect x="596" y="104" width="212" height="80" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="597" y="105" width="210" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="596" y1="136" x2="808" y2="136" stroke="#bfc0c0"/>
+<text x="608" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">QuyenVaiTro</text>
+<rect x="606" y="141" width="38" height="14" rx="2" fill="#e3e6ec"/>
+<text x="610" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK FK</text>
+<text x="656" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maVaiTro</text>
+<rect x="606" y="165" width="38" height="14" rx="2" fill="#e3e6ec"/>
+<text x="610" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK FK</text>
+<text x="656" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maQuyen</text>
+</g>
+<g data-table="Quyen">
+<rect x="880" y="104" width="212" height="80" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="881" y="105" width="210" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="880" y1="136" x2="1092" y2="136" stroke="#bfc0c0"/>
+<text x="892" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">Quyen</text>
+<rect x="890" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="894" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="940" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maQuyen</text>
+<text x="940" y="177" class="erd-field" fill="#2d3142" text-anchor="start">tenQuyen</text>
+</g>
+<line x1="28" y1="308" x2="1092" y2="308" stroke="#bfc0c0"/>
+<line x1="28" y1="332" x2="62" y2="332" stroke="#4f5d75" stroke-width="1.5"/>
+<text x="72" y="336" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu bắt buộc</text>
+<line x1="312" y1="332" x2="346" y2="332" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="356" y="336" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu tùy chọn</text>
+<text x="596" y="336" class="erd-legend" fill="#2d3142" text-anchor="start">?  Cột cho phép NULL</text>
+<text x="880" y="336" class="erd-legend" fill="#2d3142" text-anchor="start">0..n  Số dòng con</text>
+</svg>
+</div><p class="caption">Mỗi tài khoản có đúng một vai trò. QuyenVaiTro triển khai quan hệ nhiều–nhiều giữa vai trò và quyền. Khóa chính ghép chặn việc gán trùng một quyền cho cùng vai trò.</p></section>
+<section class="diagram" id="ban-tra"><div class="scroll" tabindex="0" role="region" aria-label="Hóa đơn, thanh toán và nhận trả">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 712" role="img" aria-labelledby="so-do-erd-pos-ban-tra-title so-do-erd-pos-ban-tra-desc">
+<title id="so-do-erd-pos-ban-tra-title">Hóa đơn, thanh toán và nhận trả</title>
+<desc id="so-do-erd-pos-ban-tra-desc">DongTra tham chiếu DongBan để dùng đúng giá thực bán và cộng dồn số lượng đã trả. Mốc 0..n cho phép lưu nháp. Khi xác nhận, nghiệp vụ kiểm dòng hàng, tổng tiền thanh toán hoặc hoàn tiền và điều kiện tồn kho.</desc>
+<defs><marker id="so-do-erd-pos-ban-tra-fk" markerWidth="7" markerHeight="8" markerUnits="userSpaceOnUse" refX="6" refY="4" orient="auto"><path d="M 1 1 L 6 4 L 1 7" fill="none" stroke="#4f5d75" stroke-width="1.25"/></marker></defs>
+<rect x="0" y="0" width="1120" height="712" fill="#f5f5f5"/>
+<text x="28" y="28" class="erd-kicker" fill="#4f5d75" text-anchor="start">TV1 · F3–F4</text>
+<text x="28" y="64" class="erd-title" fill="#2d3142" text-anchor="start">Hóa đơn, thanh toán và nhận trả</text>
+<line x1="28" y1="80" x2="1092" y2="80" stroke="#bfc0c0"/>
+<g data-relation="FK14"><title>ThanhToanBan (maHoaDon) → HoaDon (maHoaDon)</title><path d="M 296 164 L 432 164" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-ban-tra-fk)"/></g>
+<g data-relation="FK12"><title>DongBan (maHoaDon) → HoaDon (maHoaDon)</title><path d="M 824 164 L 688 164" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-ban-tra-fk)"/></g>
+<g data-relation="FK20"><title>KhoanHoan (maPhieuTra) → PhieuTra (maPhieuTra)</title><path d="M 296 496 L 432 496" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-ban-tra-fk)"/></g>
+<g data-relation="FK18"><title>DongTra (maPhieuTra) → PhieuTra (maPhieuTra)</title><path d="M 824 496 L 688 496" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-ban-tra-fk)"/></g>
+<g data-relation="FK15"><title>PhieuTra (maHoaDon) → HoaDon (maHoaDon)</title><path d="M 560 436 L 560 376" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-ban-tra-fk)"/></g>
+<g data-relation="FK19"><title>DongTra (maDongBan) → DongBan (maDongBan)</title><path d="M 952 436 L 952 256" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-ban-tra-fk)"/></g>
+<rect x="299.0" y="143" width="36" height="14" fill="#f5f5f5"/><text x="317" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="410.5" y="143" width="15" height="14" fill="#f5f5f5"/><text x="418" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="785.0" y="143" width="36" height="14" fill="#f5f5f5"/><text x="803" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="694.5" y="143" width="15" height="14" fill="#f5f5f5"/><text x="702" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="299.0" y="475" width="36" height="14" fill="#f5f5f5"/><text x="317" y="486" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="410.5" y="475" width="15" height="14" fill="#f5f5f5"/><text x="418" y="486" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="785.0" y="475" width="36" height="14" fill="#f5f5f5"/><text x="803" y="486" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="694.5" y="475" width="15" height="14" fill="#f5f5f5"/><text x="702" y="486" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="566.0" y="412" width="36" height="14" fill="#f5f5f5"/><text x="584" y="423" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="568.5" y="384" width="15" height="14" fill="#f5f5f5"/><text x="576" y="395" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="958.0" y="412" width="36" height="14" fill="#f5f5f5"/><text x="976" y="423" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="960.5" y="264" width="15" height="14" fill="#f5f5f5"/><text x="968" y="275" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<g data-table="ThanhToanBan">
+<rect x="40" y="104" width="256" height="152" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="41" y="105" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="40" y1="136" x2="296" y2="136" stroke="#bfc0c0"/>
+<text x="52" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">ThanhToanBan</text>
+<rect x="50" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="100" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maThanhToan</text>
+<rect x="41" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="50" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="100" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maHoaDon</text>
+<text x="100" y="201" class="erd-field" fill="#2d3142" text-anchor="start">phuongThuc</text>
+<rect x="41" y="208" width="254" height="24" fill="#eeeeef"/>
+<text x="100" y="225" class="erd-field" fill="#2d3142" text-anchor="start">soTienThanhToan</text>
+<text x="100" y="249" class="erd-field" fill="#2d3142" text-anchor="start">tienKhachDua ?</text>
+</g>
+<g data-table="HoaDon">
+<rect x="432" y="104" width="256" height="272" rx="6" fill="#fcfcfb" stroke="#bf4520" stroke-width="1.25"/>
+<rect x="433" y="105" width="254" height="31" rx="5" fill="#f5e9e3"/>
+<line x1="432" y1="136" x2="688" y2="136" stroke="#bfc0c0"/>
+<text x="444" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">HoaDon</text>
+<rect x="442" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="492" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maHoaDon</text>
+<rect x="433" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maCa</text>
+<rect x="442" y="189" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="200" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="201" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiLap</text>
+<rect x="433" y="208" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="213" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="224" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="225" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiHuy ?</text>
+<rect x="442" y="237" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="248" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="249" class="erd-field" fill="#2d3142" text-anchor="start">maCaDao ?</text>
+<rect x="433" y="256" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="273" class="erd-field" fill="#2d3142" text-anchor="start">lucLap</text>
+<text x="492" y="297" class="erd-field" fill="#2d3142" text-anchor="start">lucXacNhan ?</text>
+<rect x="433" y="304" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="321" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+<text x="492" y="345" class="erd-field" fill="#2d3142" text-anchor="start">lucHuy ?</text>
+<text x="492" y="369" class="erd-field" fill="#2d3142" text-anchor="start">lyDoHuy ?</text>
+</g>
+<g data-table="DongBan">
+<rect x="824" y="104" width="256" height="152" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="825" y="105" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="824" y1="136" x2="1080" y2="136" stroke="#bfc0c0"/>
+<text x="836" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">DongBan</text>
+<rect x="834" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="884" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maDongBan</text>
+<rect x="825" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="834" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maHoaDon</text>
+<rect x="834" y="189" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="200" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="201" class="erd-field" fill="#2d3142" text-anchor="start">maHang</text>
+<rect x="825" y="208" width="254" height="24" fill="#eeeeef"/>
+<text x="884" y="225" class="erd-field" fill="#2d3142" text-anchor="start">soLuongBan</text>
+<text x="884" y="249" class="erd-field" fill="#2d3142" text-anchor="start">donGiaThucBan</text>
+</g>
+<g data-table="KhoanHoan">
+<rect x="40" y="436" width="256" height="128" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="41" y="437" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="40" y1="468" x2="296" y2="468" stroke="#bfc0c0"/>
+<text x="52" y="458" class="erd-entity-name" fill="#2d3142" text-anchor="start">KhoanHoan</text>
+<rect x="50" y="473" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="484" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="100" y="485" class="erd-field" fill="#2d3142" text-anchor="start">maKhoanHoan</text>
+<rect x="41" y="492" width="254" height="24" fill="#eeeeef"/>
+<rect x="50" y="497" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="508" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="100" y="509" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuTra</text>
+<text x="100" y="533" class="erd-field" fill="#2d3142" text-anchor="start">phuongThuc</text>
+<text x="100" y="557" class="erd-field" fill="#2d3142" text-anchor="start">soTienHoan</text>
+</g>
+<g data-table="PhieuTra">
+<rect x="432" y="436" width="256" height="200" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="433" y="437" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="432" y1="468" x2="688" y2="468" stroke="#bfc0c0"/>
+<text x="444" y="458" class="erd-entity-name" fill="#2d3142" text-anchor="start">PhieuTra</text>
+<rect x="442" y="473" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="484" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="492" y="485" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuTra</text>
+<rect x="433" y="492" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="497" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="508" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="509" class="erd-field" fill="#2d3142" text-anchor="start">maHoaDon</text>
+<rect x="442" y="521" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="532" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="533" class="erd-field" fill="#2d3142" text-anchor="start">maCaNhan</text>
+<rect x="433" y="540" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="545" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="556" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="557" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiNhan</text>
+<text x="492" y="581" class="erd-field" fill="#2d3142" text-anchor="start">lucLap</text>
+<rect x="433" y="588" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="605" class="erd-field" fill="#2d3142" text-anchor="start">lucXacNhan ?</text>
+<text x="492" y="629" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+</g>
+<g data-table="DongTra">
+<rect x="824" y="436" width="256" height="152" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="825" y="437" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="824" y1="468" x2="1080" y2="468" stroke="#bfc0c0"/>
+<text x="836" y="458" class="erd-entity-name" fill="#2d3142" text-anchor="start">DongTra</text>
+<rect x="834" y="473" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="484" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="884" y="485" class="erd-field" fill="#2d3142" text-anchor="start">maDongTra</text>
+<rect x="825" y="492" width="254" height="24" fill="#eeeeef"/>
+<rect x="834" y="497" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="508" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="509" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuTra</text>
+<rect x="834" y="521" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="532" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="533" class="erd-field" fill="#2d3142" text-anchor="start">maDongBan</text>
+<rect x="825" y="540" width="254" height="24" fill="#eeeeef"/>
+<text x="884" y="557" class="erd-field" fill="#2d3142" text-anchor="start">soLuongTra</text>
+<text x="884" y="581" class="erd-field" fill="#2d3142" text-anchor="start">soLuongNhapLai</text>
+</g>
+<line x1="28" y1="664" x2="1092" y2="664" stroke="#bfc0c0"/>
+<line x1="28" y1="688" x2="62" y2="688" stroke="#4f5d75" stroke-width="1.5"/>
+<text x="72" y="692" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu bắt buộc</text>
+<line x1="312" y1="688" x2="346" y2="688" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="356" y="692" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu tùy chọn</text>
+<text x="596" y="692" class="erd-legend" fill="#2d3142" text-anchor="start">?  Cột cho phép NULL</text>
+<text x="880" y="692" class="erd-legend" fill="#2d3142" text-anchor="start">0..n  Số dòng con</text>
+</svg>
+</div><p class="caption">DongTra tham chiếu DongBan để dùng đúng giá thực bán và cộng dồn số lượng đã trả. Mốc 0..n cho phép lưu nháp. Khi xác nhận, nghiệp vụ kiểm dòng hàng, tổng tiền thanh toán hoặc hoàn tiền và điều kiện tồn kho.</p></section>
+<section class="diagram" id="ca-quy"><div class="scroll" tabindex="0" role="region" aria-label="Ca bán, chứng từ và số dư két">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 700" role="img" aria-labelledby="so-do-erd-pos-ca-quy-title so-do-erd-pos-ca-quy-desc">
+<title id="so-do-erd-pos-ca-quy-title">Ca bán, chứng từ và số dư két</title>
+<desc id="so-do-erd-pos-ca-quy-desc">Phân biệt ca bán, ca nhận trả, ca đảo và ca chi nhà cung cấp. maCaDao và maCaChi cho phép trống. Khóa duy nhất có điều kiện trên người mở chỉ giới hạn ca đang mở. Một người vẫn có thể có nhiều ca trong lịch sử.</desc>
+<defs><marker id="so-do-erd-pos-ca-quy-fk" markerWidth="7" markerHeight="8" markerUnits="userSpaceOnUse" refX="6" refY="4" orient="auto"><path d="M 1 1 L 6 4 L 1 7" fill="none" stroke="#4f5d75" stroke-width="1.25"/></marker></defs>
+<rect x="0" y="0" width="1120" height="700" fill="#f5f5f5"/>
+<text x="28" y="28" class="erd-kicker" fill="#4f5d75" text-anchor="start">TV1 ↔ TV2 · F3–F5, F7</text>
+<text x="28" y="64" class="erd-title" fill="#2d3142" text-anchor="start">Ca bán, chứng từ và số dư két</text>
+<line x1="28" y1="80" x2="1092" y2="80" stroke="#bfc0c0"/>
+<g data-relation="FK04"><title>CaBan (maNguoiMo) → TaiKhoan (maTaiKhoan)</title><path d="M 432 160 L 296 160" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-ca-quy-fk)"/></g>
+<g data-relation="FK05"><title>CaBan (maNguoiChot) → TaiKhoan (maTaiKhoan)</title><path d="M 432 208 L 296 208" fill="none" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#so-do-erd-pos-ca-quy-fk)"/></g>
+<g data-relation="FK06"><title>PhieuThuChi (maCa) → CaBan (maCa)</title><path d="M 824 160 L 688 160" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-ca-quy-fk)"/></g>
+<g data-relation="FK08"><title>HoaDon (maCa) → CaBan (maCa)</title><path d="M 128 472 L 128 396 Q 128 388 136 388 L 464 388 Q 472 388 472 380 L 472 352" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-ca-quy-fk)"/></g>
+<g data-relation="FK11"><title>HoaDon (maCaDao) → CaBan (maCa)</title><path d="M 208 472 L 208 432 Q 208 424 216 424 L 504 424 Q 512 424 512 416 L 512 352" fill="none" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#so-do-erd-pos-ca-quy-fk)"/></g>
+<g data-relation="FK16"><title>PhieuTra (maCaNhan) → CaBan (maCa)</title><path d="M 560 472 L 560 352" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-ca-quy-fk)"/></g>
+<g data-relation="FK28"><title>TraNhaCungCap (maCaChi) → CaBan (maCa)</title><path d="M 952 472 L 952 412 Q 952 404 944 404 L 648 404 Q 640 404 640 396 L 640 352" fill="none" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#so-do-erd-pos-ca-quy-fk)"/></g>
+<rect x="393.0" y="139" width="36" height="14" fill="#f5f5f5"/><text x="411" y="150" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="302.5" y="139" width="15" height="14" fill="#f5f5f5"/><text x="310" y="150" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="346.0" y="139" width="36" height="14" fill="#f5f5f5"/><text x="364" y="150" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">FK04</text>
+<rect x="393.0" y="187" width="36" height="14" fill="#f5f5f5"/><text x="411" y="198" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="299.0" y="187" width="36" height="14" fill="#f5f5f5"/><text x="317" y="198" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..1</text>
+<rect x="346.0" y="187" width="36" height="14" fill="#f5f5f5"/><text x="364" y="198" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">FK05</text>
+<rect x="785.0" y="139" width="36" height="14" fill="#f5f5f5"/><text x="803" y="150" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="694.5" y="139" width="15" height="14" fill="#f5f5f5"/><text x="702" y="150" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="738.0" y="139" width="36" height="14" fill="#f5f5f5"/><text x="756" y="150" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">FK06</text>
+<rect x="134.0" y="448" width="36" height="14" fill="#f5f5f5"/><text x="152" y="459" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="480.5" y="360" width="15" height="14" fill="#f5f5f5"/><text x="488" y="371" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="282.0" y="367" width="36" height="14" fill="#f5f5f5"/><text x="300" y="378" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">FK08</text>
+<rect x="214.0" y="448" width="36" height="14" fill="#f5f5f5"/><text x="232" y="459" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="518.0" y="360" width="36" height="14" fill="#f5f5f5"/><text x="536" y="371" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..1</text>
+<rect x="342.0" y="403" width="36" height="14" fill="#f5f5f5"/><text x="360" y="414" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">FK11</text>
+<rect x="566.0" y="448" width="36" height="14" fill="#f5f5f5"/><text x="584" y="459" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="568.5" y="360" width="15" height="14" fill="#f5f5f5"/><text x="576" y="371" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="958.0" y="448" width="36" height="14" fill="#f5f5f5"/><text x="976" y="459" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="646.0" y="360" width="36" height="14" fill="#f5f5f5"/><text x="664" y="371" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..1</text>
+<rect x="778.0" y="383" width="36" height="14" fill="#f5f5f5"/><text x="796" y="394" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">FK28</text>
+<g data-table="TaiKhoan">
+<rect x="40" y="104" width="256" height="176" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="41" y="105" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="40" y1="136" x2="296" y2="136" stroke="#bfc0c0"/>
+<text x="52" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">TaiKhoan</text>
+<rect x="50" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="100" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maTaiKhoan</text>
+<rect x="41" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="50" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="100" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maVaiTro</text>
+<text x="100" y="201" class="erd-field" fill="#2d3142" text-anchor="start">hoTen</text>
+<rect x="41" y="208" width="254" height="24" fill="#eeeeef"/>
+<rect x="50" y="213" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="224" class="erd-card-tag" fill="#4f5d75" text-anchor="start">UK</text>
+<text x="100" y="225" class="erd-field" fill="#2d3142" text-anchor="start">tenDangNhap</text>
+<text x="100" y="249" class="erd-field" fill="#2d3142" text-anchor="start">matKhauBam</text>
+<text x="100" y="273" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+</g>
+<g data-table="CaBan">
+<rect x="432" y="104" width="256" height="248" rx="6" fill="#fcfcfb" stroke="#bf4520" stroke-width="1.25"/>
+<rect x="433" y="105" width="254" height="31" rx="5" fill="#f5e9e3"/>
+<line x1="432" y1="136" x2="688" y2="136" stroke="#bfc0c0"/>
+<text x="444" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">CaBan</text>
+<rect x="442" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="492" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maCa</text>
+<rect x="433" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiMo</text>
+<rect x="442" y="189" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="200" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="201" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiChot ?</text>
+<rect x="433" y="208" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="225" class="erd-field" fill="#2d3142" text-anchor="start">lucMo</text>
+<text x="492" y="249" class="erd-field" fill="#2d3142" text-anchor="start">tienMatDauCa</text>
+<rect x="433" y="256" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="273" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+<text x="492" y="297" class="erd-field" fill="#2d3142" text-anchor="start">lucDong ?</text>
+<rect x="433" y="304" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="321" class="erd-field" fill="#2d3142" text-anchor="start">tienDuKienKhiChot ?</text>
+<text x="492" y="345" class="erd-field" fill="#2d3142" text-anchor="start">tienThucDem ?</text>
+</g>
+<g data-table="PhieuThuChi">
+<rect x="824" y="104" width="256" height="272" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="825" y="105" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="824" y1="136" x2="1080" y2="136" stroke="#bfc0c0"/>
+<text x="836" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">PhieuThuChi</text>
+<rect x="834" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="884" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuThuChi</text>
+<rect x="825" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="834" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maCa</text>
+<rect x="834" y="189" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="200" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="201" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiLap</text>
+<rect x="825" y="208" width="254" height="24" fill="#eeeeef"/>
+<text x="884" y="225" class="erd-field" fill="#2d3142" text-anchor="start">lucGhi</text>
+<text x="884" y="249" class="erd-field" fill="#2d3142" text-anchor="start">loaiThuChi</text>
+<rect x="825" y="256" width="254" height="24" fill="#eeeeef"/>
+<text x="884" y="273" class="erd-field" fill="#2d3142" text-anchor="start">nguonQuy</text>
+<text x="884" y="297" class="erd-field" fill="#2d3142" text-anchor="start">phuongThuc</text>
+<rect x="825" y="304" width="254" height="24" fill="#eeeeef"/>
+<text x="884" y="321" class="erd-field" fill="#2d3142" text-anchor="start">soTien</text>
+<text x="884" y="345" class="erd-field" fill="#2d3142" text-anchor="start">lyDo</text>
+<text x="884" y="369" class="erd-field" fill="#2d3142" text-anchor="start">soChungTuKemTheo ?</text>
+</g>
+<g data-table="HoaDon">
+<rect x="40" y="472" width="256" height="152" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="41" y="473" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="40" y1="504" x2="296" y2="504" stroke="#bfc0c0"/>
+<text x="52" y="494" class="erd-entity-name" fill="#2d3142" text-anchor="start">HoaDon</text>
+<text x="284" y="493" class="erd-card-tag" fill="#4f5d75" text-anchor="end">TRÍCH</text>
+<rect x="50" y="509" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="520" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="100" y="521" class="erd-field" fill="#2d3142" text-anchor="start">maHoaDon</text>
+<rect x="41" y="528" width="254" height="24" fill="#eeeeef"/>
+<rect x="50" y="533" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="544" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="100" y="545" class="erd-field" fill="#2d3142" text-anchor="start">maCa</text>
+<rect x="50" y="557" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="568" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="100" y="569" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiLap</text>
+<rect x="41" y="576" width="254" height="24" fill="#eeeeef"/>
+<rect x="50" y="581" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="592" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="100" y="593" class="erd-field" fill="#2d3142" text-anchor="start">maCaDao ?</text>
+<text x="100" y="617" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+</g>
+<g data-table="PhieuTra">
+<rect x="432" y="472" width="256" height="104" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="433" y="473" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="432" y1="504" x2="688" y2="504" stroke="#bfc0c0"/>
+<text x="444" y="494" class="erd-entity-name" fill="#2d3142" text-anchor="start">PhieuTra</text>
+<text x="676" y="493" class="erd-card-tag" fill="#4f5d75" text-anchor="end">TRÍCH</text>
+<rect x="442" y="509" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="520" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="492" y="521" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuTra</text>
+<rect x="433" y="528" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="533" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="544" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="545" class="erd-field" fill="#2d3142" text-anchor="start">maCaNhan</text>
+<text x="492" y="569" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+</g>
+<g data-table="TraNhaCungCap">
+<rect x="824" y="472" width="256" height="104" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="825" y="473" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="824" y1="504" x2="1080" y2="504" stroke="#bfc0c0"/>
+<text x="836" y="494" class="erd-entity-name" fill="#2d3142" text-anchor="start">TraNhaCungCap</text>
+<text x="1068" y="493" class="erd-card-tag" fill="#4f5d75" text-anchor="end">TRÍCH</text>
+<rect x="834" y="509" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="520" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="884" y="521" class="erd-field" fill="#2d3142" text-anchor="start">maKhoanTra</text>
+<rect x="825" y="528" width="254" height="24" fill="#eeeeef"/>
+<rect x="834" y="533" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="544" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="545" class="erd-field" fill="#2d3142" text-anchor="start">maCaChi ?</text>
+<text x="884" y="569" class="erd-field" fill="#2d3142" text-anchor="start">nguonChi</text>
+</g>
+<line x1="28" y1="652" x2="1092" y2="652" stroke="#bfc0c0"/>
+<line x1="28" y1="676" x2="62" y2="676" stroke="#4f5d75" stroke-width="1.5"/>
+<text x="72" y="680" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu bắt buộc</text>
+<line x1="312" y1="676" x2="346" y2="676" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="356" y="680" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu tùy chọn</text>
+<text x="596" y="680" class="erd-legend" fill="#2d3142" text-anchor="start">?  Cột cho phép NULL</text>
+<text x="880" y="680" class="erd-legend" fill="#2d3142" text-anchor="start">0..n  Số dòng con</text>
+</svg>
+</div><p class="caption">Phân biệt ca bán, ca nhận trả, ca đảo và ca chi nhà cung cấp. maCaDao và maCaChi cho phép trống. Khóa duy nhất có điều kiện trên người mở chỉ giới hạn ca đang mở. Một người vẫn có thể có nhiều ca trong lịch sử.</p></section>
+<section class="diagram" id="nhap-hang"><div class="scroll" tabindex="0" role="region" aria-label="Nhập hàng và công nợ nhà cung cấp">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 688" role="img" aria-labelledby="so-do-erd-pos-nhap-hang-title so-do-erd-pos-nhap-hang-desc">
+<title id="so-do-erd-pos-nhap-hang-title">Nhập hàng và công nợ nhà cung cấp</title>
+<desc id="so-do-erd-pos-nhap-hang-desc">Một phiếu nhập có thể có nhiều lần trả tiền. Dư nợ lấy tổng giá trị dòng nhập hiệu lực trừ số tiền đã trả. Tổng hợp hai tập dữ liệu riêng trước khi ghép để tránh nhân giá trị. Tham chiếu ca chi được vẽ ở cụm Ca bán.</desc>
+<defs><marker id="so-do-erd-pos-nhap-hang-fk" markerWidth="7" markerHeight="8" markerUnits="userSpaceOnUse" refX="6" refY="4" orient="auto"><path d="M 1 1 L 6 4 L 1 7" fill="none" stroke="#4f5d75" stroke-width="1.25"/></marker></defs>
+<rect x="0" y="0" width="1120" height="688" fill="#f5f5f5"/>
+<text x="28" y="28" class="erd-kicker" fill="#4f5d75" text-anchor="start">TV2 · F5</text>
+<text x="28" y="64" class="erd-title" fill="#2d3142" text-anchor="start">Nhập hàng và công nợ nhà cung cấp</text>
+<line x1="28" y1="80" x2="1092" y2="80" stroke="#bfc0c0"/>
+<g data-relation="FK21"><title>PhieuNhap (maNhaCungCap) → NhaCungCap (maNhaCungCap)</title><path d="M 432 164 L 296 164" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-nhap-hang-fk)"/></g>
+<g data-relation="FK26"><title>TraNhaCungCap (maPhieuNhap) → PhieuNhap (maPhieuNhap)</title><path d="M 824 164 L 688 164" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-nhap-hang-fk)"/></g>
+<g data-relation="FK24"><title>DongNhap (maPhieuNhap) → PhieuNhap (maPhieuNhap)</title><path d="M 560 436 L 560 376" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-nhap-hang-fk)"/></g>
+<g data-relation="FK25"><title>DongNhap (maHang) → MatHang (maHang)</title><path d="M 688 496 L 824 496" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-nhap-hang-fk)"/></g>
+<rect x="393.0" y="143" width="36" height="14" fill="#f5f5f5"/><text x="411" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="302.5" y="143" width="15" height="14" fill="#f5f5f5"/><text x="310" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="785.0" y="143" width="36" height="14" fill="#f5f5f5"/><text x="803" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="694.5" y="143" width="15" height="14" fill="#f5f5f5"/><text x="702" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="566.0" y="412" width="36" height="14" fill="#f5f5f5"/><text x="584" y="423" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="568.5" y="384" width="15" height="14" fill="#f5f5f5"/><text x="576" y="395" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="691.0" y="475" width="36" height="14" fill="#f5f5f5"/><text x="709" y="486" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="802.5" y="475" width="15" height="14" fill="#f5f5f5"/><text x="810" y="486" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<g data-table="NhaCungCap">
+<rect x="40" y="104" width="256" height="104" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="41" y="105" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="40" y1="136" x2="296" y2="136" stroke="#bfc0c0"/>
+<text x="52" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">NhaCungCap</text>
+<rect x="50" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="100" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maNhaCungCap</text>
+<rect x="41" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="50" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">UK</text>
+<text x="100" y="177" class="erd-field" fill="#2d3142" text-anchor="start">tenNhaCungCap</text>
+<text x="100" y="201" class="erd-field" fill="#2d3142" text-anchor="start">thongTinLienHe</text>
+</g>
+<g data-table="PhieuNhap">
+<rect x="432" y="104" width="256" height="272" rx="6" fill="#fcfcfb" stroke="#bf4520" stroke-width="1.25"/>
+<rect x="433" y="105" width="254" height="31" rx="5" fill="#f5e9e3"/>
+<line x1="432" y1="136" x2="688" y2="136" stroke="#bfc0c0"/>
+<text x="444" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">PhieuNhap</text>
+<rect x="442" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="492" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuNhap</text>
+<rect x="433" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maNhaCungCap</text>
+<rect x="442" y="189" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="200" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="201" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiLap</text>
+<rect x="433" y="208" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="213" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="224" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="225" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiHuy ?</text>
+<text x="492" y="249" class="erd-field" fill="#2d3142" text-anchor="start">lucLap</text>
+<rect x="433" y="256" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="273" class="erd-field" fill="#2d3142" text-anchor="start">lucXacNhan ?</text>
+<text x="492" y="297" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+<rect x="433" y="304" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="321" class="erd-field" fill="#2d3142" text-anchor="start">lucHuy ?</text>
+<text x="492" y="345" class="erd-field" fill="#2d3142" text-anchor="start">lyDoHuy ?</text>
+<text x="492" y="369" class="erd-field" fill="#2d3142" text-anchor="start">hanThanhToan ?</text>
+</g>
+<g data-table="TraNhaCungCap">
+<rect x="824" y="104" width="256" height="224" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="825" y="105" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="824" y1="136" x2="1080" y2="136" stroke="#bfc0c0"/>
+<text x="836" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">TraNhaCungCap</text>
+<rect x="834" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="884" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maKhoanTra</text>
+<rect x="825" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="834" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuNhap</text>
+<rect x="834" y="189" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="200" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="201" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiGhi</text>
+<rect x="825" y="208" width="254" height="24" fill="#eeeeef"/>
+<rect x="834" y="213" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="224" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="225" class="erd-field" fill="#2d3142" text-anchor="start">maCaChi ?</text>
+<text x="884" y="249" class="erd-field" fill="#2d3142" text-anchor="start">lucTra</text>
+<rect x="825" y="256" width="254" height="24" fill="#eeeeef"/>
+<text x="884" y="273" class="erd-field" fill="#2d3142" text-anchor="start">soTienTra</text>
+<text x="884" y="297" class="erd-field" fill="#2d3142" text-anchor="start">phuongThuc</text>
+<text x="884" y="321" class="erd-field" fill="#2d3142" text-anchor="start">nguonChi</text>
+</g>
+<g data-table="DongNhap">
+<rect x="432" y="436" width="256" height="152" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="433" y="437" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="432" y1="468" x2="688" y2="468" stroke="#bfc0c0"/>
+<text x="444" y="458" class="erd-entity-name" fill="#2d3142" text-anchor="start">DongNhap</text>
+<rect x="442" y="473" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="484" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="492" y="485" class="erd-field" fill="#2d3142" text-anchor="start">maDongNhap</text>
+<rect x="433" y="492" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="497" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="508" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="509" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuNhap</text>
+<rect x="442" y="521" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="532" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="533" class="erd-field" fill="#2d3142" text-anchor="start">maHang</text>
+<rect x="433" y="540" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="557" class="erd-field" fill="#2d3142" text-anchor="start">soLuongNhap</text>
+<text x="492" y="581" class="erd-field" fill="#2d3142" text-anchor="start">donGiaNhap</text>
+</g>
+<g data-table="MatHang">
+<rect x="824" y="436" width="256" height="176" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="825" y="437" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="824" y1="468" x2="1080" y2="468" stroke="#bfc0c0"/>
+<text x="836" y="458" class="erd-entity-name" fill="#2d3142" text-anchor="start">MatHang</text>
+<rect x="834" y="473" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="484" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="884" y="485" class="erd-field" fill="#2d3142" text-anchor="start">maHang</text>
+<rect x="825" y="492" width="254" height="24" fill="#eeeeef"/>
+<rect x="834" y="497" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="508" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="509" class="erd-field" fill="#2d3142" text-anchor="start">maNhom</text>
+<rect x="834" y="521" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="532" class="erd-card-tag" fill="#4f5d75" text-anchor="start">UK</text>
+<text x="884" y="533" class="erd-field" fill="#2d3142" text-anchor="start">tenHang</text>
+<rect x="825" y="540" width="254" height="24" fill="#eeeeef"/>
+<text x="884" y="557" class="erd-field" fill="#2d3142" text-anchor="start">donViTinh</text>
+<text x="884" y="581" class="erd-field" fill="#2d3142" text-anchor="start">giaBanHienHanh</text>
+<text x="884" y="605" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+</g>
+<line x1="28" y1="640" x2="1092" y2="640" stroke="#bfc0c0"/>
+<line x1="28" y1="664" x2="62" y2="664" stroke="#4f5d75" stroke-width="1.5"/>
+<text x="72" y="668" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu bắt buộc</text>
+<line x1="312" y1="664" x2="346" y2="664" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="356" y="668" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu tùy chọn</text>
+<text x="596" y="668" class="erd-legend" fill="#2d3142" text-anchor="start">?  Cột cho phép NULL</text>
+<text x="880" y="668" class="erd-legend" fill="#2d3142" text-anchor="start">0..n  Số dòng con</text>
+</svg>
+</div><p class="caption">Một phiếu nhập có thể có nhiều lần trả tiền. Dư nợ lấy tổng giá trị dòng nhập hiệu lực trừ số tiền đã trả. Tổng hợp hai tập dữ liệu riêng trước khi ghép để tránh nhân giá trị. Tham chiếu ca chi được vẽ ở cụm Ca bán.</p></section>
+<section class="diagram" id="kiem-kho"><div class="scroll" tabindex="0" role="region" aria-label="Danh mục và kiểm kê hàng hóa">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 524" role="img" aria-labelledby="so-do-erd-pos-kiem-kho-title so-do-erd-pos-kiem-kho-desc">
+<title id="so-do-erd-pos-kiem-kho-title">Danh mục và kiểm kê hàng hóa</title>
+<desc id="so-do-erd-pos-kiem-kho-desc">Khóa chính ghép (maPhieuKiem, maHang) cho phép một mặt hàng xuất hiện tối đa một lần trên mỗi phiếu kiểm. soLuongDem trống nghĩa là chưa đếm. Giá trị 0 nghĩa là đã đếm và không còn hàng.</desc>
+<defs><marker id="so-do-erd-pos-kiem-kho-fk" markerWidth="7" markerHeight="8" markerUnits="userSpaceOnUse" refX="6" refY="4" orient="auto"><path d="M 1 1 L 6 4 L 1 7" fill="none" stroke="#4f5d75" stroke-width="1.25"/></marker></defs>
+<rect x="0" y="0" width="1120" height="524" fill="#f5f5f5"/>
+<text x="28" y="28" class="erd-kicker" fill="#4f5d75" text-anchor="start">TV2 · F2, F6.2–F6.4</text>
+<text x="28" y="64" class="erd-title" fill="#2d3142" text-anchor="start">Danh mục và kiểm kê hàng hóa</text>
+<line x1="28" y1="80" x2="1092" y2="80" stroke="#bfc0c0"/>
+<g data-relation="FK32"><title>DongKiem (maPhieuKiem) → PhieuKiem (maPhieuKiem)</title><path d="M 432 164 L 296 164" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-kiem-kho-fk)"/></g>
+<g data-relation="FK33"><title>DongKiem (maHang) → MatHang (maHang)</title><path d="M 688 164 L 824 164" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-kiem-kho-fk)"/></g>
+<g data-relation="FK29"><title>MatHang (maNhom) → NhomHang (maNhom)</title><path d="M 952 280 L 952 344" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-kiem-kho-fk)"/></g>
+<rect x="393.0" y="143" width="36" height="14" fill="#f5f5f5"/><text x="411" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="302.5" y="143" width="15" height="14" fill="#f5f5f5"/><text x="310" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="691.0" y="143" width="36" height="14" fill="#f5f5f5"/><text x="709" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="802.5" y="143" width="15" height="14" fill="#f5f5f5"/><text x="810" y="154" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="958.0" y="288" width="36" height="14" fill="#f5f5f5"/><text x="976" y="299" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="960.5" y="320" width="15" height="14" fill="#f5f5f5"/><text x="968" y="331" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<g data-table="PhieuKiem">
+<rect x="40" y="104" width="256" height="176" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="41" y="105" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="40" y1="136" x2="296" y2="136" stroke="#bfc0c0"/>
+<text x="52" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">PhieuKiem</text>
+<rect x="50" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="100" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuKiem</text>
+<rect x="41" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="50" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="100" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiLap</text>
+<rect x="50" y="189" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="200" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="100" y="201" class="erd-field" fill="#2d3142" text-anchor="start">maNguoiDuyet ?</text>
+<rect x="41" y="208" width="254" height="24" fill="#eeeeef"/>
+<text x="100" y="225" class="erd-field" fill="#2d3142" text-anchor="start">mocKiem</text>
+<text x="100" y="249" class="erd-field" fill="#2d3142" text-anchor="start">lucHoanTat ?</text>
+<text x="100" y="273" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+</g>
+<g data-table="DongKiem">
+<rect x="432" y="104" width="256" height="152" rx="6" fill="#fcfcfb" stroke="#bf4520" stroke-width="1.25"/>
+<rect x="433" y="105" width="254" height="31" rx="5" fill="#f5e9e3"/>
+<line x1="432" y1="136" x2="688" y2="136" stroke="#bfc0c0"/>
+<text x="444" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">DongKiem</text>
+<rect x="442" y="141" width="38" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK FK</text>
+<text x="492" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuKiem</text>
+<rect x="433" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="165" width="38" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK FK</text>
+<text x="492" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maHang</text>
+<text x="492" y="201" class="erd-field" fill="#2d3142" text-anchor="start">tonSoTaiMoc</text>
+<rect x="433" y="208" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="225" class="erd-field" fill="#2d3142" text-anchor="start">soLuongDem ?</text>
+<text x="492" y="249" class="erd-field" fill="#2d3142" text-anchor="start">giaiTrinh ?</text>
+</g>
+<g data-table="MatHang">
+<rect x="824" y="104" width="256" height="176" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="825" y="105" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="824" y1="136" x2="1080" y2="136" stroke="#bfc0c0"/>
+<text x="836" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">MatHang</text>
+<rect x="834" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="884" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maHang</text>
+<rect x="825" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="834" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="884" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maNhom</text>
+<rect x="834" y="189" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="200" class="erd-card-tag" fill="#4f5d75" text-anchor="start">UK</text>
+<text x="884" y="201" class="erd-field" fill="#2d3142" text-anchor="start">tenHang</text>
+<rect x="825" y="208" width="254" height="24" fill="#eeeeef"/>
+<text x="884" y="225" class="erd-field" fill="#2d3142" text-anchor="start">donViTinh</text>
+<text x="884" y="249" class="erd-field" fill="#2d3142" text-anchor="start">giaBanHienHanh</text>
+<text x="884" y="273" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+</g>
+<g data-table="NhomHang">
+<rect x="824" y="344" width="256" height="104" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="825" y="345" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="824" y1="376" x2="1080" y2="376" stroke="#bfc0c0"/>
+<text x="836" y="366" class="erd-entity-name" fill="#2d3142" text-anchor="start">NhomHang</text>
+<rect x="834" y="381" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="392" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="884" y="393" class="erd-field" fill="#2d3142" text-anchor="start">maNhom</text>
+<rect x="825" y="400" width="254" height="24" fill="#eeeeef"/>
+<rect x="834" y="405" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="416" class="erd-card-tag" fill="#4f5d75" text-anchor="start">UK</text>
+<text x="884" y="417" class="erd-field" fill="#2d3142" text-anchor="start">tenNhom</text>
+<text x="884" y="441" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+</g>
+<line x1="28" y1="476" x2="1092" y2="476" stroke="#bfc0c0"/>
+<line x1="28" y1="500" x2="62" y2="500" stroke="#4f5d75" stroke-width="1.5"/>
+<text x="72" y="504" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu bắt buộc</text>
+<line x1="312" y1="500" x2="346" y2="500" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="356" y="504" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu tùy chọn</text>
+<text x="596" y="504" class="erd-legend" fill="#2d3142" text-anchor="start">?  Cột cho phép NULL</text>
+<text x="880" y="504" class="erd-legend" fill="#2d3142" text-anchor="start">0..n  Số dòng con</text>
+</svg>
+</div><p class="caption">Khóa chính ghép (maPhieuKiem, maHang) cho phép một mặt hàng xuất hiện tối đa một lần trên mỗi phiếu kiểm. soLuongDem trống nghĩa là chưa đếm. Giá trị 0 nghĩa là đã đếm và không còn hàng.</p></section>
+<section class="diagram" id="the-kho"><div class="scroll" tabindex="0" role="region" aria-label="Thẻ kho và nguồn phát sinh">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 692" role="img" aria-labelledby="so-do-erd-pos-the-kho-title so-do-erd-pos-the-kho-desc">
+<title id="so-do-erd-pos-the-kho-title">Thẻ kho và nguồn phát sinh</title>
+<desc id="so-do-erd-pos-the-kho-desc">Mỗi thẻ bắt buộc có mặt hàng và đúng một nguồn trong DongBan, DongTra, DongNhap hoặc DongKiem. Với kiểm kho, dùng cặp (maPhieuKiem, maHang) để truy đúng dòng kiểm. Giữ thẻ gốc khi đảo giao dịch và thêm thẻ mang dấu ngược.</desc>
+<defs><marker id="so-do-erd-pos-the-kho-fk" markerWidth="7" markerHeight="8" markerUnits="userSpaceOnUse" refX="6" refY="4" orient="auto"><path d="M 1 1 L 6 4 L 1 7" fill="none" stroke="#4f5d75" stroke-width="1.25"/></marker></defs>
+<rect x="0" y="0" width="1120" height="692" fill="#f5f5f5"/>
+<text x="28" y="28" class="erd-kicker" fill="#4f5d75" text-anchor="start">TV1 ↔ TV2 · QT12</text>
+<text x="28" y="64" class="erd-title" fill="#2d3142" text-anchor="start">Thẻ kho và nguồn phát sinh</text>
+<line x1="28" y1="80" x2="1092" y2="80" stroke="#bfc0c0"/>
+<g data-relation="FK34"><title>BienDongKho (maHang) → MatHang (maHang)</title><path d="M 560 344 L 560 280" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#so-do-erd-pos-the-kho-fk)"/></g>
+<g data-relation="FK35"><title>BienDongKho (maDongBan) → DongBan (maDongBan)</title><path d="M 432 384 L 296 384" fill="none" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#so-do-erd-pos-the-kho-fk)"/></g>
+<g data-relation="FK36"><title>BienDongKho (maDongTra) → DongTra (maDongTra)</title><path d="M 432 528 L 296 528" fill="none" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#so-do-erd-pos-the-kho-fk)"/></g>
+<g data-relation="FK37"><title>BienDongKho (maDongNhap) → DongNhap (maDongNhap)</title><path d="M 688 384 L 824 384" fill="none" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#so-do-erd-pos-the-kho-fk)"/></g>
+<g data-relation="FK38"><title>BienDongKho (maPhieuKiem, maHang) → DongKiem (maPhieuKiem, maHang)</title><path d="M 688 528 L 824 528" fill="none" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#so-do-erd-pos-the-kho-fk)"/></g>
+<rect x="566.0" y="320" width="36" height="14" fill="#f5f5f5"/><text x="584" y="331" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="568.5" y="288" width="15" height="14" fill="#f5f5f5"/><text x="576" y="299" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">1</text>
+<rect x="393.0" y="363" width="36" height="14" fill="#f5f5f5"/><text x="411" y="374" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="299.0" y="363" width="36" height="14" fill="#f5f5f5"/><text x="317" y="374" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..1</text>
+<rect x="393.0" y="507" width="36" height="14" fill="#f5f5f5"/><text x="411" y="518" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="299.0" y="507" width="36" height="14" fill="#f5f5f5"/><text x="317" y="518" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..1</text>
+<rect x="691.0" y="363" width="36" height="14" fill="#f5f5f5"/><text x="709" y="374" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="785.0" y="363" width="36" height="14" fill="#f5f5f5"/><text x="803" y="374" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..1</text>
+<rect x="691.0" y="507" width="36" height="14" fill="#f5f5f5"/><text x="709" y="518" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..n</text>
+<rect x="785.0" y="507" width="36" height="14" fill="#f5f5f5"/><text x="803" y="518" class="erd-relation-label" fill="#4f5d75" text-anchor="middle">0..1</text>
+<g data-table="MatHang">
+<rect x="432" y="104" width="256" height="176" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="433" y="105" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="432" y1="136" x2="688" y2="136" stroke="#bfc0c0"/>
+<text x="444" y="126" class="erd-entity-name" fill="#2d3142" text-anchor="start">MatHang</text>
+<rect x="442" y="141" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="152" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="492" y="153" class="erd-field" fill="#2d3142" text-anchor="start">maHang</text>
+<rect x="433" y="160" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="165" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="176" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="177" class="erd-field" fill="#2d3142" text-anchor="start">maNhom</text>
+<rect x="442" y="189" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="200" class="erd-card-tag" fill="#4f5d75" text-anchor="start">UK</text>
+<text x="492" y="201" class="erd-field" fill="#2d3142" text-anchor="start">tenHang</text>
+<rect x="433" y="208" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="225" class="erd-field" fill="#2d3142" text-anchor="start">donViTinh</text>
+<text x="492" y="249" class="erd-field" fill="#2d3142" text-anchor="start">giaBanHienHanh</text>
+<text x="492" y="273" class="erd-field" fill="#2d3142" text-anchor="start">trangThai</text>
+</g>
+<g data-table="BienDongKho">
+<rect x="432" y="344" width="256" height="272" rx="6" fill="#fcfcfb" stroke="#bf4520" stroke-width="1.25"/>
+<rect x="433" y="345" width="254" height="31" rx="5" fill="#f5e9e3"/>
+<line x1="432" y1="376" x2="688" y2="376" stroke="#bfc0c0"/>
+<text x="444" y="366" class="erd-entity-name" fill="#2d3142" text-anchor="start">BienDongKho</text>
+<rect x="442" y="381" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="392" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="492" y="393" class="erd-field" fill="#2d3142" text-anchor="start">maBienDong</text>
+<rect x="433" y="400" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="405" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="416" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="417" class="erd-field" fill="#2d3142" text-anchor="start">maHang</text>
+<rect x="442" y="429" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="440" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="441" class="erd-field" fill="#2d3142" text-anchor="start">maDongBan ?</text>
+<rect x="433" y="448" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="453" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="464" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="465" class="erd-field" fill="#2d3142" text-anchor="start">maDongTra ?</text>
+<rect x="442" y="477" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="488" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="489" class="erd-field" fill="#2d3142" text-anchor="start">maDongNhap ?</text>
+<rect x="433" y="496" width="254" height="24" fill="#eeeeef"/>
+<rect x="442" y="501" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="512" class="erd-card-tag" fill="#4f5d75" text-anchor="start">FK</text>
+<text x="492" y="513" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuKiem ?</text>
+<text x="492" y="537" class="erd-field" fill="#2d3142" text-anchor="start">loaiSuKien</text>
+<rect x="433" y="544" width="254" height="24" fill="#eeeeef"/>
+<text x="492" y="561" class="erd-field" fill="#2d3142" text-anchor="start">soLuongThayDoi</text>
+<text x="492" y="585" class="erd-field" fill="#2d3142" text-anchor="start">thoiDiemGhi</text>
+<rect x="442" y="597" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="446" y="608" class="erd-card-tag" fill="#4f5d75" text-anchor="start">UK</text>
+<text x="492" y="609" class="erd-field" fill="#2d3142" text-anchor="start">khoaSuKien</text>
+</g>
+<g data-table="DongBan">
+<rect x="40" y="356" width="256" height="56" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="41" y="357" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="40" y1="388" x2="296" y2="388" stroke="#bfc0c0"/>
+<text x="52" y="378" class="erd-entity-name" fill="#2d3142" text-anchor="start">DongBan</text>
+<text x="284" y="377" class="erd-card-tag" fill="#4f5d75" text-anchor="end">TRÍCH</text>
+<rect x="50" y="393" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="404" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="100" y="405" class="erd-field" fill="#2d3142" text-anchor="start">maDongBan</text>
+</g>
+<g data-table="DongTra">
+<rect x="40" y="500" width="256" height="56" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="41" y="501" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="40" y1="532" x2="296" y2="532" stroke="#bfc0c0"/>
+<text x="52" y="522" class="erd-entity-name" fill="#2d3142" text-anchor="start">DongTra</text>
+<text x="284" y="521" class="erd-card-tag" fill="#4f5d75" text-anchor="end">TRÍCH</text>
+<rect x="50" y="537" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="54" y="548" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="100" y="549" class="erd-field" fill="#2d3142" text-anchor="start">maDongTra</text>
+</g>
+<g data-table="DongNhap">
+<rect x="824" y="356" width="256" height="56" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="825" y="357" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="824" y1="388" x2="1080" y2="388" stroke="#bfc0c0"/>
+<text x="836" y="378" class="erd-entity-name" fill="#2d3142" text-anchor="start">DongNhap</text>
+<text x="1068" y="377" class="erd-card-tag" fill="#4f5d75" text-anchor="end">TRÍCH</text>
+<rect x="834" y="393" width="20" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="404" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK</text>
+<text x="884" y="405" class="erd-field" fill="#2d3142" text-anchor="start">maDongNhap</text>
+</g>
+<g data-table="DongKiem">
+<rect x="824" y="500" width="256" height="80" rx="6" fill="#fcfcfb" stroke="#4f5d75" stroke-width="1.25"/>
+<rect x="825" y="501" width="254" height="31" rx="5" fill="#e6e8ed"/>
+<line x1="824" y1="532" x2="1080" y2="532" stroke="#bfc0c0"/>
+<text x="836" y="522" class="erd-entity-name" fill="#2d3142" text-anchor="start">DongKiem</text>
+<text x="1068" y="521" class="erd-card-tag" fill="#4f5d75" text-anchor="end">TRÍCH</text>
+<rect x="834" y="537" width="38" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="548" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK FK</text>
+<text x="884" y="549" class="erd-field" fill="#2d3142" text-anchor="start">maPhieuKiem</text>
+<rect x="834" y="561" width="38" height="14" rx="2" fill="#e3e6ec"/>
+<text x="838" y="572" class="erd-card-tag" fill="#4f5d75" text-anchor="start">PK FK</text>
+<text x="884" y="573" class="erd-field" fill="#2d3142" text-anchor="start">maHang</text>
+</g>
+<line x1="28" y1="644" x2="1092" y2="644" stroke="#bfc0c0"/>
+<line x1="28" y1="668" x2="62" y2="668" stroke="#4f5d75" stroke-width="1.5"/>
+<text x="72" y="672" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu bắt buộc</text>
+<line x1="312" y1="668" x2="346" y2="668" stroke="#4f5d75" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="356" y="672" class="erd-legend" fill="#2d3142" text-anchor="start">Tham chiếu tùy chọn</text>
+<text x="596" y="672" class="erd-legend" fill="#2d3142" text-anchor="start">?  Cột cho phép NULL</text>
+<text x="880" y="672" class="erd-legend" fill="#2d3142" text-anchor="start">0..n  Số dòng con</text>
+</svg>
+</div><p class="caption">Mỗi thẻ bắt buộc có mặt hàng và đúng một nguồn trong DongBan, DongTra, DongNhap hoặc DongKiem. Với kiểm kho, dùng cặp (maPhieuKiem, maHang) để truy đúng dòng kiểm. Giữ thẻ gốc khi đảo giao dịch và thêm thẻ mang dấu ngược.</p></section>
 <section id="khoa-ngoai">
 <h2>Tra 38 khóa ngoại</h2>
 <p>“Cha trên một dòng con” cho biết tham chiếu bắt buộc (1) hay cho phép trống (0..1). “Con trên một dòng cha” ghi bội số theo ràng buộc FK. Quy tắc nghiệp vụ có thể siết giới hạn này, chẳng hạn chỉ một ca đang mở mỗi thu ngân. Cột “Vị trí” dẫn tới hình thể hiện đường nối hoặc đánh dấu quan hệ được trình bày tại bảng tra. Mã FK trong hình Ca và sổ quỹ giúp phân biệt các quan hệ giữa cùng một cặp bảng.</p>

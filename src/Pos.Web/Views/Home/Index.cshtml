@@ -1,29 +1,144 @@
 ﻿@{
     ViewData["Title"] = "Trang chủ";
+    var khoUser = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
 }
 
-<section class="pos-card" style="margin-bottom: 1rem;">
-    <h2 class="pos-h2">Retail Core POS</h2>
-    <p class="pos-muted">
-        Khung nền ứng dụng ASP.NET Core MVC (.NET 8) cho cửa hàng bán lẻ gồm hai phân hệ
-        Quầy (TV1) và Kho &amp; Hệ thống (TV2), dùng chung một bố cục thanh điều hướng 8 nhóm chức năng F1–F8.
-    </p>
+<section class="pos-home-hero" aria-label="Tổng quan hệ thống Retail Core POS">
+    <div>
+        <span class="pos-home-hero-eyebrow">
+            <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-store"></use></svg>
+            <span>Retail Core POS · 1 cửa hàng · 1 kho</span>
+        </span>
+        <h2>@(khoUser is null ? "Chào mừng đến với Retail Core POS" : $"Xin chào, {khoUser.HoTen}")</h2>
+        <p>
+            @(khoUser is null
+                ? "Hệ thống quản lý bán lẻ và tồn kho chuẩn giao dịch cho cửa hàng. Đăng nhập để bắt đầu bán hàng, quản lý ca, nhập kho và đối chiếu báo cáo."
+                : $"Bạn đang làm việc với vai trò {KhoDemoStore.VaiTros[khoUser.VaiTro]}. Chọn nhanh một nghiệp vụ bên dưới hoặc dùng thanh điều hướng bên trái.")
+        </p>
+    </div>
+    <div class="pos-home-hero-actions">
+        @if (khoUser is null)
+        {
+            <a class="pos-btn pos-btn-hero" asp-controller="HeThong" asp-action="DangNhap">
+                <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-lock"></use></svg>
+                <span>Đăng nhập hệ thống</span>
+            </a>
+        }
+        else
+        {
+            @if (khoUser.CoQuyen("BAN_LAP_HD", "ThuNgan"))
+            {
+                <a class="pos-btn pos-btn-hero" asp-controller="BanHang" asp-action="Index">
+                    <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg>
+                    <span>Mở Bán hàng POS</span>
+                </a>
+            }
+            @if (khoUser.CoQuyen("CA_TRA_BAN_GIAO"))
+            {
+                <a class="pos-btn pos-btn-hero-ghost" asp-controller="CaBan" asp-action="Index">
+                    <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f7"></use></svg>
+                    <span>Quản lý ca &amp; két</span>
+                </a>
+            }
+            @if (khoUser.CoQuyen("BC_CUOI_NGAY"))
+            {
+                <a class="pos-btn pos-btn-hero-ghost" asp-controller="BaoCaoQuay" asp-action="CuoiNgay">
+                    <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f8"></use></svg>
+                    <span>Báo cáo cuối ngày</span>
+                </a>
+            }
+        }
+    </div>
 </section>
 
-<div class="pos-grid">
-    <article class="pos-card">
-        <h2 class="pos-h2">Phân hệ Quầy (TV1)</h2>
-        <p class="pos-muted">
-            Phụ trách F3 (Bán hàng &amp; Thu tiền), F4 (Nhận trả &amp; Hoàn tiền),
-            F7 (Quản lý ca &amp; Sổ quỹ) và các báo cáo F8.1, F8.2, F8.4.
-        </p>
-    </article>
+<div class="pos-home-section-head">
+    <h3>Phân hệ Quầy · Bán hàng, Trả hàng &amp; Sổ quỹ</h3>
+    <span class="pos-pill">F3 · F4 · F7 · F8</span>
+</div>
+<div class="pos-home-tiles">
+    <a class="pos-home-tile" asp-controller="BanHang" asp-action="Index">
+        <div class="pos-home-tile-top">
+            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
+            <span class="pos-home-tile-code">F3 · Bán hàng</span>
+        </div>
+        <strong>Màn hình Bán hàng POS</strong>
+        <p>Tìm nhanh mặt hàng, lập nháp, thanh toán tiền mặt, chuyển khoản hoặc hỗn hợp và trừ tồn đồng bộ.</p>
+        <span class="pos-home-tile-cta">Mở quầy bán <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+    </a>
 
-    <article class="pos-card">
-        <h2 class="pos-h2">Phân hệ Kho &amp; Hệ thống (TV2)</h2>
-        <p class="pos-muted">
-            Phụ trách F1 (Quản trị &amp; RBAC), F2 (Danh mục), F5 (Nhập hàng &amp; Trả NCC),
-            F6 (Kiểm soát tồn kho) và các báo cáo F8.3, F8.5.
-        </p>
-    </article>
+    <a class="pos-home-tile" asp-controller="BanHang" asp-action="TraCuu">
+        <div class="pos-home-tile-top">
+            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
+            <span class="pos-home-tile-code">F3.4 · Hóa đơn</span>
+        </div>
+        <strong>Tra cứu, in và hủy hóa đơn</strong>
+        <p>Lọc hóa đơn theo ngày, ca bán, trạng thái; mở lại nháp, in hóa đơn hoặc hủy giao dịch theo quy tắc.</p>
+        <span class="pos-home-tile-cta">Xem sổ hóa đơn <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+    </a>
+
+    <a class="pos-home-tile" asp-controller="TraHang" asp-action="Index">
+        <div class="pos-home-tile-top">
+            <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f4"></use></svg></span>
+            <span class="pos-home-tile-code">F4 · Trả hàng</span>
+        </div>
+        <strong>Nhận trả &amp; Hoàn tiền</strong>
+        <p>Đối chiếu số lượng còn được trả từ hóa đơn gốc, phân bổ hoàn tiền và ghi nhận nhập lại kho.</p>
+        <span class="pos-home-tile-cta">Lập phiếu trả <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+    </a>
+
+    <a class="pos-home-tile" asp-controller="CaBan" asp-action="Index">
+        <div class="pos-home-tile-top">
+            <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f7"></use></svg></span>
+            <span class="pos-home-tile-code">F7 · Ca &amp; Két</span>
+        </div>
+        <strong>Quản lý ca &amp; Sổ quỹ</strong>
+        <p>Mở ca, đếm mệnh giá đóng ca đối soát 6 thành phần két tiền mặt và lập phiếu thu chi riêng.</p>
+        <span class="pos-home-tile-cta">Mở quản lý ca <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+    </a>
+</div>
+
+<div class="pos-home-section-head">
+    <h3>Phân hệ Kho, Danh mục &amp; Báo cáo quản trị</h3>
+    <span class="pos-pill">F1 · F2 · F5 · F6 · F8</span>
+</div>
+<div class="pos-home-tiles">
+    <a class="pos-home-tile" asp-controller="MatHang" asp-action="Index">
+        <div class="pos-home-tile-top">
+            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f2"></use></svg></span>
+            <span class="pos-home-tile-code">F2 · Danh mục</span>
+        </div>
+        <strong>Nhóm hàng, Mặt hàng &amp; NCC</strong>
+        <p>Quản lý giá bán, đơn vị tính, nhà cung cấp và trạng thái hoạt động / ngừng sử dụng.</p>
+        <span class="pos-home-tile-cta">Quản lý danh mục <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+    </a>
+
+    <a class="pos-home-tile" asp-controller="NhapHang" asp-action="Index">
+        <div class="pos-home-tile-top">
+            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f5"></use></svg></span>
+            <span class="pos-home-tile-code">F5 · Nhập hàng</span>
+        </div>
+        <strong>Phiếu nhập &amp; Trả tiền NCC</strong>
+        <p>Lập và xác nhận nhập kho tăng tồn, theo dõi công nợ và ghi nhận chi trả nhà cung cấp.</p>
+        <span class="pos-home-tile-cta">Mở sổ nhập hàng <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+    </a>
+
+    <a class="pos-home-tile" asp-controller="KiemKho" asp-action="TheKho">
+        <div class="pos-home-tile-top">
+            <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f6"></use></svg></span>
+            <span class="pos-home-tile-code">F6 · Tồn kho</span>
+        </div>
+        <strong>Thẻ kho &amp; Kiểm kê tồn</strong>
+        <p>Truy vết lịch sử xuất nhập tồn bất biến và lập phiếu kiểm kê cân chỉnh chênh lệch tồn kho.</p>
+        <span class="pos-home-tile-cta">Xem thẻ kho <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+    </a>
+
+    <a class="pos-home-tile" asp-controller="BaoCaoQuay" asp-action="CuoiNgay">
+        <div class="pos-home-tile-top">
+            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f8"></use></svg></span>
+            <span class="pos-home-tile-code">F8 · Báo cáo</span>
+        </div>
+        <strong>Hệ thống 5 báo cáo thống kê</strong>
+        <p>Tổng hợp cuối ngày, bán–trả, xuất–nhập–tồn, thanh toán lệch ca và công nợ nhà cung cấp kèm xuất CSV.</p>
+        <span class="pos-home-tile-cta">Xem báo cáo <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+    </a>
 </div>

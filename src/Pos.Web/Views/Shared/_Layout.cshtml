@@ -21,8 +21,15 @@
     <link rel="stylesheet" href="~/css/pos-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pos-kho.css" asp-append-version="true" />
 </head>
-<body>
+<body class="pos-theme-christmas">
+    <div class="pos-snow-layer" aria-hidden="true">
+        <span>❄</span><span>❅</span><span>❆</span><span>❄</span><span>❅</span>
+        <span>❆</span><span>❄</span><span>❅</span><span>❆</span><span>❄</span>
+    </div>
     <div class="pos-shell">
+        <div class="pos-sidebar-hover-zone" id="pos-sidebar-hover-zone" aria-hidden="true" title="Di chuột vào cạnh trái để mở menu">
+            <span class="pos-sidebar-hover-pill"></span>
+        </div>
         <aside class="pos-sidebar" id="pos-sidebar" aria-label="Điều hướng nghiệp vụ POS">
             <div class="pos-brand">
                 <a class="pos-brand-link" asp-controller="Home" asp-action="Index">
@@ -139,6 +146,10 @@
                     <h1 class="pos-page-title">@pageTitle</h1>
                 </div>
                 <div class="pos-header-meta">
+                    <button type="button" class="pos-btn pos-btn-ghost pos-theme-toggle" id="pos-theme-toggle" aria-pressed="true" title="Bật hoặc tắt chủ đề Giáng sinh">
+                        <span aria-hidden="true">🎄</span>
+                        <span class="pos-theme-toggle-label">Giáng sinh</span>
+                    </button>
                     <span class="pos-pill">
                         <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-store"></use></svg>
                         <span>1 cửa hàng · 1 kho</span>

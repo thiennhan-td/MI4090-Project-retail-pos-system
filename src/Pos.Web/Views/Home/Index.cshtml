@@ -3,8 +3,26 @@
     var khoUser = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
 }
 
-<section class="pos-home-hero" aria-label="Tổng quan hệ thống Retail Core POS">
-    <div>
+<section class="pos-home-hero" id="pos-home-hero" aria-label="Tổng quan hệ thống Retail Core POS">
+    <!-- Dải đèn ngắn dọc mép trên banner — sáng lên khi ánh sáng chạm ngôi sao -->
+    <svg class="pos-xmas-eaves-lights" viewBox="0 0 640 28" preserveAspectRatio="none" aria-hidden="true">
+        <path class="pos-xmas-eaves-wire" d="M 10 4 Q 90 20 170 6 Q 250 20 330 6 Q 410 20 490 6 Q 565 18 630 5" />
+        <g class="pos-xmas-eaves-bulbs">
+            <circle cx="52" cy="11" r="4" class="bulb-gold" />
+            <circle cx="110" cy="13" r="3.6" class="bulb-cream" />
+            <circle cx="170" cy="7" r="4" class="bulb-wine" />
+            <circle cx="230" cy="13" r="4" class="bulb-gold" />
+            <circle cx="290" cy="11" r="3.6" class="bulb-cream" />
+            <circle cx="350" cy="9" r="4" class="bulb-gold" />
+            <circle cx="410" cy="14" r="4" class="bulb-wine" />
+            <circle cx="470" cy="9" r="3.6" class="bulb-cream" />
+            <circle cx="530" cy="12" r="4" class="bulb-gold" />
+            <circle cx="590" cy="10" r="4" class="bulb-cream" />
+        </g>
+    </svg>
+
+    <!-- Cột trái: Lời chào & vai trò -->
+    <div class="pos-home-hero-copy">
         <span class="pos-home-hero-eyebrow">
             <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-store"></use></svg>
             <span>Retail Core POS · 1 cửa hàng · 1 kho</span>
@@ -13,9 +31,11 @@
         <p>
             @(khoUser is null
                 ? "Hệ thống quản lý bán lẻ và tồn kho chuẩn giao dịch cho cửa hàng. Đăng nhập để bắt đầu bán hàng, quản lý ca, nhập kho và đối chiếu báo cáo."
-                : $"Bạn đang làm việc với vai trò {KhoDemoStore.VaiTros[khoUser.VaiTro]}. Chọn nhanh một nghiệp vụ bên dưới hoặc dùng thanh điều hướng bên trái.")
+                : $"Bạn đang làm việc với vai trò {KhoDemoStore.VaiTros[khoUser.VaiTro]}. Chọn nhanh một nghiệp vụ bên cạnh hoặc dùng thanh điều hướng bên trái.")
         </p>
     </div>
+
+    <!-- Cột giữa: Lối tắt nghiệp vụ hiện có -->
     <div class="pos-home-hero-actions">
         @if (khoUser is null)
         {
@@ -49,10 +69,204 @@
             }
         }
     </div>
-    <div class="pos-xmas-scene" aria-hidden="true">
-        <svg class="pos-xmas-gift pos-xmas-gift-sm"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-gift-gold"></use></svg>
-        <svg class="pos-xmas-tree"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-tree"></use></svg>
-        <svg class="pos-xmas-gift"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-gift-red"></use></svg>
+
+    <!-- Cột phải: Ô cửa kính đêm Noel — cây thông 2 lớp tán, đèn thắp từng tầng & hộp quà mở thiệp -->
+    <div class="pos-xmas-window" aria-label="Góc trang trí Giáng sinh tương tác">
+        <!-- Tuyết rơi nhẹ giới hạn riêng trong vùng minh họa banner -->
+        <div class="pos-xmas-window-snow" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="pos-xmas-stage">
+            <!-- Nút ngôi sao trên đỉnh cây (tương tác chính) -->
+            <button type="button"
+                    id="pos-xmas-star-btn"
+                    class="pos-xmas-star-btn"
+                    aria-label="Bật đèn Giáng sinh"
+                    aria-pressed="false"
+                    title="Bấm để bật hoặc tắt đèn cây thông">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                    <circle class="star-halo" cx="24" cy="24" r="20" />
+                    <polygon class="star-shape" points="24,4 28.8,16.8 42.4,17.2 31.6,25.6 35.4,38.8 24,31 12.6,38.8 16.4,25.6 5.6,17.2 19.2,16.8" />
+                    <polygon class="star-inner" points="24,11 26.6,18.2 34,18.6 28.2,23.2 30.2,30.2 24,26 17.8,30.2 19.8,23.2 14,18.6 21.4,18.2" />
+                </svg>
+            </button>
+
+            <!-- SVG Cây thông nội tuyến 2 lớp tán + 4 tầng đèn + quả châu phản sáng -->
+            <svg class="pos-xmas-tree-svg" id="pos-xmas-tree-svg" viewBox="0 0 220 225" aria-hidden="true">
+                <defs>
+                    <radialGradient id="xmasGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+                        <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.35" />
+                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                    </radialGradient>
+                    <radialGradient id="orbWine" cx="32%" cy="28%" r="70%">
+                        <stop offset="0%" stop-color="#fda4af" />
+                        <stop offset="35%" stop-color="#be123c" />
+                        <stop offset="100%" stop-color="#6b0d24" />
+                    </radialGradient>
+                    <radialGradient id="orbGold" cx="32%" cy="28%" r="70%">
+                        <stop offset="0%" stop-color="#fef9c3" />
+                        <stop offset="40%" stop-color="#f59e0b" />
+                        <stop offset="100%" stop-color="#92400e" />
+                    </radialGradient>
+                    <radialGradient id="orbCream" cx="32%" cy="28%" r="70%">
+                        <stop offset="0%" stop-color="#ffffff" />
+                        <stop offset="55%" stop-color="#fef3c7" />
+                        <stop offset="100%" stop-color="#cbd5e1" />
+                    </radialGradient>
+                </defs>
+
+                <!-- Nền tuyết nhẹ dưới chân cây -->
+                <ellipse cx="110" cy="212" rx="88" ry="10" fill="rgba(255, 251, 235, 0.16)" />
+
+                <!-- Thân cây -->
+                <rect x="97" y="180" width="26" height="32" rx="4" fill="#5c2d16" />
+                <rect x="103" y="182" width="6" height="28" rx="2" fill="#7c3f1f" opacity="0.55" />
+
+                <!-- LỚP TÁN SAU (tạo chiều sâu đậm) -->
+                <g class="tree-foliage-back">
+                    <path d="M110 26 L68 84 Q110 92 152 84 Z" fill="#0b3d26" />
+                    <path d="M110 56 L50 124 Q110 136 170 124 Z" fill="#0a3622" />
+                    <path d="M110 90 L32 162 Q110 176 188 162 Z" fill="#082d1c" />
+                    <path d="M110 122 L20 192 Q110 206 200 192 Z" fill="#072618" />
+                </g>
+
+                <!-- LỚP TÁN TRƯỚC (sáng hơn, tỉa nhánh mềm) -->
+                <g class="tree-foliage-front">
+                    <path d="M110 28 L76 78 Q93 84 110 80 Q127 84 144 78 Z" fill="#18794e" />
+                    <path d="M110 58 L58 118 Q84 128 110 122 Q136 128 162 118 Z" fill="#156b43" />
+                    <path d="M110 92 L42 156 Q76 168 110 160 Q144 168 178 156 Z" fill="#135d3b" />
+                    <path d="M110 126 L30 188 Q70 200 110 192 Q150 200 190 188 Z" fill="#114f32" />
+                </g>
+
+                <!-- Dây ruy-băng vàng ấm uốn quanh dáng cây -->
+                <g class="tree-garland" fill="none" stroke="rgba(253, 230, 138, 0.5)" stroke-width="2" stroke-linecap="round">
+                    <path d="M84 70 Q110 82 138 72" />
+                    <path d="M68 108 Q110 124 154 110" />
+                    <path d="M52 146 Q110 166 170 148" />
+                    <path d="M40 180 Q110 200 182 182" />
+                </g>
+
+                <!-- 4 TẦNG ĐÈN (thắp sáng lần lượt từ tầng 1 chân cây lên tầng 4 ngọn cây) -->
+                <g class="pos-xmas-tier" data-xmas-tier="1">
+                    <circle class="bulb-halo" cx="50" cy="182" r="11" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="84" cy="190" r="11" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="122" cy="191" r="11" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="158" cy="186" r="11" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="176" cy="178" r="10" fill="url(#xmasGlow)" />
+                    <circle class="bulb-core" cx="50" cy="182" r="3.4" />
+                    <circle class="bulb-core bulb-warm" cx="84" cy="190" r="3.6" />
+                    <circle class="bulb-core" cx="122" cy="191" r="3.4" />
+                    <circle class="bulb-core bulb-warm" cx="158" cy="186" r="3.6" />
+                    <circle class="bulb-core" cx="176" cy="178" r="3.2" />
+                </g>
+
+                <g class="pos-xmas-tier" data-xmas-tier="2">
+                    <circle class="bulb-halo" cx="62" cy="149" r="11" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="96" cy="157" r="11" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="132" cy="156" r="11" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="162" cy="147" r="10" fill="url(#xmasGlow)" />
+                    <circle class="bulb-core bulb-warm" cx="62" cy="149" r="3.4" />
+                    <circle class="bulb-core" cx="96" cy="157" r="3.5" />
+                    <circle class="bulb-core bulb-warm" cx="132" cy="156" r="3.5" />
+                    <circle class="bulb-core" cx="162" cy="147" r="3.2" />
+                </g>
+
+                <g class="pos-xmas-tier" data-xmas-tier="3">
+                    <circle class="bulb-halo" cx="76" cy="112" r="10" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="110" cy="119" r="11" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="144" cy="111" r="10" fill="url(#xmasGlow)" />
+                    <circle class="bulb-core" cx="76" cy="112" r="3.3" />
+                    <circle class="bulb-core bulb-warm" cx="110" cy="119" r="3.5" />
+                    <circle class="bulb-core" cx="144" cy="111" r="3.3" />
+                </g>
+
+                <g class="pos-xmas-tier" data-xmas-tier="4">
+                    <circle class="bulb-halo" cx="90" cy="74" r="10" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="112" cy="78" r="10" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="132" cy="72" r="10" fill="url(#xmasGlow)" />
+                    <circle class="bulb-halo" cx="110" cy="52" r="10" fill="url(#xmasGlow)" />
+                    <circle class="bulb-core bulb-warm" cx="90" cy="74" r="3.2" />
+                    <circle class="bulb-core" cx="112" cy="78" r="3.3" />
+                    <circle class="bulb-core bulb-warm" cx="132" cy="72" r="3.2" />
+                    <circle class="bulb-core" cx="110" cy="52" r="3.2" />
+                </g>
+
+                <!-- QUẢ CHÂU PHẢN SÁNG (khẽ đung đưa một nhịp khi trỏ chuột qua, không hiện con trỏ bấm) -->
+                <g class="pos-xmas-ornament" style="transform-origin: 96px 64px;">
+                    <circle cx="96" cy="64" r="5.5" fill="url(#orbWine)" />
+                    <circle cx="94" cy="62" r="1.4" fill="#ffffff" opacity="0.85" />
+                </g>
+                <g class="pos-xmas-ornament" style="transform-origin: 126px 96px;">
+                    <circle cx="126" cy="96" r="6" fill="url(#orbGold)" />
+                    <circle cx="124" cy="94" r="1.5" fill="#ffffff" opacity="0.85" />
+                </g>
+                <g class="pos-xmas-ornament" style="transform-origin: 86px 104px;">
+                    <circle cx="86" cy="104" r="5.5" fill="url(#orbCream)" />
+                    <circle cx="84" cy="102" r="1.4" fill="#ffffff" opacity="0.9" />
+                </g>
+                <g class="pos-xmas-ornament" style="transform-origin: 76px 140px;">
+                    <circle cx="76" cy="140" r="6.5" fill="url(#orbWine)" />
+                    <circle cx="74" cy="138" r="1.6" fill="#ffffff" opacity="0.85" />
+                </g>
+                <g class="pos-xmas-ornament" style="transform-origin: 144px 138px;">
+                    <circle cx="144" cy="138" r="6" fill="url(#orbWine)" />
+                    <circle cx="142" cy="136" r="1.5" fill="#ffffff" opacity="0.85" />
+                </g>
+                <g class="pos-xmas-ornament" style="transform-origin: 112px 144px;">
+                    <circle cx="112" cy="144" r="6.2" fill="url(#orbGold)" />
+                    <circle cx="110" cy="142" r="1.5" fill="#ffffff" opacity="0.85" />
+                </g>
+                <g class="pos-xmas-ornament" style="transform-origin: 64px 176px;">
+                    <circle cx="64" cy="176" r="6.5" fill="url(#orbGold)" />
+                    <circle cx="62" cy="174" r="1.6" fill="#ffffff" opacity="0.85" />
+                </g>
+                <g class="pos-xmas-ornament" style="transform-origin: 140px 174px;">
+                    <circle cx="140" cy="174" r="6.5" fill="url(#orbCream)" />
+                    <circle cx="138" cy="172" r="1.6" fill="#ffffff" opacity="0.9" />
+                </g>
+
+                <!-- Hộp quà trang trí tĩnh bên trái chân cây -->
+                <g class="pos-xmas-gift-static">
+                    <rect x="34" y="186" width="34" height="26" rx="3" fill="#d97706" />
+                    <rect x="31" y="180" width="40" height="8" rx="2.5" fill="#f59e0b" />
+                    <rect x="48" y="180" width="6" height="32" fill="#9f1239" />
+                    <rect x="34" y="195" width="34" height="5" fill="#9f1239" />
+                </g>
+            </svg>
+
+            <!-- Hộp quà tương tác bên phải chân cây (bấm mở nắp + lộ thiệp) -->
+            <button type="button"
+                    id="pos-xmas-gift-btn"
+                    class="pos-xmas-gift-btn"
+                    aria-label="Mở hộp quà Giáng sinh"
+                    aria-expanded="false"
+                    aria-controls="pos-xmas-card"
+                    title="Mở hộp quà">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <g class="gift-lid">
+                        <rect x="6" y="18" width="52" height="11" rx="3" fill="#be123c" />
+                        <rect x="28" y="18" width="8" height="11" fill="#fde68a" />
+                        <path d="M32 18 C24 8, 14 10, 17 17 C19 20, 26 19, 32 18 Z" fill="#f59e0b" />
+                        <path d="M32 18 C40 8, 50 10, 47 17 C45 20, 38 19, 32 18 Z" fill="#f59e0b" />
+                    </g>
+                    <rect x="10" y="28" width="44" height="30" rx="4" fill="#9f1239" />
+                    <rect x="28" y="28" width="8" height="30" fill="#fde68a" />
+                    <rect x="10" y="40" width="44" height="6" fill="#fde68a" />
+                </svg>
+            </button>
+
+            <!-- Tấm thiệp nhỏ gọn nằm trong vùng minh họa, không chắn trang -->
+            <div class="pos-xmas-card" id="pos-xmas-card" role="status" hidden>
+                <div class="pos-xmas-card-head">
+                    <strong>Lời chúc đêm Noel</strong>
+                    <button type="button" class="pos-xmas-card-close" id="pos-xmas-card-close" aria-label="Đóng thiệp Giáng sinh">×</button>
+                </div>
+                <p>Chúc bạn một ca làm việc an lành, chốt sổ tròn đầy và thật nhiều niềm vui!</p>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -73,7 +287,7 @@
 
     <a class="pos-home-tile" asp-controller="BanHang" asp-action="TraCuu">
         <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon"><svg class="pos-xmas-hat pos-xmas-hat-tile" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
+            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
             <span class="pos-home-tile-code">F3.4 · Hóa đơn</span>
         </div>
         <strong>Tra cứu, in và hủy hóa đơn</strong>
@@ -147,3 +361,7 @@
         <span class="pos-home-tile-cta">Xem báo cáo <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
     </a>
 </div>
+
+@section Scripts {
+    <script src="~/js/pos-christmas.js" asp-append-version="true"></script>
+}

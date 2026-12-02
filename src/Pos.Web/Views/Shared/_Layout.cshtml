@@ -22,10 +22,6 @@
     <link rel="stylesheet" href="~/css/pos-kho.css" asp-append-version="true" />
 </head>
 <body class="pos-theme-christmas">
-    <div class="pos-snow-layer" aria-hidden="true">
-        <span>❄</span><span>❅</span><span>❆</span><span>❄</span><span>❅</span>
-        <span>❆</span><span>❄</span><span>❅</span><span>❆</span><span>❄</span>
-    </div>
     <div class="pos-shell">
         <div class="pos-sidebar-hover-zone" id="pos-sidebar-hover-zone" aria-hidden="true" title="Di chuột vào cạnh trái để mở menu">
             <span class="pos-sidebar-hover-pill"></span>
@@ -148,7 +144,7 @@
                 </div>
                 <div class="pos-header-meta">
                     <button type="button" class="pos-btn pos-btn-ghost pos-theme-toggle" id="pos-theme-toggle" aria-pressed="true" title="Bật hoặc tắt chủ đề Giáng sinh">
-                        <span aria-hidden="true">🎄</span>
+                        <svg class="pos-icon pos-theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 5.4h-4.4L12 2.5zm0 4.5l4.8 6.8H7.2L12 7zm0 5.5l6.2 7.5H5.8L12 12.5zM10.8 20h2.4v2h-2.4v-2z" fill="currentColor"/></svg>
                         <span class="pos-theme-toggle-label">Giáng sinh</span>
                     </button>
                     <span class="pos-pill">
@@ -167,6 +163,24 @@
                         </form>
                     }
                 </div>
+                <svg class="pos-header-xmas-lights" viewBox="0 0 1200 14" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 3 Q75 11 150 3 T300 3 T450 3 T600 3 T750 3 T900 3 T1050 3 T1200 3" fill="none" stroke="rgba(217,119,6,0.45)" stroke-width="1.2" />
+                    <circle cx="75" cy="7.5" r="2.6" fill="#f59e0b" />
+                    <circle cx="150" cy="4" r="2.4" fill="#15803d" />
+                    <circle cx="225" cy="7.5" r="2.6" fill="#9f1239" />
+                    <circle cx="300" cy="4" r="2.4" fill="#f59e0b" />
+                    <circle cx="375" cy="7.5" r="2.6" fill="#15803d" />
+                    <circle cx="450" cy="4" r="2.4" fill="#f59e0b" />
+                    <circle cx="525" cy="7.5" r="2.6" fill="#9f1239" />
+                    <circle cx="600" cy="4" r="2.4" fill="#15803d" />
+                    <circle cx="675" cy="7.5" r="2.6" fill="#f59e0b" />
+                    <circle cx="750" cy="4" r="2.4" fill="#9f1239" />
+                    <circle cx="825" cy="7.5" r="2.6" fill="#15803d" />
+                    <circle cx="900" cy="4" r="2.4" fill="#f59e0b" />
+                    <circle cx="975" cy="7.5" r="2.6" fill="#9f1239" />
+                    <circle cx="1050" cy="4" r="2.4" fill="#15803d" />
+                    <circle cx="1125" cy="7.5" r="2.6" fill="#f59e0b" />
+                </svg>
             </header>
 
             <main class="pos-content" id="main-content">

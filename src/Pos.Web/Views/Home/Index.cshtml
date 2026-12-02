@@ -49,6 +49,11 @@
             }
         }
     </div>
+    <div class="pos-xmas-scene" aria-hidden="true">
+        <svg class="pos-xmas-gift pos-xmas-gift-sm"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-gift-gold"></use></svg>
+        <svg class="pos-xmas-tree"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-tree"></use></svg>
+        <svg class="pos-xmas-gift"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-gift-red"></use></svg>
+    </div>
 </section>
 
 <div class="pos-home-section-head">
@@ -58,7 +63,7 @@
 <div class="pos-home-tiles">
     <a class="pos-home-tile" asp-controller="BanHang" asp-action="Index">
         <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
+            <span class="pos-home-tile-icon"><svg class="pos-xmas-hat pos-xmas-hat-tile" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
             <span class="pos-home-tile-code">F3 · Bán hàng</span>
         </div>
         <strong>Màn hình Bán hàng POS</strong>
@@ -68,7 +73,7 @@
 
     <a class="pos-home-tile" asp-controller="BanHang" asp-action="TraCuu">
         <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
+            <span class="pos-home-tile-icon"><svg class="pos-xmas-hat pos-xmas-hat-tile" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
             <span class="pos-home-tile-code">F3.4 · Hóa đơn</span>
         </div>
         <strong>Tra cứu, in và hủy hóa đơn</strong>
@@ -134,7 +139,7 @@
 
     <a class="pos-home-tile" asp-controller="BaoCaoQuay" asp-action="CuoiNgay">
         <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f8"></use></svg></span>
+            <span class="pos-home-tile-icon"><svg class="pos-xmas-hat pos-xmas-hat-tile" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f8"></use></svg></span>
             <span class="pos-home-tile-code">F8 · Báo cáo</span>
         </div>
         <strong>Hệ thống 5 báo cáo thống kê</strong>

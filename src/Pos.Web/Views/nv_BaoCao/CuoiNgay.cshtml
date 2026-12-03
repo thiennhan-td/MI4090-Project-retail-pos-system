@@ -1,4 +1,213 @@
+@using System.Globalization
+@using System.Text.Json
 @model Pos.Web.ViewModels.BaoCaoQuay.BaoCaoQuayViewModel
-@{ ViewData["Title"] = Model.TieuDe; }
+@{
+    ViewData["Title"] = Model.TieuDe;
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var homNay = ViewData["ReportToday"] is DateOnly d ? d : DateOnly.FromDateTime(DateTime.Today);
+    var tq = Model.TongQuan;
+    var jsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+    string TienSo(decimal n) => n.ToString("N0", vi);
+    string TienVnd(decimal n) => n.ToString("N0", vi) + " đ";
+    string TyLe(decimal pct) => pct == 0m
+        ? "0%"
+        : Math.Abs(pct).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+}
+
 <partial name="~/Views/nv_BaoCao/_LocQuay.cshtml" model="Model" />
-<partial name="~/Views/nv_BaoCao/_NoiDungQuay.cshtml" model="Model" />
+
+@if (tq is not null)
+{
+    var kq = tq.KetQuaTrongNgay;
+    var tieuDeNgay = kq.Ngay == homNay
+        ? "Kết quả bán hàng hôm nay"
+        : $"Kết quả bán hàng ngày {kq.Ngay:dd/MM/yyyy}";
+    var homQuaClass = kq.TyLeSoVoiHomQua < 0m ? "is-down" : kq.TyLeSoVoiHomQua > 0m ? "is-up" : "is-flat";
+    var thangTruocClass = kq.TyLeSoVoiThangTruoc < 0m ? "is-down" : kq.TyLeSoVoiThangTruoc > 0m ? "is-up" : "is-flat";
+
+    <div class="pos-ov-dashboard"
+         id="pos-ov-dashboard"
+         data-ngay="@kq.Ngay.ToString("yyyy-MM-dd")"
+         data-rev-url="@Url.Action("BieuDoDoanhThu", "BaoCaoQuay")"
+         data-top-url="@Url.Action("TopHangBanChay", "BaoCaoQuay")">
+
+        <!-- 1. Kết quả bán hàng hôm nay -->
+        <section class="pos-ov-card" aria-label="@tieuDeNgay">
+            <div class="pos-ov-card-head">
+                <h2 class="pos-ov-title">@tieuDeNgay</h2>
+            </div>
+
+            <div class="pos-ov-kpi-grid">
+                <div class="pos-ov-kpi" title="Doanh thu bán sau đảo: @TienVnd(kq.DoanhThu)">
+                    <span class="pos-ov-kpi-icon is-blue" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="2" x2="12" y2="22" />
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                    </span>
+                    <div class="pos-ov-kpi-body">
+                        <span class="pos-ov-kpi-label">Doanh thu</span>
+                        <strong class="pos-ov-kpi-val">@TienSo(kq.DoanhThu)</strong>
+                        <span class="pos-ov-kpi-sub">
+                            @kq.SoHoaDon hóa đơn@(kq.SoHoaDonHuy > 0 ? $" · {kq.SoHoaDonHuy} hủy" : "")
+                        </span>
+                    </div>
+                </div>
+
+                <div class="pos-ov-kpi" title="Tổng giá trị trả hàng: @TienVnd(kq.GiaTriTraHang)">
+                    <span class="pos-ov-kpi-icon is-orange" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 14 4 9 9 4" />
+                            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+                        </svg>
+                    </span>
+                    <div class="pos-ov-kpi-body">
+                        <span class="pos-ov-kpi-label">Trả hàng</span>
+                        <strong class="pos-ov-kpi-val">@TienSo(kq.GiaTriTraHang)</strong>
+                        <span class="pos-ov-kpi-sub">@kq.SoPhieuTra đơn trả hàng</span>
+                    </div>
+                </div>
+
+                <div class="pos-ov-kpi"
+                     title="Doanh thu thuần: @TienVnd(kq.DoanhThuThuan) · Hôm qua (@kq.Ngay.AddDays(-1).ToString("dd/MM/yyyy")): @TienVnd(kq.DoanhThuThuanHomQua)">
+                    <span class="pos-ov-kpi-arrow @homQuaClass" aria-hidden="true">
+                        @if (kq.TyLeSoVoiHomQua < 0m)
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <polyline points="19 12 12 19 5 12" />
+                            </svg>
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="19" x2="12" y2="5" />
+                                <polyline points="5 12 12 5 19 12" />
+                            </svg>
+                        }
+                    </span>
+                    <div class="pos-ov-kpi-body">
+                        <span class="pos-ov-kpi-label">Doanh thu thuần</span>
+                        <strong class="pos-ov-kpi-val">@(kq.TyLeSoVoiHomQua < 0m ? "-" : "")@TyLe(kq.TyLeSoVoiHomQua)</strong>
+                        <span class="pos-ov-kpi-sub">So với hôm qua</span>
+                    </div>
+                </div>
+
+                <div class="pos-ov-kpi"
+                     title="Doanh thu thuần: @TienVnd(kq.DoanhThuThuan) · Cùng kỳ tháng trước (@kq.Ngay.AddMonths(-1).ToString("dd/MM/yyyy")): @TienVnd(kq.DoanhThuThuanCungKyThangTruoc)">
+                    <span class="pos-ov-kpi-arrow @thangTruocClass" aria-hidden="true">
+                        @if (kq.TyLeSoVoiThangTruoc < 0m)
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <polyline points="19 12 12 19 5 12" />
+                            </svg>
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="19" x2="12" y2="5" />
+                                <polyline points="5 12 12 5 19 12" />
+                            </svg>
+                        }
+                    </span>
+                    <div class="pos-ov-kpi-body">
+                        <span class="pos-ov-kpi-label">Doanh thu thuần</span>
+                        <strong class="pos-ov-kpi-val">@(kq.TyLeSoVoiThangTruoc < 0m ? "-" : "")@TyLe(kq.TyLeSoVoiThangTruoc)</strong>
+                        <span class="pos-ov-kpi-sub">So với cùng kỳ tháng trước</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Biểu đồ Doanh thu thuần -->
+        <section class="pos-ov-card" aria-label="Biểu đồ doanh thu thuần">
+            <div class="pos-ov-card-head">
+                <div class="pos-ov-title-group">
+                    <h2 class="pos-ov-title">Doanh thu thuần</h2>
+                    <span class="pos-ov-total-badge" id="ov-rev-total">@TienSo(tq.BieuDoDoanhThu.TongDoanhThuThuan)</span>
+                    <span class="pos-ov-range-hint" id="ov-rev-range"></span>
+                </div>
+                <div class="pos-ov-controls">
+                    <div class="pos-ov-chart-modes" role="group" aria-label="Kiểu biểu đồ">
+                        <button type="button" class="pos-ov-icon-btn is-active" data-chart-mode="bar" aria-pressed="true" title="Biểu đồ cột">
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <rect x="4" y="11" width="4" height="9" rx="1" />
+                                <rect x="10" y="5" width="4" height="15" rx="1" />
+                                <rect x="16" y="8" width="4" height="12" rx="1" />
+                            </svg>
+                        </button>
+                        <button type="button" class="pos-ov-icon-btn" data-chart-mode="line" aria-pressed="false" title="Biểu đồ đường xu hướng">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="3 17 9 11 13 15 21 7" />
+                                <polyline points="16 7 21 7 21 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <select id="ov-rev-period" class="pos-ov-select" aria-label="Kỳ thống kê doanh thu thuần">
+                        <option value="thang_nay" selected="@(tq.BieuDoDoanhThu.Ky == "thang_nay")">Tháng này</option>
+                        <option value="thang_truoc" selected="@(tq.BieuDoDoanhThu.Ky == "thang_truoc")">Tháng trước</option>
+                        <option value="7_ngay" selected="@(tq.BieuDoDoanhThu.Ky == "7_ngay")">7 ngày qua</option>
+                        <option value="hom_nay" selected="@(tq.BieuDoDoanhThu.Ky == "hom_nay")">Hôm nay</option>
+                        <option value="nam_nay" selected="@(tq.BieuDoDoanhThu.Ky == "nam_nay")">Năm nay</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="pos-ov-tabs" role="tablist" aria-label="Phân rã thời gian doanh thu thuần">
+                <button type="button" class="pos-ov-tab is-active" role="tab" aria-selected="true" data-rev-tab="theoNgay">Theo ngày</button>
+                <button type="button" class="pos-ov-tab" role="tab" aria-selected="false" data-rev-tab="theoGio">Theo giờ</button>
+                <button type="button" class="pos-ov-tab" role="tab" aria-selected="false" data-rev-tab="theoThu">Theo thứ</button>
+            </div>
+
+            <div class="pos-ov-chart-stage">
+                <div class="pos-ov-chart-host" id="ov-rev-chart"></div>
+                <div class="pos-ov-tooltip" id="ov-rev-tooltip" hidden></div>
+            </div>
+
+            <div class="pos-ov-legend">
+                <span class="pos-ov-legend-item">
+                    <i class="pos-ov-legend-swatch"></i>
+                    <span>Doanh thu thuần cửa hàng</span>
+                </span>
+            </div>
+        </section>
+
+        <!-- 3. Top 10 hàng bán chạy -->
+        <section class="pos-ov-card" aria-label="Top 10 hàng bán chạy">
+            <div class="pos-ov-card-head">
+                <div class="pos-ov-title-group">
+                    <h2 class="pos-ov-title">Top 10 hàng bán chạy</h2>
+                    <span class="pos-ov-range-hint" id="ov-top-range"></span>
+                </div>
+                <div class="pos-ov-controls">
+                    <select id="ov-top-metric" class="pos-ov-select" aria-label="Tiêu chí xếp hạng">
+                        <option value="doanh_thu" selected>Theo doanh thu thuần</option>
+                        <option value="so_luong">Theo số lượng</option>
+                    </select>
+                    <select id="ov-top-period" class="pos-ov-select" aria-label="Kỳ thống kê hàng bán chạy">
+                        <option value="thang_nay" selected="@(tq.TopHangBanChay.Ky == "thang_nay")">Tháng này</option>
+                        <option value="thang_truoc" selected="@(tq.TopHangBanChay.Ky == "thang_truoc")">Tháng trước</option>
+                        <option value="7_ngay" selected="@(tq.TopHangBanChay.Ky == "7_ngay")">7 ngày qua</option>
+                        <option value="hom_nay" selected="@(tq.TopHangBanChay.Ky == "hom_nay")">Hôm nay</option>
+                        <option value="nam_nay" selected="@(tq.TopHangBanChay.Ky == "nam_nay")">Năm nay</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="ov-top-chart" class="pos-ov-top-host"></div>
+        </section>
+
+        <script type="application/json" id="pos-ov-initial-data">@Html.Raw(JsonSerializer.Serialize(tq, jsonOptions))</script>
+    </div>
+}
+
+<section class="pos-ov-detail-wrap" aria-label="Chi tiết đối soát và chứng từ cuối ngày">
+    <h2 class="pos-ov-section-divider">Chi tiết đối soát &amp; chứng từ trong ngày</h2>
+    <partial name="~/Views/nv_BaoCao/_NoiDungQuay.cshtml" model="Model" />
+</section>
+
+@section Scripts {
+    <script src="~/js/pos-overview-report.js" asp-append-version="true"></script>
+}

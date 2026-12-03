@@ -110,4 +110,69 @@ public sealed class CounterReportTests
         f.BaoCao.Verify(r => r.TinhChiNccTuKetTrongKyAsync(It.IsAny<string>(), It.IsAny<DateTime>(),
             It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
     }
+
+    [Fact]
+    public async Task BaoCaoTongQuanCuoiNgay_TinhDungKpiTangTruongBieuDoVaTopHang()
+    {
+        var f = new CounterFixture();
+        var danhMuc = new Mock<IDanhMucRepository>();
+        danhMuc.Setup(d => d.TimMatHangAsync(null, null, default)).ReturnsAsync(new[]
+        {
+            new MatHang("MH-1", "NH-1", "Sữa tươi 1L", "Hộp", 25_000m),
+            new MatHang("MH-2", "NH-1", "Bánh quy bơ", "Gói", 40_000m)
+        });
+
+        // 2026-10-15 (Thứ 5) theo UTC+7 -> UTC [2026-10-14 17:00, 2026-10-15 17:00)
+        var ngay = new DateOnly(2026, 10, 15);
+        var tuThangUtc = new DateTime(2026, 9, 30, 17, 0, 0, DateTimeKind.Utc);
+        var denThangUtc = new DateTime(2026, 10, 31, 17, 0, 0, DateTimeKind.Utc);
+        var tuThangTruocNgayUtc = new DateTime(2026, 9, 14, 17, 0, 0, DateTimeKind.Utc);
+        var denThangTruocNgayUtc = new DateTime(2026, 9, 15, 17, 0, 0, DateTimeKind.Utc);
+
+        // Hôm nay 2026-10-15 lúc 09:00 giờ VN (02:00 UTC): bán 4 MH-1 (100k) + 1 MH-2 (40k), trả 1 MH-1 (25k) => DoanhThu = 140k, Tra = 25k, Thuan = 115k
+        var lucHomNay = new DateTime(2026, 10, 15, 2, 0, 0, DateTimeKind.Utc);
+        // Hôm qua 2026-10-14 lúc 14:00 giờ VN (07:00 UTC): bán 2 MH-1 (50k) => Thuan = 50k => tăng (115-50)/50 = +130%
+        var lucHomQua = new DateTime(2026, 10, 14, 7, 0, 0, DateTimeKind.Utc);
+        // Cùng kỳ tháng trước 2026-09-15 lúc 10:00 giờ VN (03:00 UTC): bán 200k => giảm (115-200)/200 = -42.5%
+        var lucThangTruoc = new DateTime(2026, 9, 15, 3, 0, 0, DateTimeKind.Utc);
+
+        f.BaoCao.Setup(r => r.LaySuKienAsync(tuThangUtc, denThangUtc, default)).ReturnsAsync(new SuKienBanTra[]
+        {
+            new(lucHomNay, "HD-1", MaCa, "Ban", "MH-1", 4, 100_000m, null),
+            new(lucHomNay, "HD-1", MaCa, "Ban", "MH-2", 1, 40_000m, null),
+            new(lucHomNay, "PT-1", MaCa, "Tra", "MH-1", 1, 25_000m, null),
+            new(lucHomQua, "HD-0", MaCa, "Ban", "MH-1", 2, 50_000m, null)
+        });
+        f.BaoCao.Setup(r => r.LaySuKienAsync(tuThangTruocNgayUtc, denThangTruocNgayUtc, default))
+            .ReturnsAsync(new SuKienBanTra[]
+            {
+                new(lucThangTruoc, "HD-OLD", MaCa, "Ban", "MH-2", 5, 200_000m, null)
+            });
+
+        var svc = new BaoCaoTongQuanCuoiNgay(f.Auth.Object, MuiGio, f.BaoCao.Object, danhMuc.Object, f.Work.Object);
+        var kq = await svc.LayDuLieuAsync(ngay, KyBieuDoTongQuan.ThangNay, KyBieuDoTongQuan.ThangNay, Actor, default);
+
+        Assert.Equal(140_000m, kq.KetQuaTrongNgay.DoanhThu);
+        Assert.Equal(1, kq.KetQuaTrongNgay.SoHoaDon);
+        Assert.Equal(25_000m, kq.KetQuaTrongNgay.GiaTriTraHang);
+        Assert.Equal(1, kq.KetQuaTrongNgay.SoPhieuTra);
+        Assert.Equal(115_000m, kq.KetQuaTrongNgay.DoanhThuThuan);
+        Assert.Equal(130m, kq.KetQuaTrongNgay.TyLeSoVoiHomQua);
+        Assert.Equal(-42.5m, kq.KetQuaTrongNgay.TyLeSoVoiThangTruoc);
+
+        // Biểu đồ tháng 10: tổng thuần = 115k + 50k = 165k
+        Assert.Equal(165_000m, kq.BieuDoDoanhThu.TongDoanhThuThuan);
+        Assert.Equal(31, kq.BieuDoDoanhThu.TheoNgay.Count);
+        Assert.Equal(115_000m, kq.BieuDoDoanhThu.TheoNgay[14].DoanhThuThuan); // ngày 15
+        Assert.Equal(50_000m, kq.BieuDoDoanhThu.TheoNgay[13].DoanhThuThuan);  // ngày 14
+        Assert.Equal(115_000m, kq.BieuDoDoanhThu.TheoGio[9].DoanhThuThuan);   // 09:00 VN
+        Assert.Equal(50_000m, kq.BieuDoDoanhThu.TheoGio[14].DoanhThuThuan);   // 14:00 VN
+        Assert.Equal(115_000m, kq.BieuDoDoanhThu.TheoThu[3].DoanhThuThuan);   // Thứ 5
+
+        // Top hàng tháng 10: MH-1 = (4-1+2)=5 hộp, 125k; MH-2 = 1 gói, 40k
+        Assert.Equal(2, kq.TopHangBanChay.TheoDoanhThu.Count);
+        Assert.Equal("Sữa tươi 1L", kq.TopHangBanChay.TheoDoanhThu[0].TenHang);
+        Assert.Equal(125_000m, kq.TopHangBanChay.TheoDoanhThu[0].DoanhThuThuan);
+        Assert.Equal(5L, kq.TopHangBanChay.TheoSoLuong[0].SoLuongThuan);
+    }
 }

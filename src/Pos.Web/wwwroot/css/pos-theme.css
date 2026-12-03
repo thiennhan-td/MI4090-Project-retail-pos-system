@@ -2033,3 +2033,535 @@ body.pos-theme-christmas .pos-xmas-scene-login .pos-xmas-gift-sm {
         background: #ffffff !important;
     }
 }
+
+/* ==========================================================================
+   F8.1 Overview Dashboard (KiotViet-style real-data report layout)
+   ========================================================================== */
+.pos-ov-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    margin-top: 1rem;
+}
+
+.pos-ov-card {
+    background: var(--pos-surface-lowest, #ffffff);
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem 1.35rem;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+}
+
+.pos-ov-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.pos-ov-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.65rem;
+}
+
+.pos-ov-title {
+    margin: 0;
+    font-family: var(--pos-font-heading);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.pos-ov-total-badge {
+    font-family: var(--pos-font-heading);
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #1d4ed8;
+    background: #eff6ff;
+    padding: 0.16rem 0.65rem;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+}
+
+.pos-ov-range-hint {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.pos-ov-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.pos-ov-chart-modes {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 2px;
+    border-radius: 8px;
+    background: #f1f5f9;
+}
+
+.pos-ov-icon-btn {
+    width: 32px;
+    height: 30px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pos-ov-icon-btn svg {
+    width: 17px;
+    height: 17px;
+}
+
+.pos-ov-icon-btn:hover {
+    color: #1d4ed8;
+}
+
+.pos-ov-icon-btn.is-active {
+    background: #ffffff;
+    color: #1d4ed8;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+.pos-ov-select {
+    appearance: auto;
+    font-family: var(--pos-font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #1e293b;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.36rem 0.68rem;
+    min-height: 34px;
+    cursor: pointer;
+}
+
+.pos-ov-select:hover {
+    border-color: #94a3b8;
+}
+
+/* KPI Grid (4 columns like KiotViet top bar) */
+.pos-ov-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem 0;
+}
+
+.pos-ov-kpi {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.35rem 1.25rem;
+    border-right: 1px solid #e2e8f0;
+    min-width: 0;
+}
+
+.pos-ov-kpi:first-child {
+    padding-left: 0.25rem;
+}
+
+.pos-ov-kpi:last-child {
+    border-right: 0;
+    padding-right: 0.25rem;
+}
+
+.pos-ov-kpi-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    flex: 0 0 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+}
+
+.pos-ov-kpi-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.pos-ov-kpi-icon.is-blue {
+    background: #1d4ed8;
+}
+
+.pos-ov-kpi-icon.is-orange {
+    background: #ea580c;
+    border-radius: 9px;
+}
+
+.pos-ov-kpi-arrow {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pos-ov-kpi-arrow svg {
+    width: 22px;
+    height: 22px;
+}
+
+.pos-ov-kpi-arrow.is-up {
+    color: #16a34a;
+}
+
+.pos-ov-kpi-arrow.is-down {
+    color: #dc2626;
+}
+
+.pos-ov-kpi-arrow.is-flat {
+    color: #94a3b8;
+}
+
+.pos-ov-kpi-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.pos-ov-kpi-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #475569;
+    line-height: 1.25;
+}
+
+.pos-ov-kpi-val {
+    font-family: var(--pos-font-heading);
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.28;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pos-ov-kpi-sub {
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+/* Revenue Tabs */
+.pos-ov-tabs {
+    display: flex;
+    gap: 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 1rem;
+}
+
+.pos-ov-tab {
+    position: relative;
+    border: 0;
+    background: transparent;
+    padding: 0.45rem 0.15rem 0.65rem;
+    font-family: var(--pos-font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.pos-ov-tab:hover {
+    color: #1d4ed8;
+}
+
+.pos-ov-tab.is-active {
+    color: #1d4ed8;
+}
+
+.pos-ov-tab.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2.5px;
+    border-radius: 2px 2px 0 0;
+    background: #1d4ed8;
+}
+
+/* Main SVG Chart */
+.pos-ov-chart-stage {
+    position: relative;
+    width: 100%;
+    min-height: 310px;
+}
+
+.pos-ov-chart-host {
+    width: 100%;
+    overflow-x: auto;
+    transition: opacity 0.18s ease;
+}
+
+.pos-ov-dashboard.is-loading-rev .pos-ov-chart-host,
+.pos-ov-dashboard.is-loading-top .pos-ov-top-host {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.pos-ov-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 520px;
+}
+
+.pos-ov-grid-line {
+    stroke: #e2e8f0;
+    stroke-width: 1;
+}
+
+.pos-ov-axis-zero {
+    stroke: #94a3b8;
+    stroke-width: 1.2;
+}
+
+.pos-ov-tick-y,
+.pos-ov-tick-x {
+    fill: #64748b;
+    font-size: 11.5px;
+    font-family: var(--pos-font-body);
+    font-variant-numeric: tabular-nums;
+}
+
+.pos-ov-hit {
+    fill: transparent;
+    cursor: pointer;
+}
+
+.pos-ov-hit:hover {
+    fill: rgba(37, 99, 235, 0.05);
+}
+
+.pos-ov-bar {
+    fill: #2563eb;
+    cursor: pointer;
+    transition: fill 0.15s ease, opacity 0.15s ease;
+}
+
+.pos-ov-bar:hover {
+    fill: #1d4ed8;
+}
+
+.pos-ov-bar.is-negative {
+    fill: #dc2626;
+}
+
+.pos-ov-line-path {
+    fill: none;
+    stroke: #2563eb;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.pos-ov-dot {
+    fill: #2563eb;
+    stroke: #ffffff;
+    stroke-width: 1.8;
+    cursor: pointer;
+}
+
+.pos-ov-dot.is-negative {
+    fill: #dc2626;
+}
+
+.pos-ov-tooltip {
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    min-width: 205px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+    font-size: 0.8rem;
+}
+
+.pos-ov-tt-title {
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.pos-ov-tt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+}
+
+.pos-ov-tt-row.is-net {
+    margin-top: 0.2rem;
+    padding-top: 0.2rem;
+    border-top: 1px dashed rgba(255, 255, 255, 0.18);
+    color: #93c5fd;
+}
+
+.pos-ov-legend {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    color: #475569;
+}
+
+.pos-ov-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pos-ov-legend-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    background: #2563eb;
+    display: inline-block;
+}
+
+.pos-ov-zero-note {
+    margin: 0.35rem 0 0;
+    text-align: center;
+    font-size: 0.83rem;
+    color: #64748b;
+}
+
+/* Top 10 Horizontal Bars (KiotViet style) */
+.pos-ov-hbar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 0.25rem 0.25rem 0.35rem;
+    background-image: linear-gradient(to right, rgba(226, 232, 240, 0.65) 1px, transparent 1px);
+    background-size: 20% 100%;
+    border-left: 1px solid #cbd5e1;
+}
+
+.pos-ov-hbar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    padding-left: 0.1rem;
+}
+
+.pos-ov-hbar-name {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #1e293b;
+    padding-left: 0.25rem;
+}
+
+.pos-ov-hbar-name small {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.pos-ov-hbar-track {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+}
+
+.pos-ov-hbar-fill {
+    height: 22px;
+    border-radius: 0 4px 4px 0;
+    background: #1e40af;
+    transition: width 0.25s ease, background-color 0.15s ease;
+    min-width: 6px;
+}
+
+.pos-ov-hbar-item:hover .pos-ov-hbar-fill {
+    background: #1d4ed8;
+}
+
+.pos-ov-hbar-val {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.pos-ov-empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+/* Section divider before detailed F8.1 reconciliation tables */
+.pos-ov-detail-wrap {
+    margin-top: 1.6rem;
+}
+
+.pos-ov-section-divider {
+    margin: 0 0 0.75rem;
+    font-family: var(--pos-font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+@media (max-width: 1040px) {
+    .pos-ov-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem 0;
+    }
+    .pos-ov-kpi:nth-child(2) {
+        border-right: 0;
+    }
+    .pos-ov-kpi:nth-child(3) {
+        padding-left: 0.25rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .pos-ov-card {
+        padding: 1rem;
+    }
+    .pos-ov-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+    .pos-ov-kpi {
+        border-right: 0;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 0.6rem 0;
+    }
+    .pos-ov-kpi:last-child {
+        border-bottom: 0;
+    }
+}

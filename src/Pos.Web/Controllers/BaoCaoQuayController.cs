@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Pos.Contracts;
 using Pos.Contracts.Reports;
 using Pos.Counter.Reports;
+using Pos.Domain.Constants;
 using Pos.Domain.Exceptions;
 using Pos.Domain.Interfaces;
 using Pos.Web.Sql;
@@ -13,15 +14,38 @@ using Pos.Web.ViewModels.CaBan;
 namespace Pos.Web.Controllers;
 
 public sealed class BaoCaoQuayController(IAuthorizationService auth, BaoCaoTongHopCuoiNgay cuoiNgay,
-    BaoCaoBanTra banTra, BaoCaoThanhToanLechCa thanhToan, ICaBanRepository shifts, IUnitOfWork work,
-    SoQuyQuery soQuy, TimeProvider clock, TimeZoneInfo zone) : QuayDemoController(auth)
+    BaoCaoTongQuanCuoiNgay tongQuan, BaoCaoBanTra banTra, BaoCaoThanhToanLechCa thanhToan,
+    ICaBanRepository shifts, IUnitOfWork work, SoQuyQuery soQuy, TimeProvider clock, TimeZoneInfo zone)
+    : QuayDemoController(auth)
 {
     [HttpGet]
-    public Task<IActionResult> CuoiNgay([FromQuery] LocBaoCaoQuayViewModel loc, CancellationToken ct, bool csv = false)
+    public Task<IActionResult> CuoiNgay([FromQuery] LocBaoCaoQuayViewModel loc, CancellationToken ct,
+        bool csv = false, string? kyDoanhThu = null, string? kyTopHang = null)
     {
         var ngay = loc.Ngay ?? HomNay;
-        return HienThiAsync(loc with { Ngay = ngay }, csv, nameof(CuoiNgay), cuoiNgay, new(ngay, ngay), 2, ct);
+        return HienThiAsync(loc with { Ngay = ngay }, csv, nameof(CuoiNgay), cuoiNgay, new(ngay, ngay), 2, ct,
+            kyDoanhThu, kyTopHang);
     }
+
+    [HttpGet]
+    public Task<IActionResult> BieuDoDoanhThu(DateOnly? ngay, string? ky, CancellationToken ct) =>
+        QuaQuyenAsync(MaQuyenPos.BC_CUOI_NGAY, async actor =>
+        {
+            var moc = ngay ?? HomNay;
+            if (moc == DateOnly.MaxValue)
+                return BadRequest("Ngày không hợp lệ.");
+            return Json(await tongQuan.LayBieuDoDoanhThuAsync(moc, ky, actor.Ma, ct));
+        }, ct);
+
+    [HttpGet]
+    public Task<IActionResult> TopHangBanChay(DateOnly? ngay, string? ky, CancellationToken ct) =>
+        QuaQuyenAsync(MaQuyenPos.BC_CUOI_NGAY, async actor =>
+        {
+            var moc = ngay ?? HomNay;
+            if (moc == DateOnly.MaxValue)
+                return BadRequest("Ngày không hợp lệ.");
+            return Json(await tongQuan.LayTopHangBanChayAsync(moc, ky, actor.Ma, ct));
+        }, ct);
 
     [HttpGet]
     public Task<IActionResult> BanTra([FromQuery] LocBaoCaoQuayViewModel loc, CancellationToken ct, bool csv = false)
@@ -40,13 +64,15 @@ public sealed class BaoCaoQuayController(IAuthorizationService auth, BaoCaoTongH
     }
 
     private Task<IActionResult> HienThiAsync(LocBaoCaoQuayViewModel loc, bool csv, string hanhDong,
-        IBaoCaoNghiepVu baoCao, BoLocBaoCaoDto boLoc, int cotTien, CancellationToken ct) =>
+        IBaoCaoNghiepVu baoCao, BoLocBaoCaoDto boLoc, int cotTien, CancellationToken ct,
+        string? kyDoanhThu = null, string? kyTopHang = null) =>
         QuaQuyenAsync(baoCao.MaQuyenYeuCau, async actor =>
         {
             ViewData["ReportToday"] = HomNay;
             var loi = LoiBoLoc(loc);
             KetQuaBaoCaoDto? ketQua = null;
             BaoCaoCuoiNgayChiTiet? cuoiNgayChiTiet = null;
+            DuLieuTongQuanCuoiNgay? duLieuTongQuan = null;
             if (loi is null)
             {
                 try
@@ -55,6 +81,8 @@ public sealed class BaoCaoQuayController(IAuthorizationService auth, BaoCaoTongH
                     {
                         cuoiNgayChiTiet = await baoCaoNgay.ThucThiChiTietAsync(boLoc, actor.Ma, ct);
                         ketQua = cuoiNgayChiTiet.TongHop;
+                        if (!csv && loc.Ngay is { } ngay)
+                            duLieuTongQuan = await tongQuan.LayDuLieuAsync(ngay, kyDoanhThu, kyTopHang, actor.Ma, ct);
                     }
                     else
                         ketQua = await baoCao.ThucThiAsync(boLoc, actor.Ma, ct);
@@ -83,7 +111,8 @@ public sealed class BaoCaoQuayController(IAuthorizationService auth, BaoCaoTongH
                 hanhDong == nameof(ThanhToanLechCa) ? 10 : null);
             BangBaoCaoQuayViewModel[] cacBang = cuoiNgayChiTiet is null ? [bang] :
                 [bang, await BangChungTuAsync(cuoiNgayChiTiet, ct), BangDoiSoatCa(cuoiNgayChiTiet)];
-            var model = new BaoCaoQuayViewModel(loc, hanhDong, baoCao.TenBaoCao, [], cacBang, cacCa);
+            var model = new BaoCaoQuayViewModel(loc, hanhDong, baoCao.TenBaoCao, [], cacBang, cacCa,
+                TongQuan: duLieuTongQuan);
             return csv ? Csv(model) : View($"~/Views/nv_BaoCao/{hanhDong}.cshtml", model);
         }, ct);
 

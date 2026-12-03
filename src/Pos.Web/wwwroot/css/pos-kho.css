@@ -238,98 +238,254 @@ fieldset.kho-stack {
     place-items: center;
     padding: 1.5rem;
     background:
-        radial-gradient(circle at 12% 18%, rgba(0, 81, 213, 0.14), transparent 42%),
-        radial-gradient(circle at 88% 82%, rgba(13, 148, 136, 0.12), transparent 40%),
-        #eff4ff;
+        radial-gradient(circle at 15% 15%, rgba(0, 81, 213, 0.12), transparent 44%),
+        radial-gradient(circle at 85% 85%, rgba(13, 148, 136, 0.1), transparent 44%),
+        #f4f7fc;
 }
 .kho-login-box {
-    width: min(100%, 56rem);
+    width: min(100%, 54rem);
     gap: 0.9rem;
 }
 .kho-login-shell {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    border-radius: 18px;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    min-height: 460px;
+    border-radius: 22px;
     overflow: hidden;
     background: #ffffff;
-    border: 1px solid rgba(197, 197, 211, 0.65);
-    box-shadow: 0 22px 50px -18px rgba(0, 22, 78, 0.25);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    box-shadow: 0 28px 60px -24px rgba(15, 23, 42, 0.22), 0 8px 20px -10px rgba(15, 23, 42, 0.08);
 }
 .kho-login-aside {
-    padding: clamp(1.75rem, 4vw, 2.75rem);
+    position: relative;
+    overflow: hidden;
+    padding: clamp(2rem, 4vw, 3rem);
     background: var(--pos-gradient-hero);
     color: #ffffff;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 1.5rem;
+    gap: 2rem;
 }
-.kho-login-aside h2 {
-    margin: 0.5rem 0 0.6rem;
+.kho-login-aside::before,
+.kho-login-aside::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+.kho-login-aside::before {
+    width: 260px;
+    height: 260px;
+    top: -90px;
+    right: -90px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
+}
+.kho-login-aside::after {
+    width: 220px;
+    height: 220px;
+    bottom: -80px;
+    left: -70px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, transparent 70%);
+}
+.kho-login-aside > * {
+    position: relative;
+    z-index: 1;
+}
+.kho-login-aside-copy h2 {
+    margin: 0.55rem 0 0.8rem;
     font-family: var(--pos-font-heading);
-    font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+    font-size: clamp(1.55rem, 2.7vw, 2rem);
     font-weight: 800;
-    line-height: 1.25;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
     color: #ffffff;
 }
-.kho-login-aside p {
-    margin: 0;
-    color: #dbeafe;
-    font-size: 0.9rem;
-    line-height: 1.55;
-}
-.kho-login-highlights {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.65rem;
-}
-.kho-login-highlights li {
-    display: flex;
+.kho-login-kicker {
+    display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    font-size: 0.86rem;
-    color: #e5eeff;
-}
-.kho-login-highlights .pos-icon {
-    color: #6bd8cb;
-}
-.kho-login-roles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-}
-.kho-login-roles span {
-    padding: 0.22rem 0.6rem;
+    padding: 0.24rem 0.7rem;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.14);
-    color: #eaf1ff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(6px);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.92);
+}
+.kho-login-aside-copy p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.92rem;
+    line-height: 1.62;
+    max-width: 28ch;
+}
+.kho-login-aside-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.kho-login-copy-note {
     font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
 }
 .kho-login-panel {
-    padding: clamp(1.75rem, 4vw, 2.75rem);
+    padding: clamp(2.1rem, 4.5vw, 3.35rem);
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 1.15rem;
+    gap: 1.6rem;
     border: 0;
     border-radius: 0;
     box-shadow: none;
     margin: 0;
+    background: #ffffff;
+}
+.kho-login-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
 }
 .kho-login-box h1 {
     margin: 0;
     color: var(--pos-primary);
     font-family: var(--pos-font-heading);
-    font-size: clamp(1.4rem, 3vw, 1.7rem);
+    font-size: clamp(1.55rem, 3vw, 1.85rem);
     font-weight: 800;
+    letter-spacing: -0.025em;
 }
 .kho-login-sub {
-    margin: -0.5rem 0 0;
-    color: var(--pos-muted);
-    font-size: 0.88rem;
+    margin: 0;
+    color: #64748b;
+    font-size: 0.9rem;
+}
+.kho-login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+.kho-login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+}
+.kho-login-field label {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+.kho-login-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.kho-login-input-icon {
+    position: absolute;
+    left: 0.85rem;
+    width: 18px;
+    height: 18px;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: color 0.15s ease;
+}
+.kho-login-input-icon svg {
+    width: 17px;
+    height: 17px;
+}
+.kho-login-input-wrap:focus-within .kho-login-input-icon {
+    color: var(--pos-primary);
+}
+.kho-login-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 0.95rem 0 2.65rem;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    font-size: 0.93rem;
+    color: #0f172a;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.kho-login-input-wrap.is-password .kho-login-input {
+    padding-right: 2.9rem;
+}
+.kho-login-input::-ms-reveal,
+.kho-login-input::-ms-clear {
+    display: none;
+}
+.kho-login-input:hover {
+    border-color: #cbd5e1;
+    background: #ffffff;
+}
+.kho-login-input:focus {
+    background: #ffffff;
+    border-color: var(--pos-primary);
+    box-shadow: 0 0 0 4px rgba(0, 81, 213, 0.1);
+    outline: none;
+}
+.kho-login-pw-toggle {
+    position: absolute;
+    right: 0.45rem;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+.kho-login-pw-toggle:hover {
+    color: #0f172a;
+    background: rgba(15, 23, 42, 0.06);
+}
+.kho-login-pw-toggle svg {
+    width: 18px;
+    height: 18px;
+}
+.kho-login-pw-toggle .pw-eye-slash {
+    opacity: 1;
+    transition: opacity 0.15s ease;
+}
+.kho-login-pw-toggle.is-shown .pw-eye-slash {
+    opacity: 0;
+}
+.kho-login-submit {
+    margin-top: 0.45rem;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: transform 0.15s ease, box-shadow 0.18s ease, filter 0.15s ease;
+}
+.kho-login-submit-arrow {
+    width: 17px;
+    height: 17px;
+    transition: transform 0.15s ease;
+}
+.kho-login-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.48);
+}
+.kho-login-submit:hover .kho-login-submit-arrow {
+    transform: translateX(3px);
 }
 .kho-login-brand {
     display: flex;
@@ -337,13 +493,29 @@ fieldset.kho-stack {
     gap: .65rem;
     font-family: var(--pos-font-heading);
     font-size: 1.05rem;
+    letter-spacing: -0.01em;
+}
+.kho-back {
+    justify-self: center;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #64748b;
+    text-decoration: none;
+}
+.kho-back:hover {
+    color: var(--pos-primary);
 }
 @media (max-width: 760px) {
     .kho-login-shell {
         grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
     }
     .kho-login-aside {
-        padding: 1.4rem 1.5rem;
+        padding: 1.75rem;
+        gap: 1.25rem;
+    }
+    .kho-login-aside-foot {
+        display: none;
     }
 }
 .kho-credentials {

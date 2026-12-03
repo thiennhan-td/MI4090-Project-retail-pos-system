@@ -7,7 +7,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Đăng nhập hệ thống POS · Retail Core POS</title>
+    <title>Đăng nhập · Retail Core POS</title>
     <link rel="stylesheet" href="~/css/pos-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pos-kho.css" asp-append-version="true" />
 </head>
@@ -15,7 +15,7 @@
 <main class="kho-login-box">
     <div class="kho-login-shell">
         <aside class="kho-login-aside" aria-label="Giới thiệu Retail Core POS">
-            <div>
+            <div class="kho-login-aside-top">
                 <div class="kho-login-brand">
                     <span class="pos-brand-mark">
                         <svg class="pos-xmas-hat" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg>
@@ -23,48 +23,72 @@
                     </span>
                     <strong>Retail Core POS</strong>
                 </div>
-                <h2>Quản trị bán lẻ &amp; tồn kho chuẩn giao dịch</h2>
-                <p>Đồng bộ tức thì giữa quầy thu ngân, sổ quỹ ca bán và thẻ kho trên một cơ sở dữ liệu duy nhất.</p>
             </div>
-            <ul class="kho-login-highlights">
-                <li>
-                    <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-check-circle"></use></svg>
-                    <span>Bán hàng, trả hàng &amp; trừ tồn an toàn trong 1 giao dịch</span>
-                </li>
-                <li>
-                    <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-check-circle"></use></svg>
-                    <span>Đối soát két ca 6 thành phần &amp; sổ quỹ minh bạch</span>
-                </li>
-                <li>
-                    <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-check-circle"></use></svg>
-                    <span>Phân quyền chặt chẽ 40 mã quyền theo 3 vai trò</span>
-                </li>
-            </ul>
-            <div class="kho-login-roles" aria-label="Ba vai trò trong hệ thống">
-                <span>Quản lý</span>
-                <span>Thu ngân</span>
-                <span>Nhân viên kho</span>
+
+            <div class="kho-login-aside-copy">
+                <span class="kho-login-kicker">Cửa hàng bán lẻ</span>
+                <h2>Bán hàng nhanh gọn,<br />quản lý thật nhẹ nhàng.</h2>
+                <p>Mọi nghiệp vụ bán hàng, kho và doanh thu cửa hàng gói gọn trong một giao diện.</p>
             </div>
-            <div class="pos-xmas-scene pos-xmas-scene-login" aria-hidden="true">
-                <svg class="pos-xmas-gift pos-xmas-gift-sm"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-gift-gold"></use></svg>
-                <svg class="pos-xmas-tree"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-tree"></use></svg>
-                <svg class="pos-xmas-gift"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-gift-red"></use></svg>
+
+            <div class="kho-login-aside-foot">
+                <div class="pos-xmas-scene pos-xmas-scene-login" aria-hidden="true">
+                    <svg class="pos-xmas-gift pos-xmas-gift-sm"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-gift-gold"></use></svg>
+                    <svg class="pos-xmas-tree"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-tree"></use></svg>
+                    <svg class="pos-xmas-gift"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-gift-red"></use></svg>
+                </div>
+                <span class="kho-login-copy-note">Retail Core POS</span>
             </div>
         </aside>
 
-        <section class="kho-card kho-login-panel kho-stack">
-            <div>
-                <h1>Đăng nhập hệ thống POS</h1>
-                <p class="kho-login-sub">Nhập tài khoản nhân sự được cấp để tiếp tục làm việc.</p>
+        <section class="kho-card kho-login-panel">
+            <div class="kho-login-head">
+                <h1>Đăng nhập</h1>
+                <p class="kho-login-sub">Nhập tài khoản của bạn để bắt đầu làm việc.</p>
             </div>
-            <form asp-action="DangNhap" method="post" class="kho-stack">
+            <form asp-action="DangNhap" method="post" class="kho-login-form">
                 <input asp-for="TroVe" type="hidden" />
                 <div class="kho-validation" asp-validation-summary="All" role="alert"></div>
-                <label asp-for="TenDangNhap">Tên đăng nhập<input asp-for="TenDangNhap" class="pos-input" autocomplete="username" placeholder="Nhập tên đăng nhập..." required autofocus /></label>
-                <label asp-for="MatKhau">Mật khẩu<input asp-for="MatKhau" class="pos-input" autocomplete="current-password" placeholder="Nhập mật khẩu..." required /></label>
-                <button class="pos-btn pos-btn-primary pos-btn-lg" type="submit">
-                    <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-lock"></use></svg>
+
+                <div class="kho-login-field">
+                    <label asp-for="TenDangNhap">Tên đăng nhập</label>
+                    <div class="kho-login-input-wrap">
+                        <span class="kho-login-input-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                        </span>
+                        <input asp-for="TenDangNhap" class="pos-input kho-login-input" autocomplete="username" placeholder="Nhập tên đăng nhập" required autofocus />
+                    </div>
+                </div>
+
+                <div class="kho-login-field">
+                    <label asp-for="MatKhau">Mật khẩu</label>
+                    <div class="kho-login-input-wrap is-password">
+                        <span class="kho-login-input-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                        </span>
+                        <input asp-for="MatKhau" id="kho-login-pw" class="pos-input kho-login-input" autocomplete="current-password" placeholder="Nhập mật khẩu" required />
+                        <button type="button" class="kho-login-pw-toggle" id="kho-login-pw-toggle" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện / ẩn mật khẩu">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
+                                <circle cx="12" cy="12" r="3" />
+                                <line class="pw-eye-slash" x1="3.5" y1="3.5" x2="20.5" y2="20.5" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="pos-btn pos-btn-primary pos-btn-lg kho-login-submit" type="submit">
                     <span>Đăng nhập</span>
+                    <svg class="kho-login-submit-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                        <polyline points="12 5 19 12 12 19" />
+                    </svg>
                 </button>
             </form>
         </section>
@@ -75,6 +99,18 @@
     if (localStorage.getItem("pos-christmas-theme") === "off") {
         document.body.classList.remove("pos-theme-christmas");
     }
+    (() => {
+        const input = document.getElementById("kho-login-pw");
+        const btn = document.getElementById("kho-login-pw-toggle");
+        if (!input || !btn) return;
+        btn.addEventListener("click", () => {
+            const isShown = input.type === "password";
+            input.type = isShown ? "text" : "password";
+            btn.classList.toggle("is-shown", isShown);
+            btn.setAttribute("aria-pressed", isShown ? "true" : "false");
+            btn.setAttribute("aria-label", isShown ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+        });
+    })();
 </script>
 </body>
 </html>

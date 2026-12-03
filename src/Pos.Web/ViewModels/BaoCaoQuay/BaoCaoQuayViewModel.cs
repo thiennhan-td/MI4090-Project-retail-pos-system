@@ -1,3 +1,5 @@
+using Pos.Counter.Reports;
+
 namespace Pos.Web.ViewModels.BaoCaoQuay;
 
 public sealed record LocBaoCaoQuayViewModel(
@@ -26,4 +28,4 @@ public sealed record BangBaoCaoQuayViewModel(
 public sealed record BaoCaoQuayViewModel(
     LocBaoCaoQuayViewModel Loc, string HanhDong, string TieuDe,
     ChiSoBaoCaoQuayViewModel[] ChiSo, BangBaoCaoQuayViewModel[] Bang,
-    string[]? MaCa = null, string? GhiChu = null);
+    string[]? MaCa = null, string? GhiChu = null, DuLieuTongQuanCuoiNgay? TongQuan = null);

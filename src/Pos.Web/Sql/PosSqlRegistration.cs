@@ -17,8 +17,16 @@ public static class PosSqlRegistration
 {
     public static IServiceCollection AddPosSql(this IServiceCollection services, IConfiguration configuration)
     {
-        var connection = configuration.GetConnectionString("RetailCorePos")
-            ?? "Server=localhost;Database=RetailCorePosDemo;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
+        var connection = configuration.GetConnectionString("RetailCorePos");
+        if (string.IsNullOrWhiteSpace(connection))
+        {
+            connection = configuration["POS_TEST_SQL"]
+                ?? Environment.GetEnvironmentVariable("POS_TEST_SQL");
+        }
+        if (string.IsNullOrWhiteSpace(connection))
+        {
+            connection = "Server=localhost;Database=RetailCorePosDemo;Integrated Security=True;Encrypt=True;TrustServerCertificate=True";
+        }
         services.AddSingleton(new SqlConnectionFactory(connection));
         services.AddScoped<SqlUnitOfWork>();
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<SqlUnitOfWork>());
@@ -79,6 +87,7 @@ public static class PosSqlRegistration
         services.AddScoped<ReturnService>();
         services.AddScoped<CounterReportQueryService>();
         services.AddScoped<BaoCaoTongHopCuoiNgay>();
+        services.AddScoped<BaoCaoTongQuanCuoiNgay>();
         services.AddScoped<BaoCaoBanTra>();
         services.AddScoped<BaoCaoThanhToanLechCa>();
         services.AddScoped<BaoCaoXuatNhapTon>();

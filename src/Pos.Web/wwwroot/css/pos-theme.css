@@ -1,10 +1,12 @@
+@import url("pos-fonts.css");
+
 /* Retail Core POS — Offline Design System (Stitch V2) */
 :root {
     color-scheme: light;
     --pos-primary: #00236f;
     --pos-navy: #1e3a8a;
-    --pos-royal: #2563eb;
-    --pos-royal-hover: #1d4ed8;
+    --pos-royal: #0051d5;
+    --pos-royal-hover: #003ea8;
     --pos-teal: #0d9488;
     --pos-teal-bg: #ccfbf1;
     --pos-amber: #c2410c;
@@ -19,13 +21,18 @@
     --pos-ink: #0b1c30;
     --pos-muted: #444651;
     --pos-subtle: #64748b;
-    --pos-line: #d3dfed;
-    --pos-line-strong: #9aaec7;
+    --pos-line: #d7e2f2;
+    --pos-line-strong: #b4c3d8;
     --pos-sidebar-width: 280px;
-    --pos-header-height: 60px;
-    --pos-radius-sm: 4px;
-    --pos-radius-md: 8px;
-    --pos-radius-lg: 12px;
+    --pos-header-height: 64px;
+    --pos-radius-sm: 6px;
+    --pos-radius-md: 10px;
+    --pos-radius-lg: 14px;
+    --pos-shadow-sm: 0 1px 3px rgba(11, 28, 48, 0.05), 0 1px 2px rgba(11, 28, 48, 0.03);
+    --pos-shadow-md: 0 10px 26px -8px rgba(11, 28, 48, 0.1), 0 4px 10px -4px rgba(11, 28, 48, 0.05);
+    --pos-shadow-primary: 0 4px 14px rgba(0, 35, 111, 0.24);
+    --pos-gradient-primary: linear-gradient(135deg, #00236f 0%, #1e3a8a 55%, #0051d5 100%);
+    --pos-gradient-hero: linear-gradient(135deg, #00164e 0%, #00236f 50%, #1e3a8a 100%);
     --pos-font-heading: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
     --pos-font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
@@ -88,28 +95,73 @@ input[type="number"] {
     background: var(--pos-surface);
 }
 
+.pos-sidebar-hover-zone {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+    z-index: 38;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-left: 3px;
+    cursor: pointer;
+}
+
+.pos-sidebar-hover-pill {
+    width: 5px;
+    height: 60px;
+    border-radius: 999px;
+    background: rgba(0, 35, 111, 0.24);
+    transition: background-color 0.16s ease, height 0.16s ease, width 0.16s ease;
+}
+
+.pos-sidebar-hover-zone:hover .pos-sidebar-hover-pill {
+    width: 6px;
+    height: 84px;
+    background: var(--pos-royal);
+}
+
 .pos-sidebar {
     width: var(--pos-sidebar-width);
     flex-shrink: 0;
     background: var(--pos-surface-lowest);
-    border-right: 1px solid var(--pos-line);
+    border-right: 1px solid rgba(197, 197, 211, 0.55);
+    box-shadow: 0 18px 42px rgba(11, 28, 48, 0.22);
     display: flex;
     flex-direction: column;
-    position: sticky;
+    position: fixed;
+    left: 0;
     top: 0;
+    bottom: 0;
     height: 100vh;
-    z-index: 40;
+    z-index: 45;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
+}
+
+body.pos-nav-open .pos-sidebar,
+body.pos-nav-hover .pos-sidebar {
+    visibility: visible;
+    transform: translateX(0);
+}
+
+body.pos-nav-open .pos-backdrop {
+    display: block;
 }
 
 .pos-brand {
     min-height: var(--pos-header-height);
-    padding: 0.75rem 1rem;
-    background: var(--pos-navy);
+    padding: 0.85rem 1.1rem;
+    background: var(--pos-gradient-primary);
     color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    box-shadow: 0 2px 10px rgba(0, 35, 111, 0.16);
 }
 
 .pos-brand-link {
@@ -146,7 +198,7 @@ input[type="number"] {
 }
 
 .pos-sidebar-close {
-    display: none;
+    display: inline-flex;
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.3);
     color: #ffffff;
@@ -209,13 +261,14 @@ input[type="number"] {
 
 a.pos-nav-item:hover {
     background: var(--pos-surface-low);
-    color: var(--pos-navy);
+    color: var(--pos-primary);
 }
 
 a.pos-nav-item.is-active {
-    background: var(--pos-surface-high);
+    background: linear-gradient(90deg, #dce9ff 0%, #eff4ff 100%);
     color: var(--pos-primary);
-    font-weight: 600;
+    font-weight: 700;
+    box-shadow: inset 3px 0 0 var(--pos-royal);
 }
 
 .pos-nav-item.is-disabled {
@@ -250,9 +303,11 @@ a.pos-nav-item.is-active {
 
 .pos-header {
     min-height: var(--pos-header-height);
-    padding: 0.6rem 1.5rem;
-    background: var(--pos-surface-lowest);
-    border-bottom: 1px solid var(--pos-line);
+    padding: 0.65rem 1.5rem;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(197, 197, 211, 0.55);
+    box-shadow: 0 4px 16px -10px rgba(11, 28, 48, 0.08);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -270,7 +325,7 @@ a.pos-nav-item.is-active {
 }
 
 .pos-menu-btn {
-    display: none;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 38px;
@@ -325,18 +380,19 @@ a.pos-nav-item.is-active {
 
 .pos-content {
     flex: 1;
-    padding: 1.5rem;
+    padding: 1.5rem 1.75rem;
     width: 100%;
-    max-width: 1360px;
+    max-width: 1440px;
     margin: 0 auto;
 }
 
 /* Shared cards & layout helpers */
 .pos-card {
     background: var(--pos-surface-lowest);
-    border: 1px solid var(--pos-line);
+    border: 1px solid rgba(197, 197, 211, 0.55);
     border-radius: var(--pos-radius-lg);
-    padding: 1.25rem 1.5rem;
+    padding: 1.35rem 1.5rem;
+    box-shadow: var(--pos-shadow-sm);
 }
 
 .pos-grid {
@@ -367,29 +423,8 @@ a.pos-nav-item.is-active {
 }
 
 @media (max-width: 1024px) {
-    .pos-sidebar {
-        position: fixed;
-        left: 0;
-        top: 0;
-        bottom: 0;
-        visibility: hidden;
-        transform: translateX(-100%);
-        transition: transform 0.2s ease;
-        box-shadow: 0 12px 32px rgba(11, 28, 48, 0.2);
-    }
-
-    body.pos-nav-open .pos-sidebar {
-        visibility: visible;
-        transform: translateX(0);
-    }
-
-    body.pos-nav-open .pos-backdrop {
-        display: block;
-    }
-
-    .pos-menu-btn,
-    .pos-sidebar-close {
-        display: inline-flex;
+    .pos-sidebar-hover-zone {
+        display: none;
     }
 
     .pos-header {
@@ -468,12 +503,23 @@ a.pos-nav-item.is-active {
 .pos-input {
     width: 100%;
     min-height: 40px;
-    padding: 0.45rem 0.7rem;
+    padding: 0.5rem 0.75rem;
     border: 1px solid var(--pos-line-strong);
     border-radius: var(--pos-radius-md);
     background: var(--pos-surface-lowest);
     color: var(--pos-ink);
     font: inherit;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.pos-input:hover:not(:disabled) {
+    border-color: #889cb8;
+}
+
+.pos-input:focus {
+    outline: none;
+    border-color: var(--pos-royal);
+    box-shadow: 0 0 0 3px rgba(0, 81, 213, 0.14);
 }
 
 .pos-input-num {
@@ -485,15 +531,15 @@ a.pos-nav-item.is-active {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.4rem;
+    gap: 0.45rem;
     min-height: 38px;
-    padding: 0.45rem 0.9rem;
+    padding: 0.5rem 1rem;
     border-radius: var(--pos-radius-md);
     border: 1px solid transparent;
     font: 600 0.875rem/1.2 var(--pos-font-body);
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.12s ease, border-color 0.12s ease;
+    transition: transform 0.12s ease, box-shadow 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .pos-btn:disabled {
@@ -502,12 +548,19 @@ a.pos-nav-item.is-active {
 }
 
 .pos-btn-primary {
-    background: var(--pos-royal);
+    background: var(--pos-gradient-primary);
     color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 35, 111, 0.18);
 }
 
 .pos-btn-primary:hover:not(:disabled) {
-    background: var(--pos-royal-hover);
+    background: linear-gradient(135deg, #00164e 0%, #00236f 55%, #003ea8 100%);
+    box-shadow: var(--pos-shadow-primary);
+    transform: translateY(-1px);
+}
+
+.pos-btn-primary:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .pos-btn-secondary {
@@ -588,44 +641,53 @@ a.pos-nav-item.is-active {
 .pos-product-card {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
+    gap: 0.45rem;
     text-align: left;
-    padding: 0.85rem;
+    padding: 0.95rem 1rem;
     border-radius: var(--pos-radius-md);
-    border: 1px solid var(--pos-line);
+    border: 1px solid rgba(197, 197, 211, 0.65);
     background: var(--pos-surface-lowest);
     color: var(--pos-ink);
+    box-shadow: var(--pos-shadow-sm);
     cursor: pointer;
-    transition: border-color 0.12s ease, background-color 0.12s ease;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .pos-product-card:hover:not(:disabled) {
     border-color: var(--pos-royal);
-    background: var(--pos-surface-low);
+    background: #f5f8ff;
+    box-shadow: var(--pos-shadow-md);
+    transform: translateY(-2px);
 }
 
 .pos-product-top {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 0.4rem;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--pos-subtle);
 }
 
 .pos-product-code {
     font-weight: 700;
-    color: var(--pos-navy);
+    color: var(--pos-primary);
+    background: var(--pos-surface-low);
+    padding: 0.12rem 0.45rem;
+    border-radius: 5px;
 }
 
 .pos-product-name {
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
+    line-height: 1.35;
 }
 
 .pos-product-price {
     margin-top: auto;
-    font-weight: 700;
-    font-size: 0.98rem;
+    font-family: var(--pos-font-heading);
+    font-weight: 800;
+    font-size: 1.05rem;
     color: var(--pos-royal);
 }
 
@@ -708,15 +770,18 @@ a.pos-nav-item.is-active {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    padding: 0.85rem 1rem;
+    padding: 1rem 1.15rem;
     border-radius: var(--pos-radius-md);
-    background: var(--pos-surface-low);
-    border: 1px solid var(--pos-line);
+    background: linear-gradient(135deg, #eff4ff 0%, #e5eeff 100%);
+    border: 1px solid #c5d6f7;
+    border-left: 4px solid var(--pos-primary);
     margin-bottom: 0.9rem;
 }
 
 .pos-grand-total {
-    font-size: 1.4rem;
+    font-family: var(--pos-font-heading);
+    font-size: 1.55rem;
+    font-weight: 800;
     color: var(--pos-primary);
 }
 
@@ -1016,15 +1081,23 @@ a.pos-nav-item.is-active {
 
 .pos-table th,
 .pos-table td {
-    padding: 0.6rem 0.65rem;
-    border-bottom: 1px solid var(--pos-line);
+    padding: 0.7rem 0.8rem;
+    border-bottom: 1px solid #e6edf7;
     text-align: left;
 }
 
 .pos-table th {
     background: var(--pos-surface-low);
-    color: var(--pos-navy);
+    color: var(--pos-primary);
+    font-family: var(--pos-font-heading);
+    font-size: 0.78rem;
     font-weight: 700;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+}
+
+.pos-table tbody tr:hover {
+    background: #f5f8ff;
 }
 
 .pos-num-col {
@@ -1125,17 +1198,31 @@ a.pos-nav-item.is-active {
     min-width: 0;
 }
 .pos-report-kpis > div {
-    flex: 1 1 150px;
-    border-inline-start: 3px solid currentColor;
-    padding-inline-start: 10px;
+    flex: 1 1 180px;
+    padding: 0.9rem 1.05rem;
+    border-radius: var(--pos-radius-md);
+    background: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
+    border: 1px solid rgba(197, 197, 211, 0.55);
+    border-inline-start: 4px solid var(--pos-royal);
+    box-shadow: var(--pos-shadow-sm);
+}
+.pos-report-kpis dt {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--pos-subtle);
 }
 .pos-report-kpis dd {
-    margin: 4px 0 0;
-    font-size: 1.25rem;
-    font-weight: 700;
+    margin: 6px 0 0;
+    font-family: var(--pos-font-heading);
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--pos-primary);
 }
 .pos-report-section {
     min-width: 0;
+    margin-top: 1rem;
 }
 .pos-report-section .pos-num {
     white-space: nowrap;
@@ -1151,3 +1238,798 @@ a.pos-nav-item.is-active {
 }
 .pos-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: 1rem; }
 .pos-pagination > span { flex-basis: 100%; }
+
+/* Home Dashboard (Stitch V2) */
+.pos-home-hero {
+    background: var(--pos-gradient-hero);
+    color: #ffffff;
+    border-radius: var(--pos-radius-lg);
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--pos-shadow-md);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.pos-home-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #dbeafe;
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+}
+
+.pos-home-hero h2 {
+    margin: 0 0 0.45rem;
+    font-family: var(--pos-font-heading);
+    font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
+}
+
+.pos-home-hero p {
+    margin: 0;
+    color: #dbeafe;
+    max-width: 54ch;
+    font-size: 0.92rem;
+}
+
+.pos-home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.pos-btn-hero {
+    background: #ffffff;
+    color: var(--pos-primary);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+.pos-btn-hero:hover {
+    background: #eff4ff;
+    transform: translateY(-1px);
+}
+
+.pos-btn-hero-ghost {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+}
+
+.pos-btn-hero-ghost:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.pos-home-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 1.5rem 0 0.85rem;
+}
+
+.pos-home-section-head h3 {
+    margin: 0;
+    font-family: var(--pos-font-heading);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--pos-primary);
+}
+
+.pos-home-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.pos-home-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 1.2rem 1.3rem;
+    border-radius: var(--pos-radius-lg);
+    background: var(--pos-surface-lowest);
+    border: 1px solid rgba(197, 197, 211, 0.55);
+    box-shadow: var(--pos-shadow-sm);
+    text-decoration: none;
+    color: var(--pos-ink);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.pos-home-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--pos-royal);
+    box-shadow: var(--pos-shadow-md);
+}
+
+.pos-home-tile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+
+.pos-home-tile-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--pos-radius-md);
+    background: var(--pos-surface-low);
+    color: var(--pos-royal);
+    display: grid;
+    place-items: center;
+}
+
+.pos-home-tile-icon.is-teal {
+    background: var(--pos-teal-bg);
+    color: #0f766e;
+}
+
+.pos-home-tile-code {
+    font-family: var(--pos-font-heading);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.18rem 0.5rem;
+    border-radius: 999px;
+    background: var(--pos-surface-low);
+    color: var(--pos-navy);
+}
+
+.pos-home-tile strong {
+    font-family: var(--pos-font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--pos-primary);
+}
+
+.pos-home-tile p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--pos-muted);
+    line-height: 1.45;
+}
+
+.pos-home-tile-cta {
+    margin-top: auto;
+    padding-top: 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--pos-royal);
+}
+
+
+/* =====================================================================
+   Christmas Night Storefront Theme (Toggleable · 100% Offline)
+   ===================================================================== */
+.pos-theme-toggle {
+    min-height: 32px;
+    padding: 0.25rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.pos-theme-toggle-icon {
+    width: 15px;
+    height: 15px;
+}
+
+.pos-header-xmas-lights,
+.pos-xmas-eaves-lights,
+.pos-xmas-window,
+.pos-xmas-hat,
+.pos-xmas-scene {
+    display: none;
+}
+
+.pos-brand-mark,
+.pos-home-tile-icon {
+    position: relative;
+}
+
+/* Clear separation: Pine Green & Warm Gold for festive UI; Red strictly for errors/danger */
+body.pos-theme-christmas {
+    --pos-primary: #0f3d2e;
+    --pos-navy: #14532d;
+    --pos-royal: #15623d;
+    --pos-royal-hover: #0f4c2f;
+    --pos-surface: #fdfaf5;
+    --pos-surface-low: #f4f7f2;
+    --pos-surface-container: #e6efe8;
+    --pos-surface-high: #d7e9dd;
+    --pos-line: #dfd7cc;
+    --pos-line-strong: #c8bcaa;
+    --pos-shadow-primary: 0 4px 14px rgba(15, 61, 46, 0.24);
+    --pos-gradient-primary: linear-gradient(135deg, #0b2e22 0%, #14532d 55%, #166534 100%);
+    --pos-gradient-hero: linear-gradient(135deg, #071e18 0%, #0d3528 50%, #144a37 100%);
+}
+
+/* Header with subtle static festive light strand across F1–F8 */
+body.pos-theme-christmas .pos-header {
+    border-top: 2px solid #881337;
+    background: linear-gradient(90deg, rgba(255, 253, 249, 0.96) 0%, rgba(251, 247, 240, 0.96) 100%);
+}
+
+body.pos-theme-christmas .pos-header-xmas-lights {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    width: 100%;
+    height: 14px;
+    pointer-events: none;
+    opacity: 0.78;
+}
+
+body.pos-theme-christmas .pos-theme-toggle {
+    background: #fef9ec;
+    border-color: #eab308;
+    color: #0f3d2e;
+}
+
+body.pos-theme-christmas .pos-theme-toggle-icon {
+    color: #15803d;
+}
+
+body.pos-theme-christmas .pos-brand {
+    background: linear-gradient(135deg, #071e18 0%, #0f3d2e 65%, #16523c 100%);
+    border-bottom: 2px solid #d97706;
+}
+
+body.pos-theme-christmas a.pos-nav-item.is-active {
+    background: linear-gradient(90deg, #dcfce7 0%, #fef9ec 100%);
+    color: #0f3d2e;
+    box-shadow: inset 3px 0 0 #9f1239;
+}
+
+body.pos-theme-christmas .pos-sidebar-hover-pill {
+    background: rgba(159, 18, 57, 0.35);
+}
+
+/* Primary action buttons stay crisp pine green so red error/cancel states remain unmistakable */
+body.pos-theme-christmas .pos-btn-primary {
+    background: linear-gradient(135deg, #0f3d2e 0%, #15623d 100%);
+    box-shadow: 0 3px 10px rgba(15, 61, 46, 0.22);
+}
+
+body.pos-theme-christmas .pos-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #092a1f 0%, #0f4c2f 100%);
+    box-shadow: 0 5px 14px rgba(15, 61, 46, 0.28);
+}
+
+body.pos-theme-christmas .pos-total-box {
+    background: linear-gradient(135deg, #f3f8f4 0%, #fffbeb 100%);
+    border-color: #d6e4d9;
+    border-left-color: #0f3d2e;
+}
+
+body.pos-theme-christmas .pos-report-kpis > div,
+body.pos-theme-christmas .kho-totals > div,
+body.pos-theme-christmas .kho-meta > div {
+    border-inline-start-color: #d97706;
+    background: linear-gradient(180deg, #ffffff 0%, #fffdf8 100%);
+}
+
+body.pos-theme-christmas .pos-cat-btn.is-active,
+body.pos-theme-christmas .pos-mode-btn.is-active {
+    background: #0f3d2e;
+    border-color: #0f3d2e;
+    color: #ffffff;
+}
+
+/* Storefront Night Window Hero (3-column on desktop) */
+body.pos-theme-christmas .pos-home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) auto minmax(260px, 310px);
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.85rem 2rem 1.65rem;
+    background:
+        radial-gradient(circle at 84% 52%, rgba(251, 191, 36, 0.16), transparent 46%),
+        radial-gradient(circle at 12% 18%, rgba(159, 18, 57, 0.14), transparent 44%),
+        linear-gradient(135deg, #071e18 0%, #0d3528 52%, #134a36 100%);
+    border: 1px solid rgba(245, 158, 11, 0.42);
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+body.pos-theme-christmas .pos-home-hero.is-lights-on {
+    border-color: rgba(253, 224, 71, 0.72);
+    box-shadow: 0 14px 36px -10px rgba(7, 30, 24, 0.42), 0 0 28px -8px rgba(251, 191, 36, 0.25);
+}
+
+.pos-home-hero-copy {
+    min-width: 0;
+}
+
+body.pos-theme-christmas .pos-home-hero-eyebrow {
+    background: rgba(254, 243, 199, 0.13);
+    border: 1px solid rgba(253, 230, 138, 0.24);
+    color: #fef3c7;
+}
+
+body.pos-theme-christmas .pos-home-hero p {
+    color: #d8ece2;
+}
+
+body.pos-theme-christmas .pos-home-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 195px;
+}
+
+/* Short eaves light strand along top of hero banner */
+body.pos-theme-christmas .pos-xmas-eaves-lights {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 24%;
+    right: 4%;
+    width: 72%;
+    height: 28px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.pos-xmas-eaves-wire {
+    fill: none;
+    stroke: rgba(254, 243, 199, 0.28);
+    stroke-width: 1.5;
+}
+
+.pos-xmas-eaves-bulbs circle {
+    opacity: 0.26;
+    transition: opacity 0.32s ease, filter 0.32s ease;
+}
+
+.pos-xmas-eaves-bulbs .bulb-gold  { fill: #fbbf24; }
+.pos-xmas-eaves-bulbs .bulb-cream { fill: #fef9c3; }
+.pos-xmas-eaves-bulbs .bulb-wine  { fill: #fb7185; }
+
+.pos-xmas-eaves-lights.is-lit .pos-xmas-eaves-bulbs circle {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.95));
+}
+
+/* Framed Christmas display window on right side of Hero */
+body.pos-theme-christmas .pos-xmas-window {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-height: 228px;
+    padding: 0.75rem 0.85rem 0.4rem;
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(254, 243, 199, 0.12), rgba(5, 22, 17, 0.55) 75%);
+    border: 1px solid rgba(253, 230, 138, 0.24);
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.26);
+    overflow: hidden;
+}
+
+body.pos-theme-christmas .pos-home-hero.is-lights-on .pos-xmas-window {
+    background:
+        radial-gradient(circle at 50% 38%, rgba(253, 224, 71, 0.24), rgba(7, 29, 22, 0.45) 72%);
+    border-color: rgba(253, 230, 138, 0.48);
+}
+
+/* Snow strictly confined inside the banner illustration window */
+.pos-xmas-window-snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.pos-xmas-window-snow span {
+    position: absolute;
+    top: -10px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 253, 245, 0.72);
+    animation: pos-window-snow linear infinite;
+}
+
+.pos-xmas-window-snow span:nth-child(1) { left: 10%; animation-duration: 7s;  animation-delay: 0s;   width: 4px; height: 4px; }
+.pos-xmas-window-snow span:nth-child(2) { left: 22%; animation-duration: 9s;  animation-delay: -2s;  width: 5px; height: 5px; }
+.pos-xmas-window-snow span:nth-child(3) { left: 36%; animation-duration: 8s;  animation-delay: -5s;  width: 3px; height: 3px; }
+.pos-xmas-window-snow span:nth-child(4) { left: 50%; animation-duration: 10s; animation-delay: -1s;  width: 4px; height: 4px; }
+.pos-xmas-window-snow span:nth-child(5) { left: 64%; animation-duration: 7.5s;animation-delay: -4s;  width: 5px; height: 5px; }
+.pos-xmas-window-snow span:nth-child(6) { left: 76%; animation-duration: 9.5s;animation-delay: -6s;  width: 3px; height: 3px; }
+.pos-xmas-window-snow span:nth-child(7) { left: 86%; animation-duration: 8.5s;animation-delay: -3s;  width: 4px; height: 4px; }
+.pos-xmas-window-snow span:nth-child(8) { left: 93%; animation-duration: 11s; animation-delay: -7s;  width: 4px; height: 4px; }
+
+@keyframes pos-window-snow {
+    0%   { transform: translateY(-10px) translateX(0); opacity: 0; }
+    15%  { opacity: 0.75; }
+    85%  { opacity: 0.65; }
+    100% { transform: translateY(245px) translateX(10px); opacity: 0; }
+}
+
+.pos-xmas-stage {
+    position: relative;
+    width: 224px;
+    height: 218px;
+    z-index: 2;
+}
+
+.pos-xmas-tree-svg {
+    display: block;
+    width: 220px;
+    height: 218px;
+    margin: 0 auto;
+    cursor: default;
+}
+
+/* Interactive Star Peak Button */
+.pos-xmas-star-btn {
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    transition: transform 0.18s ease, filter 0.25s ease;
+}
+
+.pos-xmas-star-btn svg {
+    width: 42px;
+    height: 42px;
+    overflow: visible;
+}
+
+.pos-xmas-star-btn .star-halo {
+    fill: rgba(253, 224, 71, 0.18);
+    transition: fill 0.3s ease, transform 0.3s ease;
+    transform-origin: 24px 24px;
+}
+
+.pos-xmas-star-btn .star-shape {
+    fill: #eab308;
+    stroke: #fef08a;
+    stroke-width: 1.2;
+    transition: fill 0.25s ease, filter 0.25s ease;
+}
+
+.pos-xmas-star-btn .star-inner {
+    fill: #fef9c3;
+    opacity: 0.7;
+}
+
+.pos-xmas-star-btn:hover,
+.pos-xmas-star-btn:focus-visible {
+    transform: translateX(-50%) scale(1.1);
+}
+
+.pos-xmas-star-btn:hover .star-halo,
+.pos-xmas-star-btn:focus-visible .star-halo {
+    fill: rgba(253, 224, 71, 0.38);
+}
+
+.pos-xmas-star-btn:hover .star-shape,
+.pos-xmas-star-btn:focus-visible .star-shape {
+    fill: #fde047;
+    filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.9));
+}
+
+.pos-xmas-star-btn:focus-visible {
+    outline: 3px solid #fde68a;
+    outline-offset: 2px;
+}
+
+body.pos-theme-christmas .pos-home-hero.is-lights-on .pos-xmas-star-btn .star-halo {
+    fill: rgba(254, 240, 138, 0.45);
+    transform: scale(1.16);
+}
+
+body.pos-theme-christmas .pos-home-hero.is-lights-on .pos-xmas-star-btn .star-shape {
+    fill: #fef08a;
+    filter: drop-shadow(0 0 12px rgba(254, 240, 138, 1));
+}
+
+/* 4 Sequential Tree Light Tiers */
+.pos-xmas-tier .bulb-halo {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+.pos-xmas-tier .bulb-core {
+    fill: #ca8a04;
+    opacity: 0.48;
+    transition: fill 0.28s ease, opacity 0.28s ease, filter 0.28s ease;
+}
+
+.pos-xmas-tier .bulb-core.bulb-warm {
+    fill: #d97706;
+}
+
+.pos-xmas-tier.is-lit .bulb-halo {
+    opacity: 0.95;
+}
+
+.pos-xmas-tier.is-lit .bulb-core {
+    fill: #fef9c3;
+    opacity: 1;
+    filter: drop-shadow(0 0 5px #fde047);
+}
+
+.pos-xmas-tier.is-lit .bulb-core.bulb-warm {
+    fill: #fde047;
+}
+
+/* Ornaments: gentle 1-beat sway on hover, default cursor */
+.pos-xmas-ornament {
+    cursor: default;
+}
+
+.pos-xmas-ornament.is-swaying {
+    animation: pos-ornament-sway 0.65s ease-in-out 1;
+}
+
+@keyframes pos-ornament-sway {
+    0%   { transform: rotate(0deg); }
+    25%  { transform: rotate(9deg); }
+    60%  { transform: rotate(-7deg); }
+    85%  { transform: rotate(3deg); }
+    100% { transform: rotate(0deg); }
+}
+
+/* Interactive Gift Box Button */
+.pos-xmas-gift-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 2px;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    z-index: 4;
+    transition: transform 0.16s ease;
+}
+
+.pos-xmas-gift-btn svg {
+    width: 50px;
+    height: 50px;
+    overflow: visible;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.pos-xmas-gift-btn .gift-lid {
+    transform-origin: 10px 28px;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pos-xmas-gift-btn:hover,
+.pos-xmas-gift-btn:focus-visible {
+    transform: translateY(-2px);
+}
+
+.pos-xmas-gift-btn:focus-visible {
+    outline: 3px solid #fde68a;
+    outline-offset: 2px;
+}
+
+.pos-xmas-gift-btn.is-open .gift-lid {
+    transform: translate(-3px, -8px) rotate(-26deg);
+}
+
+/* Compact In-Scene Greeting Card (inside window, non-blocking) */
+.pos-xmas-card {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 54px;
+    padding: 0.65rem 0.8rem;
+    border-radius: 10px;
+    background: #fffdf7;
+    color: #0f3d2e;
+    border: 1.5px solid #f59e0b;
+    box-shadow: 0 10px 24px rgba(5, 22, 17, 0.45);
+    z-index: 6;
+    animation: pos-card-pop 0.22s ease-out;
+}
+
+.pos-xmas-card[hidden] {
+    display: none;
+}
+
+.pos-xmas-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.25rem;
+}
+
+.pos-xmas-card-head strong {
+    font-family: var(--pos-font-heading);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #881337;
+}
+
+.pos-xmas-card p {
+    margin: 0 !important;
+    font-size: 0.78rem !important;
+    line-height: 1.4 !important;
+    color: #1f2937 !important;
+}
+
+.pos-xmas-card-close {
+    width: 24px;
+    height: 24px;
+    border: 1px solid #e7ddd3;
+    border-radius: 6px;
+    background: #fef3c7;
+    color: #881337;
+    font-size: 1rem;
+    line-height: 1;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.pos-xmas-card-close:hover {
+    background: #fde68a;
+}
+
+@keyframes pos-card-pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Santa hats on brand emblem & selected tile icons */
+body.pos-theme-christmas .pos-xmas-hat {
+    display: block;
+    position: absolute;
+    top: -11px;
+    right: -9px;
+    width: 24px;
+    height: 19px;
+    transform: rotate(14deg);
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+    pointer-events: none;
+    z-index: 2;
+}
+
+body.pos-theme-christmas .pos-xmas-hat-tile {
+    top: -10px;
+    right: -8px;
+    width: 22px;
+    height: 18px;
+}
+
+/* Login page Christmas styling */
+body.pos-theme-christmas.kho-login {
+    background:
+        radial-gradient(circle at 14% 16%, rgba(15, 61, 46, 0.14), transparent 44%),
+        radial-gradient(circle at 86% 84%, rgba(217, 119, 6, 0.14), transparent 44%),
+        #fdfaf5;
+}
+
+body.pos-theme-christmas .kho-login-shell {
+    border-top: 3px solid #d97706;
+}
+
+body.pos-theme-christmas .pos-xmas-scene-login {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 0.2rem;
+    margin-top: 0.25rem;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.28));
+}
+
+body.pos-theme-christmas .pos-xmas-scene-login .pos-xmas-tree {
+    width: 64px;
+    height: 80px;
+}
+
+body.pos-theme-christmas .pos-xmas-scene-login .pos-xmas-gift {
+    width: 34px;
+    height: 34px;
+}
+
+body.pos-theme-christmas .pos-xmas-scene-login .pos-xmas-gift-sm {
+    width: 28px;
+    height: 28px;
+}
+
+/* Responsive 768px: keep greeting & actions first, tree & star clearly tappable below */
+@media (max-width: 1024px) {
+    body.pos-theme-christmas .pos-home-hero {
+        grid-template-columns: minmax(0, 1fr) minmax(240px, 270px);
+        gap: 1.15rem;
+        padding: 1.5rem 1.35rem;
+    }
+
+    body.pos-theme-christmas .pos-home-hero-actions {
+        grid-column: 1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    body.pos-theme-christmas .pos-xmas-window {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+}
+
+@media (max-width: 720px) {
+    body.pos-theme-christmas .pos-home-hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    body.pos-theme-christmas .pos-xmas-window {
+        grid-column: 1;
+        grid-row: auto;
+        min-height: 210px;
+    }
+}
+
+/* Reduced motion: disable continuous/transition animations while keeping all interactions 100% functional */
+@media (prefers-reduced-motion: reduce) {
+    .pos-xmas-window-snow {
+        display: none !important;
+    }
+
+    .pos-xmas-tier .bulb-halo,
+    .pos-xmas-tier .bulb-core,
+    .pos-xmas-eaves-bulbs circle,
+    .pos-xmas-star-btn,
+    .pos-xmas-gift-btn,
+    .pos-xmas-gift-btn .gift-lid,
+    .pos-xmas-card,
+    .pos-home-hero {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Print: hide ALL festive decorations cleanly when printing invoices or receipts */
+@media print {
+    .pos-header-xmas-lights,
+    .pos-xmas-eaves-lights,
+    .pos-xmas-window,
+    .pos-xmas-hat,
+    .pos-xmas-scene,
+    .pos-theme-toggle,
+    .pos-sidebar-hover-zone {
+        display: none !important;
+    }
+
+    body.pos-theme-christmas .pos-header {
+        border-top: 0 !important;
+        background: #ffffff !important;
+    }
+}

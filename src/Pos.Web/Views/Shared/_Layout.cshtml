@@ -1,16 +1,37 @@
 @{
     var khoUser = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
     var pageTitle = ViewData["Title"] as string ?? "Retail Core POS";
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-    var stackHeaderOnMobile = currentController is "BanHang" or "HeThong" or "NhomHang" or "MatHang" or "NhaCungCap"
-        or "NhapHang" or "KiemKho" or "BaoCao" or "TraHang" or "CaBan" or "BaoCaoQuay";
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
-    var isHome = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase)
-        && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
-    var isBanHangPos = string.Equals(currentController, "BanHang", StringComparison.OrdinalIgnoreCase)
-        && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
-    var isTraCuuHoaDon = string.Equals(currentController, "BanHang", StringComparison.OrdinalIgnoreCase)
-        && string.Equals(currentAction, "TraCuu", StringComparison.OrdinalIgnoreCase);
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+
+    bool IsPage(string ctrl, params string[] actions) =>
+        string.Equals(currentController, ctrl, StringComparison.OrdinalIgnoreCase)
+        && (actions.Length == 0 || actions.Any(a => string.Equals(currentAction, a, StringComparison.OrdinalIgnoreCase)));
+
+    bool Can(string code, string? role = null) =>
+        khoUser is null || (role is null ? khoUser.CoQuyen(code) : khoUser.CoQuyen(code, role));
+
+    var isHome = IsPage("Home", "Index");
+    var isBanHangPos = IsPage("BanHang", "Index");
+
+    var isF1 = IsPage("HeThong");
+    var isF2 = IsPage("NhomHang") || IsPage("MatHang") || IsPage("NhaCungCap");
+    var isF3 = IsPage("BanHang");
+    var isF4 = IsPage("TraHang");
+    var isF5 = IsPage("NhapHang");
+    var isF6 = IsPage("KiemKho");
+    var isF7 = IsPage("CaBan");
+    var isF8 = IsPage("BaoCaoQuay") || IsPage("BaoCao");
+
+    var canF2 = Can("DM_NHOM_XEM") || Can("DM_HANG_XEM") || Can("DM_NCC_XEM");
+    var canF3 = Can("BAN_LAP_HD", "ThuNgan") || Can("BAN_TRA_IN_HD");
+    var canF4 = Can("TRA_LAP_PHIEU", "ThuNgan") || Can("TRA_TRA_CUU");
+    var canF5 = Can("NHAP_LAP_NHAP") || Can("NHAP_TRA_CUU");
+    var canF6 = Can("KHO_TRA_SO_HANG") || Can("KHO_XEM_XET_KIEM");
+    var canF7 = Can("CA_TRA_BAN_GIAO") || Can("QUY_TRA_SO");
+    var canF8 = Can("BC_CUOI_NGAY") || Can("BC_BAN_TRA") || Can("BC_THANH_TOAN_CA") || Can("BC_XUAT_NHAP_TON") || Can("BC_NHAP_CONG_NO");
+    var canBanHang = Can("BAN_LAP_HD", "ThuNgan");
+    const string noPermTip = "Vai trò hiện tại không có quyền truy cập nhóm chức năng này";
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -21,168 +42,240 @@
     <link rel="stylesheet" href="~/css/pos-theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/pos-kho.css" asp-append-version="true" />
 </head>
-<body class="pos-theme-christmas">
+<body class="pos-theme-christmas pos-topnav-layout">
     <div class="pos-shell">
-        <div class="pos-sidebar-hover-zone" id="pos-sidebar-hover-zone" aria-hidden="true" title="Di chuột vào cạnh trái để mở menu">
-            <span class="pos-sidebar-hover-pill"></span>
-        </div>
-        <aside class="pos-sidebar" id="pos-sidebar" aria-label="Điều hướng nghiệp vụ POS">
-            <div class="pos-brand">
-                <a class="pos-brand-link" asp-controller="Home" asp-action="Index">
-                    <span class="pos-brand-mark" aria-hidden="true">
-                        <svg class="pos-xmas-hat" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg>
-                        <svg class="pos-icon"><use href="@Url.Content("~/images/pos-icons.svg")#icon-brand"></use></svg>
-                    </span>
-                    <span>
-                        <span class="pos-brand-title">Retail Core POS</span>
-                        <span class="pos-brand-sub">Hệ thống bán lẻ &amp; kho</span>
-                    </span>
-                </a>
-                <button type="button" class="pos-sidebar-close" id="pos-sidebar-close" aria-label="Đóng thanh điều hướng">
-                    <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-close"></use></svg>
-                </button>
+        <header class="pos-topbar-wrap">
+            <!-- Hàng 1: Thanh tiện ích trắng gọn gàng -->
+            <div class="pos-utility-bar">
+                <div class="pos-utility-inner">
+                    <div class="pos-utility-left">
+                        <a class="pos-top-brand" asp-controller="Home" asp-action="Index">
+                            <span class="pos-top-brand-mark" aria-hidden="true">
+                                <svg class="pos-xmas-hat" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg>
+                                <svg class="pos-icon"><use href="@Url.Content("~/images/pos-icons.svg")#icon-brand"></use></svg>
+                            </span>
+                            <span class="pos-top-brand-name">Retail Core POS</span>
+                        </a>
+                        <span class="pos-utility-sep" aria-hidden="true"></span>
+                        <h1 class="pos-page-title">@pageTitle</h1>
+                    </div>
+
+                    <div class="pos-utility-right">
+                        <button type="button" class="pos-util-btn pos-theme-toggle" id="pos-theme-toggle" aria-pressed="true" title="Bật hoặc tắt chủ đề Giáng sinh">
+                            <svg class="pos-icon pos-theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 5.4h-4.4L12 2.5zm0 4.5l4.8 6.8H7.2L12 7zm0 5.5l6.2 7.5H5.8L12 12.5zM10.8 20h2.4v2h-2.4v-2z" fill="currentColor"/></svg>
+                            <span class="pos-theme-toggle-label">Giáng sinh</span>
+                        </button>
+
+                        <span class="pos-util-store" title="Phạm vi 1 cửa hàng · 1 kho">
+                            <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-store"></use></svg>
+                            <span>Cửa hàng chính</span>
+                        </span>
+
+                        @if (khoUser is null)
+                        {
+                            <a class="pos-util-user" asp-controller="HeThong" asp-action="DangNhap">
+                                <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-lock"></use></svg>
+                                <span>Đăng nhập</span>
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="pos-util-user" title="@khoUser.HoTen · @KhoDemoStore.VaiTros[khoUser.VaiTro]">
+                                <span class="pos-util-avatar" aria-hidden="true">@(khoUser.HoTen.Length > 0 ? khoUser.HoTen[0].ToString().ToUpperInvariant() : "U")</span>
+                                <span class="pos-util-user-text">
+                                    <strong>@khoUser.HoTen</strong>
+                                    <small>@KhoDemoStore.VaiTros[khoUser.VaiTro]</small>
+                                </span>
+                            </span>
+                            <form asp-controller="HeThong" asp-action="DangXuat" method="post" class="pos-logout-form">
+                                <button class="pos-util-btn pos-util-logout" type="submit" title="Đăng xuất">Đăng xuất</button>
+                            </form>
+                        }
+
+                        <button type="button" class="pos-mobile-toggle" id="pos-mobile-toggle" aria-controls="pos-menubar" aria-expanded="false" aria-label="Mở menu điều hướng">
+                            <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-menu"></use></svg>
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            <nav class="pos-nav" aria-label="8 nhóm chức năng POS">
-                <div class="pos-nav-group">
-                    <a class="pos-nav-item @(isHome ? "is-active" : string.Empty)" asp-controller="Home" asp-action="Index">
-                        <span class="pos-nav-item-label">
-                            <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-home"></use></svg>
-                            <span>Trang chủ</span>
-                        </span>
-                    </a>
-                </div>
+            <!-- Hàng 2: Thanh menu ngang theo sơ đồ phân cấp chức năng (BFD F1–F8) -->
+            <nav class="pos-menubar" id="pos-menubar" aria-label="8 nhóm chức năng theo sơ đồ phân cấp chức năng POS">
+                <div class="pos-menubar-inner">
+                    <ul class="pos-menu-list" role="menubar">
+                        <li class="pos-menu-item" role="none">
+                            <a class="pos-menu-link @(isHome ? "is-active" : "")" role="menuitem" asp-controller="Home" asp-action="Index">
+                                <span>Tổng quan</span>
+                            </a>
+                        </li>
 
-                <section class="pos-nav-group" aria-label="F1 Quản trị hệ thống">
-                    <h2 class="pos-nav-heading">
-                        <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f1"></use></svg>
-                        <span>F1 · Quản trị hệ thống</span>
-                    </h2>
-                    <partial name="_KhoNav" model='(("HeThong", "DangNhap", "Đăng nhập hệ thống POS", currentController == "HeThong" && (currentAction == "DangNhap"), true))' />
-                    <partial name="_KhoNav" model='(("HeThong", "TaiKhoan", "Quản lý tài khoản nhân sự", currentController == "HeThong" && (currentAction == "TaiKhoan" || currentAction == "SuaTaiKhoan"), khoUser is null || khoUser.CoQuyen("HT_QL_TAI_KHOAN")))' />
-                    <partial name="_KhoNav" model='(("HeThong", "PhanQuyen", "Cấu hình phân quyền vai trò", currentController == "HeThong" && (currentAction == "PhanQuyen"), khoUser is null || khoUser.CoQuyen("HT_PHAN_QUYEN")))' />
-                </section>
+                        <li class="pos-menu-item has-dropdown" role="none">
+                            <button type="button" class="pos-menu-link @(isF1 ? "is-active" : "")" aria-haspopup="true" aria-expanded="false">
+                                <span>Quản trị hệ thống</span>
+                                <svg class="pos-menu-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+                            </button>
+                            <div class="pos-mega-menu" role="menu">
+                                <div class="pos-mega-col">
+                                    <span class="pos-mega-heading">Quản trị hệ thống</span>
+                                    <partial name="_KhoNav" model='(("HeThong", "DangNhap", "Đăng nhập và đăng xuất", IsPage("HeThong", "DangNhap"), true))' />
+                                    <partial name="_KhoNav" model='(("HeThong", "TaiKhoan", "Quản lý tài khoản nhân viên", IsPage("HeThong", "TaiKhoan", "SuaTaiKhoan"), Can("HT_QL_TAI_KHOAN")))' />
+                                    <partial name="_KhoNav" model='(("HeThong", "PhanQuyen", "Phân quyền thao tác", IsPage("HeThong", "PhanQuyen"), Can("HT_PHAN_QUYEN")))' />
+                                </div>
+                            </div>
+                        </li>
 
-                <section class="pos-nav-group" aria-label="F2 Quản lý danh mục">
-                    <h2 class="pos-nav-heading">
-                        <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f2"></use></svg>
-                        <span>F2 · Quản lý danh mục</span>
-                    </h2>
-                    <partial name="_KhoNav" model='(("NhomHang", "Index", "Nhóm hàng", currentController == "NhomHang" && (currentAction == "Index" || currentAction == "Sua"), khoUser is null || khoUser.CoQuyen("DM_NHOM_XEM")))' />
-                    <partial name="_KhoNav" model='(("MatHang", "Index", "Mặt hàng", currentController == "MatHang" && (currentAction == "Index" || currentAction == "Sua"), khoUser is null || khoUser.CoQuyen("DM_HANG_XEM")))' />
-                    <partial name="_KhoNav" model='(("NhaCungCap", "Index", "Nhà cung cấp", currentController == "NhaCungCap" && (currentAction == "Index" || currentAction == "Sua"), khoUser is null || khoUser.CoQuyen("DM_NCC_XEM")))' />
-                </section>
+                        <li class="pos-menu-item has-dropdown @(!canF2 ? "is-disabled" : "")" role="none">
+                            <button type="button" class="pos-menu-link @(isF2 ? "is-active" : "") @(!canF2 ? "is-disabled" : "")" aria-haspopup="true" aria-expanded="false" aria-disabled="@(!canF2 ? "true" : null)" disabled="@(!canF2)" title="@(!canF2 ? noPermTip : null)">
+                                <span>Quản lý danh mục</span>
+                                <svg class="pos-menu-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+                            </button>
+                            <div class="pos-mega-menu" role="menu">
+                                <div class="pos-mega-col">
+                                    <span class="pos-mega-heading">Quản lý danh mục</span>
+                                    <partial name="_KhoNav" model='(("NhomHang", "Index", "Quản lý nhóm hàng", IsPage("NhomHang", "Index", "Sua"), Can("DM_NHOM_XEM")))' />
+                                    <partial name="_KhoNav" model='(("MatHang", "Index", "Quản lý mặt hàng và giá bán", IsPage("MatHang", "Index", "Sua"), Can("DM_HANG_XEM")))' />
+                                    <partial name="_KhoNav" model='(("NhaCungCap", "Index", "Quản lý nhà cung cấp", IsPage("NhaCungCap", "Index", "Sua"), Can("DM_NCC_XEM")))' />
+                                </div>
+                            </div>
+                        </li>
 
-                <section class="pos-nav-group" aria-label="F3 Bán hàng và Thu tiền">
-                    <h2 class="pos-nav-heading">
-                        <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg>
-                        <span>F3 · Bán hàng &amp; Thu tiền</span>
-                    </h2>
-                    <partial name="_KhoNav" model='(("BanHang", "Index", "Màn hình Bán hàng POS", isBanHangPos, khoUser is null || khoUser.CoQuyen("BAN_LAP_HD", "ThuNgan")))' />
-                    <partial name="_KhoNav" model='(("BanHang", "TraCuu", "Tra cứu, in và hủy hóa đơn", isTraCuuHoaDon, khoUser is null || khoUser.CoQuyen("BAN_TRA_IN_HD")))' />
-                </section>
+                        <li class="pos-menu-item has-dropdown @(!canF3 ? "is-disabled" : "")" role="none">
+                            <button type="button" class="pos-menu-link @(isF3 ? "is-active" : "") @(!canF3 ? "is-disabled" : "")" aria-haspopup="true" aria-expanded="false" aria-disabled="@(!canF3 ? "true" : null)" disabled="@(!canF3)" title="@(!canF3 ? noPermTip : null)">
+                                <span>Bán hàng</span>
+                                <svg class="pos-menu-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+                            </button>
+                            <div class="pos-mega-menu" role="menu">
+                                <div class="pos-mega-col">
+                                    <span class="pos-mega-heading">Bán hàng và thu tiền</span>
+                                    <partial name="_KhoNav" model='(("BanHang", "Index", "Lập hóa đơn và thu tiền", isBanHangPos, Can("BAN_LAP_HD", "ThuNgan")))' />
+                                    <partial name="_KhoNav" model='(("BanHang", "TraCuu", "Tra cứu, in và hủy hóa đơn", IsPage("BanHang", "TraCuu", "InHoaDon"), Can("BAN_TRA_IN_HD")))' />
+                                </div>
+                            </div>
+                        </li>
 
-                <section class="pos-nav-group" aria-label="F4 Nhận trả và Hoàn tiền">
-                    <h2 class="pos-nav-heading">
-                        <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f4"></use></svg>
-                        <span>F4 · Nhận trả &amp; Hoàn tiền</span>
-                    </h2>
-                    <partial name="_KhoNav" model='(("TraHang", "Index", "Lập phiếu trả & Hoàn tiền", currentController == "TraHang" && currentAction == "Index", khoUser is null || khoUser.CoQuyen("TRA_LAP_PHIEU", "ThuNgan")))' />
-                    <partial name="_KhoNav" model='(("TraHang", "TraCuu", "Tra cứu phiếu trả hàng", currentController == "TraHang" && currentAction == "TraCuu", khoUser is null || khoUser.CoQuyen("TRA_TRA_CUU")))' />
-                </section>
+                        <li class="pos-menu-item has-dropdown @(!canF4 ? "is-disabled" : "")" role="none">
+                            <button type="button" class="pos-menu-link @(isF4 ? "is-active" : "") @(!canF4 ? "is-disabled" : "")" aria-haspopup="true" aria-expanded="false" aria-disabled="@(!canF4 ? "true" : null)" disabled="@(!canF4)" title="@(!canF4 ? noPermTip : null)">
+                                <span>Nhận trả hàng</span>
+                                <svg class="pos-menu-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+                            </button>
+                            <div class="pos-mega-menu" role="menu">
+                                <div class="pos-mega-col">
+                                    <span class="pos-mega-heading">Nhận trả hàng và hoàn tiền</span>
+                                    <partial name="_KhoNav" model='(("TraHang", "Index", "Lập phiếu trả và hoàn tiền", IsPage("TraHang", "Index"), Can("TRA_LAP_PHIEU", "ThuNgan")))' />
+                                    <partial name="_KhoNav" model='(("TraHang", "TraCuu", "Tra cứu phiếu trả hàng", IsPage("TraHang", "TraCuu"), Can("TRA_TRA_CUU")))' />
+                                </div>
+                            </div>
+                        </li>
 
-                <section class="pos-nav-group" aria-label="F5 Nhập hàng và Trả tiền">
-                    <h2 class="pos-nav-heading">
-                        <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f5"></use></svg>
-                        <span>F5 · Nhập hàng &amp; Trả tiền</span>
-                    </h2>
-                    <partial name="_KhoNav" model='(("NhapHang", "Lap", "Lập phiếu nhập kho", currentController == "NhapHang" && (currentAction == "Lap"), khoUser is null || khoUser.CoQuyen("NHAP_LAP_NHAP")))' />
-                    <partial name="_KhoNav" model='(("NhapHang", "Index", "Sổ phiếu nhập và trả tiền NCC", currentController == "NhapHang" && (currentAction == "Index" || currentAction == "ChiTiet"), khoUser is null || khoUser.CoQuyen("NHAP_TRA_CUU")))' />
-                </section>
+                        <li class="pos-menu-item has-dropdown @(!canF5 ? "is-disabled" : "")" role="none">
+                            <button type="button" class="pos-menu-link @(isF5 ? "is-active" : "") @(!canF5 ? "is-disabled" : "")" aria-haspopup="true" aria-expanded="false" aria-disabled="@(!canF5 ? "true" : null)" disabled="@(!canF5)" title="@(!canF5 ? noPermTip : null)">
+                                <span>Nhập hàng</span>
+                                <svg class="pos-menu-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+                            </button>
+                            <div class="pos-mega-menu" role="menu">
+                                <div class="pos-mega-col">
+                                    <span class="pos-mega-heading">Nhập hàng và thanh toán NCC</span>
+                                    <partial name="_KhoNav" model='(("NhapHang", "Lap", "Lập và xác nhận phiếu nhập", IsPage("NhapHang", "Lap"), Can("NHAP_LAP_NHAP")))' />
+                                    <partial name="_KhoNav" model='(("NhapHang", "Index", "Tra cứu phiếu nhập & trả NCC", IsPage("NhapHang", "Index", "ChiTiet"), Can("NHAP_TRA_CUU")))' />
+                                </div>
+                            </div>
+                        </li>
 
-                <section class="pos-nav-group" aria-label="F6 Kiểm soát tồn kho">
-                    <h2 class="pos-nav-heading">
-                        <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f6"></use></svg>
-                        <span>F6 · Kiểm soát tồn kho</span>
-                    </h2>
-                    <partial name="_KhoNav" model='(("KiemKho", "TheKho", "Sổ chi tiết hàng hóa (Thẻ kho)", currentController == "KiemKho" && (currentAction == "TheKho"), khoUser is null || khoUser.CoQuyen("KHO_TRA_SO_HANG")))' />
-                    <partial name="_KhoNav" model='(("KiemKho", "Index", "Phiếu kiểm kê và cân chỉnh tồn", currentController == "KiemKho" && (currentAction == "Index" || currentAction is "ChiTiet" or "Lap"), khoUser is null || khoUser.CoQuyen("KHO_XEM_XET_KIEM")))' />
-                </section>
+                        <li class="pos-menu-item has-dropdown @(!canF6 ? "is-disabled" : "")" role="none">
+                            <button type="button" class="pos-menu-link @(isF6 ? "is-active" : "") @(!canF6 ? "is-disabled" : "")" aria-haspopup="true" aria-expanded="false" aria-disabled="@(!canF6 ? "true" : null)" disabled="@(!canF6)" title="@(!canF6 ? noPermTip : null)">
+                                <span>Kiểm soát tồn kho</span>
+                                <svg class="pos-menu-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+                            </button>
+                            <div class="pos-mega-menu" role="menu">
+                                <div class="pos-mega-col">
+                                    <span class="pos-mega-heading">Kiểm soát tồn kho</span>
+                                    <partial name="_KhoNav" model='(("KiemKho", "TheKho", "Tra cứu sổ hàng hóa (Thẻ kho)", IsPage("KiemKho", "TheKho"), Can("KHO_TRA_SO_HANG")))' />
+                                    <partial name="_KhoNav" model='(("KiemKho", "Index", "Kiểm kho và điều chỉnh tồn", IsPage("KiemKho", "Index", "ChiTiet", "Lap"), Can("KHO_XEM_XET_KIEM")))' />
+                                </div>
+                            </div>
+                        </li>
 
-                <section class="pos-nav-group" aria-label="F7 Quản lý ca và Sổ quỹ">
-                    <h2 class="pos-nav-heading">
-                        <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f7"></use></svg>
-                        <span>F7 · Quản lý ca &amp; Sổ quỹ</span>
-                    </h2>
-                    <partial name="_KhoNav" model='(("CaBan", "Index", "Quản lý ca & Bàn giao két", currentController == "CaBan" && currentAction == "Index", khoUser is null || khoUser.CoQuyen("CA_TRA_BAN_GIAO")))' />
-                    <partial name="_KhoNav" model='(("CaBan", "SoQuy", "Sổ quỹ & Thu chi tiền mặt", currentController == "CaBan" && currentAction == "SoQuy", khoUser is null || khoUser.CoQuyen("QUY_TRA_SO")))' />
-                </section>
+                        <li class="pos-menu-item has-dropdown is-align-end @(!canF7 ? "is-disabled" : "")" role="none">
+                            <button type="button" class="pos-menu-link @(isF7 ? "is-active" : "") @(!canF7 ? "is-disabled" : "")" aria-haspopup="true" aria-expanded="false" aria-disabled="@(!canF7 ? "true" : null)" disabled="@(!canF7)" title="@(!canF7 ? noPermTip : null)">
+                                <span>Ca &amp; Sổ quỹ</span>
+                                <svg class="pos-menu-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+                            </button>
+                            <div class="pos-mega-menu" role="menu">
+                                <div class="pos-mega-col">
+                                    <span class="pos-mega-heading">Quản lý ca và sổ quỹ</span>
+                                    <partial name="_KhoNav" model='(("CaBan", "Index", "Quản lý ca và bàn giao két", IsPage("CaBan", "Index"), Can("CA_TRA_BAN_GIAO")))' />
+                                    <partial name="_KhoNav" model='(("CaBan", "SoQuy", "Sổ quỹ và thu chi tiền mặt", IsPage("CaBan", "SoQuy"), Can("QUY_TRA_SO")))' />
+                                </div>
+                            </div>
+                        </li>
 
-                <section class="pos-nav-group" aria-label="F8 Báo cáo thống kê">
-                    <h2 class="pos-nav-heading">
-                        <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f8"></use></svg>
-                        <span>F8 · Báo cáo thống kê</span>
-                    </h2>
-                    <partial name="_KhoNav" model='(("BaoCaoQuay", "CuoiNgay", "Báo cáo cuối ngày", currentController == "BaoCaoQuay" && currentAction == "CuoiNgay", khoUser is null || khoUser.CoQuyen("BC_CUOI_NGAY")))' />
-                    <partial name="_KhoNav" model='(("BaoCaoQuay", "BanTra", "Thống kê bán và trả hàng", currentController == "BaoCaoQuay" && currentAction == "BanTra", khoUser is null || khoUser.CoQuyen("BC_BAN_TRA")))' />
-                    <partial name="_KhoNav" model='(("BaoCaoQuay", "ThanhToanLechCa", "Thanh toán và chênh lệch ca", currentController == "BaoCaoQuay" && currentAction == "ThanhToanLechCa", khoUser is null || khoUser.CoQuyen("BC_THANH_TOAN_CA")))' />
-                    <partial name="_KhoNav" model='(("BaoCao", "XuatNhapTon", "Thống kê xuất, nhập, tồn", currentController == "BaoCao" && (currentAction == "XuatNhapTon"), khoUser is null || khoUser.CoQuyen("BC_XUAT_NHAP_TON")))' />
-                    <partial name="_KhoNav" model='(("BaoCao", "CongNoNcc", "Nhập hàng và công nợ NCC", currentController == "BaoCao" && (currentAction == "CongNoNcc"), khoUser is null || khoUser.CoQuyen("BC_NHAP_CONG_NO")))' />
-                </section>
-            </nav>
-        </aside>
+                        <li class="pos-menu-item has-dropdown is-align-end @(!canF8 ? "is-disabled" : "")" role="none">
+                            <button type="button" class="pos-menu-link @(isF8 ? "is-active" : "") @(!canF8 ? "is-disabled" : "")" aria-haspopup="true" aria-expanded="false" aria-disabled="@(!canF8 ? "true" : null)" disabled="@(!canF8)" title="@(!canF8 ? noPermTip : null)">
+                                <span>Báo cáo thống kê</span>
+                                <svg class="pos-menu-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 6 8 10 12 6" /></svg>
+                            </button>
+                            <div class="pos-mega-menu is-two-col" role="menu">
+                                <div class="pos-mega-col">
+                                    <span class="pos-mega-heading">Báo cáo Quầy</span>
+                                    <partial name="_KhoNav" model='(("BaoCaoQuay", "CuoiNgay", "Tổng hợp hoạt động cuối ngày", IsPage("BaoCaoQuay", "CuoiNgay"), Can("BC_CUOI_NGAY")))' />
+                                    <partial name="_KhoNav" model='(("BaoCaoQuay", "BanTra", "Thống kê bán hàng và trả hàng", IsPage("BaoCaoQuay", "BanTra"), Can("BC_BAN_TRA")))' />
+                                    <partial name="_KhoNav" model='(("BaoCaoQuay", "ThanhToanLechCa", "Thanh toán và chênh lệch ca", IsPage("BaoCaoQuay", "ThanhToanLechCa"), Can("BC_THANH_TOAN_CA")))' />
+                                </div>
+                                <div class="pos-mega-col">
+                                    <span class="pos-mega-heading">Báo cáo Kho</span>
+                                    <partial name="_KhoNav" model='(("BaoCao", "XuatNhapTon", "Thống kê xuất, nhập, tồn", IsPage("BaoCao", "XuatNhapTon"), Can("BC_XUAT_NHAP_TON")))' />
+                                    <partial name="_KhoNav" model='(("BaoCao", "CongNoNcc", "Thống kê nhập hàng & công nợ NCC", IsPage("BaoCao", "CongNoNcc"), Can("BC_NHAP_CONG_NO")))' />
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
 
-        <div class="pos-backdrop" id="pos-backdrop" aria-hidden="true"></div>
-
-        <div class="pos-main">
-            <header class="pos-header @(stackHeaderOnMobile ? "pos-header-stack" : null)">
-                <div class="pos-header-left">
-                    <button type="button" class="pos-menu-btn" id="pos-menu-toggle" aria-controls="pos-sidebar" aria-expanded="false" aria-label="Mở thanh điều hướng">
-                        <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-menu"></use></svg>
-                    </button>
-                    <h1 class="pos-page-title">@pageTitle</h1>
-                </div>
-                <div class="pos-header-meta">
-                    <button type="button" class="pos-btn pos-btn-ghost pos-theme-toggle" id="pos-theme-toggle" aria-pressed="true" title="Bật hoặc tắt chủ đề Giáng sinh">
-                        <svg class="pos-icon pos-theme-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 5.4h-4.4L12 2.5zm0 4.5l4.8 6.8H7.2L12 7zm0 5.5l6.2 7.5H5.8L12 12.5zM10.8 20h2.4v2h-2.4v-2z" fill="currentColor"/></svg>
-                        <span class="pos-theme-toggle-label">Giáng sinh</span>
-                    </button>
-                    <span class="pos-pill">
-                        <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-store"></use></svg>
-                        <span>1 cửa hàng · 1 kho</span>
-                    </span>
-                    @if (khoUser is null)
+                    @if (canBanHang)
                     {
-                        <a class="pos-pill pos-pill-teal" asp-controller="HeThong" asp-action="DangNhap">Đăng nhập</a>
+                        <a class="pos-menubar-cta @(isBanHangPos ? "is-active" : "")" asp-controller="BanHang" asp-action="Index">
+                            <svg class="pos-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="9" cy="20" r="1.5" />
+                                <circle cx="18" cy="20" r="1.5" />
+                                <path d="M2 3h3l2.4 12.2a1.8 1.8 0 0 0 1.8 1.5h8.9a1.8 1.8 0 0 0 1.8-1.4L21.5 7H6" />
+                            </svg>
+                            <span>Bán hàng</span>
+                        </a>
                     }
                     else
                     {
-                        <span class="pos-pill pos-pill-teal">@khoUser.HoTen · @KhoDemoStore.VaiTros[khoUser.VaiTro]</span>
-                        <form asp-controller="HeThong" asp-action="DangXuat" method="post">
-                            <button class="pos-btn pos-btn-ghost" type="submit">Đăng xuất</button>
-                        </form>
+                        <span class="pos-menubar-cta is-disabled" aria-disabled="true" title="Vai trò hiện tại không có quyền lập hóa đơn bán hàng">
+                            <svg class="pos-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="9" cy="20" r="1.5" />
+                                <circle cx="18" cy="20" r="1.5" />
+                                <path d="M2 3h3l2.4 12.2a1.8 1.8 0 0 0 1.8 1.5h8.9a1.8 1.8 0 0 0 1.8-1.4L21.5 7H6" />
+                            </svg>
+                            <span>Bán hàng</span>
+                        </span>
                     }
                 </div>
-                <svg class="pos-header-xmas-lights" viewBox="0 0 1200 14" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M0 3 Q75 11 150 3 T300 3 T450 3 T600 3 T750 3 T900 3 T1050 3 T1200 3" fill="none" stroke="rgba(217,119,6,0.45)" stroke-width="1.2" />
-                    <circle cx="75" cy="7.5" r="2.6" fill="#f59e0b" />
-                    <circle cx="150" cy="4" r="2.4" fill="#15803d" />
-                    <circle cx="225" cy="7.5" r="2.6" fill="#9f1239" />
-                    <circle cx="300" cy="4" r="2.4" fill="#f59e0b" />
-                    <circle cx="375" cy="7.5" r="2.6" fill="#15803d" />
-                    <circle cx="450" cy="4" r="2.4" fill="#f59e0b" />
-                    <circle cx="525" cy="7.5" r="2.6" fill="#9f1239" />
-                    <circle cx="600" cy="4" r="2.4" fill="#15803d" />
-                    <circle cx="675" cy="7.5" r="2.6" fill="#f59e0b" />
-                    <circle cx="750" cy="4" r="2.4" fill="#9f1239" />
-                    <circle cx="825" cy="7.5" r="2.6" fill="#15803d" />
-                    <circle cx="900" cy="4" r="2.4" fill="#f59e0b" />
-                    <circle cx="975" cy="7.5" r="2.6" fill="#9f1239" />
-                    <circle cx="1050" cy="4" r="2.4" fill="#15803d" />
-                    <circle cx="1125" cy="7.5" r="2.6" fill="#f59e0b" />
-                </svg>
-            </header>
 
+                <svg class="pos-header-xmas-lights" viewBox="0 0 1200 14" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0 3 Q75 11 150 3 T300 3 T450 3 T600 3 T750 3 T900 3 T1050 3 T1200 3" fill="none" stroke="rgba(253,224,71,0.55)" stroke-width="1.2" />
+                    <circle cx="75" cy="7.5" r="2.6" fill="#fde047" />
+                    <circle cx="150" cy="4" r="2.4" fill="#4ade80" />
+                    <circle cx="225" cy="7.5" r="2.6" fill="#fb7185" />
+                    <circle cx="300" cy="4" r="2.4" fill="#fde047" />
+                    <circle cx="375" cy="7.5" r="2.6" fill="#4ade80" />
+                    <circle cx="450" cy="4" r="2.4" fill="#fde047" />
+                    <circle cx="525" cy="7.5" r="2.6" fill="#fb7185" />
+                    <circle cx="600" cy="4" r="2.4" fill="#4ade80" />
+                    <circle cx="675" cy="7.5" r="2.6" fill="#fde047" />
+                    <circle cx="750" cy="4" r="2.4" fill="#fb7185" />
+                    <circle cx="825" cy="7.5" r="2.6" fill="#4ade80" />
+                    <circle cx="900" cy="4" r="2.4" fill="#fde047" />
+                    <circle cx="975" cy="7.5" r="2.6" fill="#fb7185" />
+                    <circle cx="1050" cy="4" r="2.4" fill="#4ade80" />
+                    <circle cx="1125" cy="7.5" r="2.6" fill="#fde047" />
+                </svg>
+            </nav>
+        </header>
+
+        <div class="pos-main">
             <main class="pos-content" id="main-content">
                 @if (TempData["KhoSuccess"] is string msg)
                 { <p class="kho-feedback" role="status">@msg</p> }

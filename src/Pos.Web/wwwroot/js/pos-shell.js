@@ -23,134 +23,78 @@
         applyChristmasTheme(nextEnabled);
     });
 
-    // 2. Auto-hide hover sidebar on desktop + accessible click drawer on all viewports
-    const toggleBtn = document.getElementById("pos-menu-toggle");
-    const closeBtn = document.getElementById("pos-sidebar-close");
-    const backdrop = document.getElementById("pos-backdrop");
-    const sidebar = document.getElementById("pos-sidebar");
-    const hoverZone = document.getElementById("pos-sidebar-hover-zone");
-    const content = document.querySelector(".pos-main");
-    const mobile = window.matchMedia("(max-width: 1024px)");
+    // 2. KiotViet-style 2-tier topbar dropdowns + responsive mobile menu
+    const menubar = document.getElementById("pos-menubar");
+    const mobileToggle = document.getElementById("pos-mobile-toggle");
+    const dropdownItems = Array.from(document.querySelectorAll(".pos-menu-item.has-dropdown"));
+    const mobileQuery = window.matchMedia("(max-width: 1080px)");
 
-    if (!toggleBtn || !closeBtn || !backdrop || !sidebar || !content) return;
-
-    let open = false;
-    let hoverOpen = false;
-    let hideTimer = null;
-
-    function clearHideTimer() {
-        if (hideTimer !== null) {
-            window.clearTimeout(hideTimer);
-            hideTimer = null;
-        }
-    }
-
-    function setHoverOpen(nextHover) {
-        if (mobile.matches) {
-            nextHover = false;
-        }
-        hoverOpen = nextHover;
-        document.body.classList.toggle("pos-nav-hover", hoverOpen && !open);
-        if (!open) {
-            sidebar.inert = !hoverOpen;
-        }
-    }
-
-    function scheduleHoverClose() {
-        clearHideTimer();
-        hideTimer = window.setTimeout(() => {
-            if (!open && !sidebar.matches(":hover") && !(hoverZone && hoverZone.matches(":hover"))) {
-                setHoverOpen(false);
-            }
-        }, 220);
-    }
-
-    function setSidebarOpen(nextOpen) {
-        clearHideTimer();
-        const focusWasInSidebar = sidebar.contains(document.activeElement);
-        open = nextOpen;
-        if (open) {
-            hoverOpen = false;
-            document.body.classList.remove("pos-nav-hover");
-        }
-        document.body.classList.toggle("pos-nav-open", open);
-        toggleBtn.setAttribute("aria-expanded", String(open));
-        if (open) {
-            sidebar.inert = false;
-            sidebar.setAttribute("role", "dialog");
-            sidebar.setAttribute("aria-modal", "true");
-            closeBtn.focus();
-            content.inert = true;
-        } else {
-            content.inert = false;
-            if (focusWasInSidebar) toggleBtn.focus();
-            sidebar.inert = !hoverOpen;
-            sidebar.removeAttribute("role");
-            sidebar.removeAttribute("aria-modal");
-        }
-    }
-
-    toggleBtn.addEventListener("click", () => setSidebarOpen(!open));
-    closeBtn.addEventListener("click", () => {
-        setHoverOpen(false);
-        setSidebarOpen(false);
-    });
-    backdrop.addEventListener("click", () => setSidebarOpen(false));
-    mobile.addEventListener("change", () => {
-        setHoverOpen(false);
-        setSidebarOpen(false);
-    });
-
-    if (hoverZone) {
-        hoverZone.addEventListener("mouseenter", () => {
-            clearHideTimer();
-            setHoverOpen(true);
+    function closeAllDropdowns(exceptItem) {
+        dropdownItems.forEach((item) => {
+            if (item === exceptItem) return;
+            item.classList.remove("is-open");
+            const btn = item.querySelector(".pos-menu-link");
+            if (btn) btn.setAttribute("aria-expanded", "false");
         });
-        hoverZone.addEventListener("mouseleave", scheduleHoverClose);
     }
 
-    sidebar.addEventListener("mouseenter", () => {
-        if (!mobile.matches) {
-            clearHideTimer();
-            setHoverOpen(true);
-        }
+    function setMobileOpen(open) {
+        if (!menubar || !mobileToggle) return;
+        menubar.classList.toggle("is-mobile-open", open);
+        mobileToggle.setAttribute("aria-expanded", String(open));
+        if (!open) closeAllDropdowns(null);
+    }
+
+    mobileToggle?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = !menubar?.classList.contains("is-mobile-open");
+        setMobileOpen(next);
     });
-    sidebar.addEventListener("mouseleave", () => {
-        if (!mobile.matches && !open) {
-            scheduleHoverClose();
+
+    dropdownItems.forEach((item) => {
+        if (item.classList.contains("is-disabled")) return;
+        const trigger = item.querySelector(".pos-menu-link");
+        if (!trigger) return;
+
+        trigger.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const willOpen = !item.classList.contains("is-open");
+            closeAllDropdowns(willOpen ? item : null);
+            item.classList.toggle("is-open", willOpen);
+            trigger.setAttribute("aria-expanded", String(willOpen));
+        });
+
+        item.addEventListener("mouseenter", () => {
+            if (mobileQuery.matches) return;
+            closeAllDropdowns(item);
+            item.classList.add("is-open");
+            trigger.setAttribute("aria-expanded", "true");
+        });
+
+        item.addEventListener("mouseleave", () => {
+            if (mobileQuery.matches) return;
+            item.classList.remove("is-open");
+            trigger.setAttribute("aria-expanded", "false");
+        });
+    });
+
+    document.addEventListener("click", (e) => {
+        if (menubar && !menubar.contains(e.target) && (!mobileToggle || !mobileToggle.contains(e.target))) {
+            closeAllDropdowns(null);
+            if (mobileQuery.matches) setMobileOpen(false);
         }
     });
 
-    document.addEventListener("mousemove", (event) => {
-        if (mobile.matches || open || hoverOpen) return;
-        if (event.clientX <= 10) {
-            clearHideTimer();
-            setHoverOpen(true);
-        }
-    }, { passive: true });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-            if (open) {
-                event.preventDefault();
-                setSidebarOpen(false);
-            } else if (hoverOpen) {
-                setHoverOpen(false);
-            }
-            return;
-        }
-        if (!open || event.key !== "Tab") return;
-        const links = sidebar.querySelectorAll("a[href], button:not(:disabled)");
-        const first = links[0];
-        const last = links[links.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            closeAllDropdowns(null);
+            setMobileOpen(false);
         }
     });
 
-    setSidebarOpen(false);
+    mobileQuery.addEventListener("change", () => {
+        closeAllDropdowns(null);
+        setMobileOpen(false);
+    });
 })();

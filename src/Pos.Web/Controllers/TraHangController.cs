@@ -22,6 +22,8 @@ public sealed class TraHangController(IAuthorizationService auth, ReturnService 
             ViewData["CaMo"] = ca?.MaCa;
             ViewData["ActorId"] = actor.Ma;
             ViewData["ActorName"] = actor.HoTen;
+            var ganDay = await lookup.TimTrangHoaDonAsync(null, null, null, "DaXacNhan", DateTime.MinValue, MocCuoiSql, 1, ct);
+            ViewData["HoaDonGanDay"] = ganDay.Dongs;
 
             var maGoc = LocMa(maHoaDon);
             PhieuTra? nhap = null;

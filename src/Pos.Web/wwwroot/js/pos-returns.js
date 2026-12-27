@@ -105,6 +105,11 @@
         } else {
             bank.value = String(Math.max(0, total - (Number(cash.value) || 0)));
         }
+
+        if (typeof Event === "function" && typeof cash.dispatchEvent === "function") {
+            cash.dispatchEvent(new Event("input"));
+            bank.dispatchEvent(new Event("input"));
+        }
     }
 
     function showMessage(text, isError) {
@@ -223,6 +228,17 @@
 
     form.addEventListener("input", e => update(e.target));
     form.addEventListener("change", e => update(e.target));
+    get("return-sync-stock")?.addEventListener("click", () => {
+        for (const row of rows) {
+            const qtyInput = row.querySelector(".qty");
+            const stockInput = row.querySelector(".stock");
+            const qty = qtyInput.valueAsNumber || 0;
+            if (qty > 0) {
+                stockInput.value = String(qty);
+            }
+        }
+        update(null);
+    });
 
     form.addEventListener("submit", e => {
         e.preventDefault();
@@ -267,6 +283,18 @@
         }
 
         const isConfirm = e.submitter?.value === "confirm";
+        if (isConfirm && typeof window.confirm === "function") {
+            const tienMatVal = Number(cash.value) || 0;
+            const chuyenKhoanVal = Number(bank.value) || 0;
+            const tongHoan = tienMatVal + chuyenKhoanVal;
+            const tongNhapLai = lines.reduce((sum, l) => sum + l.nhapLai, 0);
+            const ok = window.confirm(
+                `Xác nhận hoàn tiền ${money(tongHoan)} (Tiền mặt: ${money(tienMatVal)}, Chuyển khoản: ${money(chuyenKhoanVal)}) cho hóa đơn ${form.dataset.invoice} và nhập lại kho ${tongNhapLai} sản phẩm?`
+            );
+            if (!ok) {
+                return;
+            }
+        }
         const requestId = (window.crypto && window.crypto.randomUUID)
             ? window.crypto.randomUUID()
             : String(Date.now()) + Math.random().toString(16).slice(2);

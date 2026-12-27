@@ -6,14 +6,22 @@
         const delta = document.querySelector("#delta");
 
         function update() {
-            delta.textContent = counted.value && counted.validity.valid
-                ? (counted.valueAsNumber - expected).toLocaleString("vi-VN") + " đ" : "—";
+            delta.classList.remove("kho-negative", "kho-positive");
+            if (counted.value && counted.validity.valid) {
+                const diff = counted.valueAsNumber - expected;
+                delta.textContent = (diff > 0 ? "+" : "") + diff.toLocaleString("vi-VN") + " đ";
+                if (diff < 0) delta.classList.add("kho-negative");
+                else if (diff > 0) delta.classList.add("kho-positive");
+            } else {
+                delta.textContent = "—";
+            }
         }
 
         notes.forEach(note => note.addEventListener("input", () => {
             counted.value = notes.every(input => input.validity.valid)
                 ? notes.reduce((sum, input) => sum + Number(input.value) * Number(input.dataset.note), 0)
                 : "";
+            counted.dispatchEvent(new Event("input", { bubbles: true }));
             update();
         }));
         counted.addEventListener("input", () => {
@@ -108,7 +116,23 @@
         form.addEventListener("submit", event => {
             event.preventDefault();
             if (pending) return;
-            if (form.dataset.shift === "quy") {
+            if (form.dataset.shiftAction === "open") {
+                const dau = Number(form.elements.namedItem("Dau")?.value || "0");
+                const tienText = Number.isFinite(dau) ? dau.toLocaleString("vi-VN") + " đ" : "";
+                if (!window.confirm(`Xác nhận mở ca bán hàng với tiền mặt đầu ca ${tienText}?`)) {
+                    return;
+                }
+            } else if (form.dataset.shiftAction === "close") {
+                const maCa = form.elements.namedItem("Ma")?.value || "";
+                const dem = Number(form.elements.namedItem("Dem")?.value || "0");
+                const expectedVal = Number(document.querySelector("#expected")?.dataset.value || "0");
+                const diff = dem - expectedVal;
+                const diffText = (diff > 0 ? "+" : "") + diff.toLocaleString("vi-VN") + " đ";
+                const warn = diff !== 0 ? `\nLƯU Ý: Đang có chênh lệch két ${diffText}!` : "\nTiền thực đếm khớp với tiền dự kiến.";
+                if (!window.confirm(`Chốt đóng ca ${maCa}?\nTiền dự kiến: ${expectedVal.toLocaleString("vi-VN")} đ\nTiền thực đếm: ${dem.toLocaleString("vi-VN")} đ${warn}\n\nThao tác đóng ca không thể hoàn tác.`)) {
+                    return;
+                }
+            } else if (form.dataset.shift === "quy") {
                 const loai = form.elements.namedItem("Loai")?.value || "";
                 const nguon = form.elements.namedItem("Nguon")?.value === "KetCa" ? "Két ca" : "Quỹ cửa hàng";
                 const soTien = Number(form.elements.namedItem("SoTien")?.value || "0");

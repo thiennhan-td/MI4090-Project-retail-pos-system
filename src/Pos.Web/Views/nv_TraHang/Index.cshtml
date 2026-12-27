@@ -6,6 +6,7 @@
     var nhap = Model.NhapDangMo;
     var caMo = ViewData["CaMo"] as string;
     var danhTinh = ViewData["NguoiDungQuay"] as Pos.Web.Controllers.NguoiDungQuay;
+    var hoaDonGanDay = ViewData["HoaDonGanDay"] as IReadOnlyList<Pos.Infrastructure.Repositories.Counter.HoaDonTomTat> ?? [];
     var dongNhapMap = nhap?.Dong.ToDictionary(d => d.Dong) ?? [];
     var initialMode = nhap == null
         ? "cash"
@@ -29,15 +30,36 @@
         }
     </div>
     <div class="pos-f3-toolbar-actions">
+        @if (caMo is null && danhTinh?.CoQuyen("CA_MO") == true)
+        {
+            <a class="pos-btn pos-btn-primary" asp-controller="CaBan" asp-action="Index" asp-fragment="mo-ca">Mở ca bán hàng</a>
+        }
         <a class="pos-btn pos-btn-secondary" asp-controller="TraHang" asp-action="TraCuu">Tra cứu phiếu trả hàng</a>
     </div>
 </section>
+
+@if (caMo is null)
+{
+    <div class="kho-warn-box" style="margin-bottom: 1rem;" role="status">
+        <strong>Bạn chưa mở ca bán hàng.</strong> Bạn vẫn có thể tra hóa đơn gốc, nhưng cần mở ca trước khi lưu nháp hoặc xác nhận hoàn tiền.
+        @if (danhTinh?.CoQuyen("CA_MO") == true)
+        {
+            <a asp-controller="CaBan" asp-action="Index" asp-fragment="mo-ca" style="margin-left: .5rem; font-weight: 700;">Mở ca ngay →</a>
+        }
+    </div>
+}
 
 <section class="pos-card" style="margin-bottom: 1rem;">
     <form method="get" class="pos-filter-grid" id="return-search-form">
         <div class="pos-field">
             <label for="search-invoice">Hóa đơn gốc</label>
-            <input id="search-invoice" class="pos-input" name="maHoaDon" value="@Model.MaHoaDon" required placeholder="Nhập mã hóa đơn đã xác nhận (VD: S-HD-01)" />
+            <input id="search-invoice" class="pos-input" name="maHoaDon" value="@Model.MaHoaDon" list="return-recent-invoices" required placeholder="Nhập hoặc chọn mã hóa đơn đã xác nhận (VD: S-HD-01)" />
+            <datalist id="return-recent-invoices">
+                @foreach (var hd in hoaDonGanDay)
+                {
+                    <option value="@hd.MaHoaDon">@hd.MaHoaDon · @hd.TenNguoiLap · @hd.TongTien.ToString("N0", vi) đ</option>
+                }
+            </datalist>
         </div>
         <div class="pos-filter-actions">
             <button type="submit" class="pos-btn pos-btn-primary">Tìm hóa đơn</button>
@@ -67,6 +89,41 @@
 @if (Model.Loi != null)
 {
     <p class="pos-alert pos-alert-error" role="alert">@Model.Loi</p>
+}
+
+@if (Model.Dong.Length == 0 && hoaDonGanDay.Count > 0)
+{
+    <section class="pos-card" style="margin-bottom: 1rem;">
+        <div class="kho-card-head">
+            <h2>Hóa đơn đã xác nhận gần đây</h2>
+            <p class="kho-muted">Chọn nhanh một hóa đơn để lập phiếu trả mà không cần gõ mã thủ công.</p>
+        </div>
+        <div class="pos-table-wrap">
+            <table class="pos-table kho-table">
+                <thead>
+                    <tr>
+                        <th>Mã hóa đơn</th>
+                        <th>Thu ngân</th>
+                        <th>Ca bán</th>
+                        <th class="kho-num">Tổng tiền</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hd in hoaDonGanDay.Take(8))
+                    {
+                        <tr>
+                            <td><strong>@hd.MaHoaDon</strong></td>
+                            <td>@hd.TenNguoiLap</td>
+                            <td>@hd.MaCa</td>
+                            <td class="kho-num">@hd.TongTien.ToString("N0", vi) đ</td>
+                            <td><a class="pos-btn pos-btn-secondary" asp-action="Index" asp-route-maHoaDon="@hd.MaHoaDon">Chọn trả</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
 }
 
 @if (Model.Dong.Length > 0)
@@ -129,9 +186,12 @@
                     </table>
                 </div>
 
-                <p class="pos-muted" style="margin: 0.75rem 0; font-size: 0.85rem;">
-                    Chỉ nhập lại kho các đơn vị hàng còn nguyên tem, bao bì và đủ điều kiện bán lại.
-                </p>
+                <div class="kho-toolbar" style="margin: 0.75rem 0;">
+                    <p class="pos-muted" style="font-size: 0.85rem;">
+                        Chỉ nhập lại kho các đơn vị hàng còn nguyên tem, bao bì và đủ điều kiện bán lại.
+                    </p>
+                    <button type="button" class="kho-chip" id="return-sync-stock">Nhập lại kho = SL trả (toàn bộ dòng đang chọn)</button>
+                </div>
 
                 <div class="pos-total-box">
                     <span>Tổng tiền hoàn</span>
@@ -149,11 +209,13 @@
                     </div>
                     <div class="pos-field">
                         <label for="cash">Tiền mặt (đ)</label>
-                        <input id="cash" class="pos-input pos-input-num" type="number" min="0" step="1" inputmode="numeric" value="@(nhap?.TienMat.ToString("0") ?? "0")" />
+                        <input id="cash" class="pos-input pos-input-num" type="number" min="0" step="1" inputmode="numeric" value="@(nhap?.TienMat.ToString("0") ?? "0")" data-kho-vnd-input />
+                        <div class="kho-price-meta"><span class="kho-price-preview" data-kho-vnd-preview></span></div>
                     </div>
                     <div class="pos-field">
                         <label for="bank">Chuyển khoản (đ)</label>
-                        <input id="bank" class="pos-input pos-input-num" type="number" min="0" step="1" inputmode="numeric" value="@(nhap?.ChuyenKhoan.ToString("0") ?? "0")" />
+                        <input id="bank" class="pos-input pos-input-num" type="number" min="0" step="1" inputmode="numeric" value="@(nhap?.ChuyenKhoan.ToString("0") ?? "0")" data-kho-vnd-input />
+                        <div class="kho-price-meta"><span class="kho-price-preview" data-kho-vnd-preview></span></div>
                     </div>
                 </div>
 
@@ -168,4 +230,5 @@
 
 @section Scripts {
     <script src="~/js/pos-returns.js" asp-append-version="true"></script>
+    <script src="~/js/pos-kho.js" asp-append-version="true"></script>
 }

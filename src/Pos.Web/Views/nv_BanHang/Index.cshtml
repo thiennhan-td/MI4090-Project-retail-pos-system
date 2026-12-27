@@ -29,7 +29,17 @@
                asp-route-trangThai="Nhap" asp-fragment="pos-invoice-list">Hóa đơn nháp</a>
             <a class="pos-btn pos-btn-ghost" asp-controller="BanHang" asp-action="TraCuu">Tra cứu hóa đơn</a>
         }
-        @if (Model.ThongBaoLoi is null || Model.TraCuuUrl is not null)
+        @if (Model.MaCaHienTai.Length == 0 && Model.ThongBaoLoi is null)
+{
+    <div class="kho-warn-box" style="margin-bottom: 1rem;" role="status">
+        <strong>Bạn chưa mở ca bán hàng.</strong> Hãy mở ca trước khi lập nháp hoặc xác nhận bán hàng.
+        @if (actor.CoQuyen("CA_MO"))
+        {
+            <a asp-controller="CaBan" asp-action="Index" asp-fragment="mo-ca" style="margin-left: .5rem; font-weight: 700;">Mở ca bán hàng ngay →</a>
+        }
+    </div>
+}
+@if (Model.ThongBaoLoi is null || Model.TraCuuUrl is not null)
         {
             <a class="pos-btn pos-btn-ghost pos-sales-jump" id="pos-sales-jump" href="#pos-invoice-editor"
                hidden="@(Model.ThongBaoLoi is not null)">Đến giỏ hàng</a>
@@ -48,6 +58,16 @@
             }
             <a class="pos-btn pos-btn-primary" asp-controller="BanHang" asp-action="Index">Lập hóa đơn mới</a>
         </div>
+    </div>
+}
+@if (Model.MaCaHienTai.Length == 0 && Model.ThongBaoLoi is null)
+{
+    <div class="kho-warn-box" style="margin-bottom: 1rem;" role="status">
+        <strong>Bạn chưa mở ca bán hàng.</strong> Hãy mở ca trước khi lập nháp hoặc xác nhận bán hàng.
+        @if (actor.CoQuyen("CA_MO"))
+        {
+            <a asp-controller="CaBan" asp-action="Index" asp-fragment="mo-ca" style="margin-left: .5rem; font-weight: 700;">Mở ca bán hàng ngay →</a>
+        }
     </div>
 }
 @if (Model.ThongBaoLoi is null || Model.TraCuuUrl is not null)
@@ -157,7 +177,8 @@
                     <label for="pos-cash-allocated">Tiền mặt phân bổ vào hóa đơn (đ)</label>
                     <button type="button" class="pos-link-btn" id="pos-fill-cash-remaining">Điền phần còn lại</button>
                 </div>
-                <input type="number" id="pos-cash-allocated" class="pos-input pos-input-num" min="0" step="1000" inputmode="numeric" placeholder="0" />
+                <input type="number" id="pos-cash-allocated" class="pos-input pos-input-num" min="0" step="1000" inputmode="numeric" placeholder="0" data-kho-vnd-input />
+                <div class="kho-price-meta"><span class="kho-price-preview" data-kho-vnd-preview></span></div>
             </div>
 
             <!-- Khối Tiền khách đưa (hiện khi Tiền mặt hoặc Hỗn hợp) -->
@@ -166,7 +187,8 @@
                     <label for="pos-cash-given">Tiền mặt khách đưa (đ)</label>
                     <span class="pos-muted" style="font-size: 0.78rem;">Phân bổ mặt: <strong class="pos-num" id="pos-cash-alloc-summary">0 đ</strong></span>
                 </div>
-                <input type="number" id="pos-cash-given" class="pos-input pos-input-num" min="0" step="1000" inputmode="numeric" placeholder="Nhập số tiền khách đưa" />
+                <input type="number" id="pos-cash-given" class="pos-input pos-input-num" min="0" step="1000" inputmode="numeric" placeholder="Nhập số tiền khách đưa" data-kho-vnd-input />
+                <div class="kho-price-meta"><span class="kho-price-preview" data-kho-vnd-preview></span></div>
                 <div class="pos-denom-row" aria-label="Mệnh giá tiền nhanh">
                     <button type="button" class="pos-denom-btn" data-denom="exact">Vừa đủ</button>
                     <button type="button" class="pos-denom-btn" data-denom="20000">20.000</button>
@@ -184,7 +206,8 @@
                     <label for="pos-transfer-amount">Số tiền chuyển khoản (đ)</label>
                     <button type="button" class="pos-link-btn" id="pos-fill-transfer-remaining">Điền phần còn lại</button>
                 </div>
-                <input type="number" id="pos-transfer-amount" class="pos-input pos-input-num" min="0" step="1000" inputmode="numeric" placeholder="0" />
+                <input type="number" id="pos-transfer-amount" class="pos-input pos-input-num" min="0" step="1000" inputmode="numeric" placeholder="0" data-kho-vnd-input />
+                <div class="kho-price-meta"><span class="kho-price-preview" data-kho-vnd-preview></span></div>
             </div>
 
             <div class="pos-summary-grid">
@@ -235,4 +258,5 @@
 
 @section Scripts {
     <script src="~/js/pos-sales.js" asp-append-version="true"></script>
+    <script src="~/js/pos-kho.js" asp-append-version="true"></script>
 }

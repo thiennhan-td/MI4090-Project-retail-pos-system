@@ -11,11 +11,14 @@
 {
     <section id="mo-ca" class="pos-card">
         <h2>Mở ca bán hàng</h2>
-        <form asp-action="Mo" method="post" class="pos-filter-grid" data-shift="ca" data-login-url="@loginUrl">
+        <form asp-action="Mo" method="post" class="pos-filter-grid" data-shift="ca" data-shift-action="open" data-login-url="@loginUrl">
             <input type="hidden" name="MaYeuCau" value="@Guid.NewGuid()" />
-            <label>Tiền mặt đầu ca (đ)
-                <input class="pos-input" required name="Dau" type="number" min="0" max="999999999999999" step="1" />
-            </label>
+            <div>
+                <label>Tiền mặt đầu ca (đ)
+                    <input class="pos-input" required name="Dau" type="number" min="0" max="999999999999999" step="1" data-kho-vnd-input />
+                </label>
+                <div class="kho-price-meta"><span class="kho-price-preview" data-kho-vnd-preview></span></div>
+            </div>
             <button class="pos-btn pos-btn-primary">Mở ca</button>
         </form>
     </section>
@@ -57,7 +60,7 @@
         else if (Model.CoTheDong)
         {
             <h3>Đếm tiền bàn giao</h3>
-            <form asp-action="Dong" method="post" data-shift="ca" data-login-url="@loginUrl">
+            <form asp-action="Dong" method="post" data-shift="ca" data-shift-action="close" data-login-url="@loginUrl">
                 <input type="hidden" name="Ma" value="@ca.MaCa" />
                 <div class="pos-filter-grid">
                     @foreach (var menhGia in new[] { 500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000 })
@@ -67,10 +70,13 @@
                         </label>
                     }
                 </div>
-                <label>Tiền thực đếm (đ)
-                    <input class="pos-input" type="number" name="Dem" min="0" max="999999999999999" step="1" required />
-                </label>
-                <p>Chênh lệch <output id="delta">—</output></p>
+                <div style="margin-top: .75rem;">
+                    <label>Tiền thực đếm (đ)
+                        <input class="pos-input" type="number" name="Dem" min="0" max="999999999999999" step="1" required data-kho-vnd-input />
+                    </label>
+                    <div class="kho-price-meta"><span class="kho-price-preview" data-kho-vnd-preview></span></div>
+                </div>
+                <p style="margin: .5rem 0 .75rem;">Chênh lệch: <strong><output id="delta">—</output></strong></p>
                 <button class="pos-btn pos-btn-primary">Chốt đóng ca</button>
             </form>
         }

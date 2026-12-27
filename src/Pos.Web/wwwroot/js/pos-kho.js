@@ -345,6 +345,16 @@ document.querySelectorAll('[data-kho-vnd-input]').forEach(input => {
     updateVnd();
 });
 
+document.addEventListener('click', event => {
+    if (event.target.closest('.pos-denom-btn, #pos-fill-cash-remaining, #pos-fill-transfer-remaining, .pos-mode-btn')) {
+        window.setTimeout(() => {
+            document.querySelectorAll('[data-kho-vnd-input]').forEach(el => {
+                el.dispatchEvent(new Event('input'));
+            });
+        }, 0);
+    }
+});
+
 // 2c. F1 — Hiện/ẩn mật khẩu trên form Tài khoản
 document.querySelectorAll('[data-kho-pw-toggle]').forEach(btn => {
     const input = btn.closest('.kho-pw-row')?.querySelector('[data-kho-pw-input]');

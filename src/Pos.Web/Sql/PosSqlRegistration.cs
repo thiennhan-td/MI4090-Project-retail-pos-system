@@ -53,7 +53,8 @@ public static class PosSqlRegistration
         services.AddScoped<SqlPhieuNhapRepository>();
         services.AddScoped<IPhieuNhapRepository>(provider => provider.GetRequiredService<SqlPhieuNhapRepository>());
         services.AddScoped<IPhieuKiemRepository, SqlPhieuKiemRepository>();
-        services.AddScoped<IBienDongKhoRepository, SqlBienDongKhoRepository>();
+        services.AddScoped<SqlBienDongKhoRepository>();
+        services.AddScoped<IBienDongKhoRepository>(provider => provider.GetRequiredService<SqlBienDongKhoRepository>());
         services.AddScoped<IInventoryReportRepository, SqlInventoryReportRepository>();
 
         services.AddSingleton<IMatKhauHasher, Pbkdf2PasswordHasher>();

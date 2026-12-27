@@ -31,7 +31,7 @@
         <p>
             @(khoUser is null
                 ? "Hệ thống quản lý bán lẻ và tồn kho chuẩn giao dịch cho cửa hàng. Đăng nhập để bắt đầu bán hàng, quản lý ca, nhập kho và đối chiếu báo cáo."
-                : $"Bạn đang làm việc với vai trò {KhoDemoStore.VaiTros[khoUser.VaiTro]}. Chọn nhanh một nghiệp vụ bên cạnh hoặc dùng thanh điều hướng bên trái.")
+                : $"Bạn đang làm việc với vai trò {KhoDemoStore.VaiTros[khoUser.VaiTro]}. Chọn nhanh một nghiệp vụ bên cạnh hoặc dùng thanh điều hướng phía trên.")
         </p>
     </div>
 
@@ -65,6 +65,20 @@
                 <a class="pos-btn pos-btn-hero-ghost" asp-controller="BaoCaoQuay" asp-action="CuoiNgay">
                     <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f8"></use></svg>
                     <span>Báo cáo cuối ngày</span>
+                </a>
+            }
+            @if (!khoUser.CoQuyen("BAN_LAP_HD", "ThuNgan") && khoUser.CoQuyen("NHAP_LAP_NHAP"))
+            {
+                <a class="pos-btn pos-btn-hero" asp-controller="NhapHang" asp-action="Lap">
+                    <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f5"></use></svg>
+                    <span>Lập phiếu nhập</span>
+                </a>
+            }
+            @if (!khoUser.CoQuyen("BAN_LAP_HD", "ThuNgan") && khoUser.CoQuyen("KHO_TRA_SO_HANG"))
+            {
+                <a class="pos-btn pos-btn-hero-ghost" asp-controller="KiemKho" asp-action="Index">
+                    <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f6"></use></svg>
+                    <span>Phiếu kiểm kê kho</span>
                 </a>
             }
         }
@@ -270,50 +284,126 @@
     </div>
 </section>
 
+@{
+    var canBanHang = khoUser is null || khoUser.CoQuyen("BAN_LAP_HD", "ThuNgan");
+    var canHoaDon = khoUser is null || khoUser.CoQuyen("BAN_TRA_IN_HD");
+    var canTraHang = khoUser is null || khoUser.CoQuyen("TRA_TRA_CUU") || khoUser.CoQuyen("TRA_LAP_PHIEU", "ThuNgan");
+    var canCaBan = khoUser is null || khoUser.CoQuyen("CA_TRA_BAN_GIAO") || khoUser.CoQuyen("QUY_TRA_SO") || khoUser.CoQuyen("CA_MO", "ThuNgan");
+    var canDanhMuc = khoUser is null || khoUser.CoQuyen("DM_HANG_XEM") || khoUser.CoQuyen("DM_NHOM_XEM") || khoUser.CoQuyen("DM_NCC_XEM");
+    var canNhapHang = khoUser is null || khoUser.CoQuyen("NHAP_TRA_CUU");
+    var canTonKho = khoUser is null || khoUser.CoQuyen("KHO_TRA_SO_HANG") || khoUser.CoQuyen("KHO_XEM_XET_KIEM");
+    var bcController = khoUser is null || khoUser.CoQuyen("BC_CUOI_NGAY") ? "BaoCaoQuay"
+        : khoUser.CoQuyen("BC_XUAT_NHAP_TON") || khoUser.CoQuyen("BC_NHAP_CONG_NO") ? "BaoCao" : "BaoCaoQuay";
+    var bcAction = khoUser is null || khoUser.CoQuyen("BC_CUOI_NGAY") ? "CuoiNgay"
+        : khoUser.CoQuyen("BC_XUAT_NHAP_TON") ? "XuatNhapTon"
+        : khoUser.CoQuyen("BC_NHAP_CONG_NO") ? "CongNoNcc" : "CuoiNgay";
+    var canBaoCao = khoUser is null || khoUser.CoQuyen("BC_CUOI_NGAY") || khoUser.CoQuyen("BC_XUAT_NHAP_TON") || khoUser.CoQuyen("BC_NHAP_CONG_NO");
+}
 <div class="pos-home-section-head">
     <h3>Phân hệ Quầy · Bán hàng, Trả hàng &amp; Sổ quỹ</h3>
     <span class="pos-pill">F3 · F4 · F7 · F8</span>
 </div>
 <div class="pos-home-tiles">
-    <a class="pos-home-tile" asp-controller="BanHang" asp-action="Index">
-        <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon"><svg class="pos-xmas-hat pos-xmas-hat-tile" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
-            <span class="pos-home-tile-code">F3 · Bán hàng</span>
+    @if (canBanHang)
+    {
+        <a class="pos-home-tile" asp-controller="BanHang" asp-action="Index">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon"><svg class="pos-xmas-hat pos-xmas-hat-tile" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
+                <span class="pos-home-tile-code">F3 · Bán hàng</span>
+            </div>
+            <strong>Màn hình Bán hàng POS</strong>
+            <p>Tìm nhanh mặt hàng, lập nháp, thanh toán tiền mặt, chuyển khoản hoặc hỗn hợp và trừ tồn đồng bộ.</p>
+            <span class="pos-home-tile-cta">Mở quầy bán <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+        </a>
+    }
+    else
+    {
+        <div class="pos-home-tile is-locked" aria-disabled="true">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
+                <span class="pos-home-tile-code">F3 · Bán hàng</span>
+            </div>
+            <strong>Màn hình Bán hàng POS</strong>
+            <p>Tìm nhanh mặt hàng, lập nháp, thanh toán tiền mặt, chuyển khoản hoặc hỗn hợp và trừ tồn đồng bộ.</p>
+            <span class="pos-home-tile-cta is-locked-label">Không thuộc vai trò hiện tại</span>
         </div>
-        <strong>Màn hình Bán hàng POS</strong>
-        <p>Tìm nhanh mặt hàng, lập nháp, thanh toán tiền mặt, chuyển khoản hoặc hỗn hợp và trừ tồn đồng bộ.</p>
-        <span class="pos-home-tile-cta">Mở quầy bán <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
-    </a>
+    }
 
-    <a class="pos-home-tile" asp-controller="BanHang" asp-action="TraCuu">
-        <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
-            <span class="pos-home-tile-code">F3.4 · Hóa đơn</span>
+    @if (canHoaDon)
+    {
+        <a class="pos-home-tile" asp-controller="BanHang" asp-action="TraCuu">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
+                <span class="pos-home-tile-code">F3.4 · Hóa đơn</span>
+            </div>
+            <strong>Tra cứu, in và hủy hóa đơn</strong>
+            <p>Lọc hóa đơn theo ngày, ca bán, trạng thái; mở lại nháp, in hóa đơn hoặc hủy giao dịch theo quy tắc.</p>
+            <span class="pos-home-tile-cta">Xem sổ hóa đơn <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+        </a>
+    }
+    else
+    {
+        <div class="pos-home-tile is-locked" aria-disabled="true">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f3"></use></svg></span>
+                <span class="pos-home-tile-code">F3.4 · Hóa đơn</span>
+            </div>
+            <strong>Tra cứu, in và hủy hóa đơn</strong>
+            <p>Lọc hóa đơn theo ngày, ca bán, trạng thái; mở lại nháp, in hóa đơn hoặc hủy giao dịch theo quy tắc.</p>
+            <span class="pos-home-tile-cta is-locked-label">Không thuộc vai trò hiện tại</span>
         </div>
-        <strong>Tra cứu, in và hủy hóa đơn</strong>
-        <p>Lọc hóa đơn theo ngày, ca bán, trạng thái; mở lại nháp, in hóa đơn hoặc hủy giao dịch theo quy tắc.</p>
-        <span class="pos-home-tile-cta">Xem sổ hóa đơn <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
-    </a>
+    }
 
-    <a class="pos-home-tile" asp-controller="TraHang" asp-action="Index">
-        <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f4"></use></svg></span>
-            <span class="pos-home-tile-code">F4 · Trả hàng</span>
+    @if (canTraHang)
+    {
+        var lapPhieuTra = khoUser is null || khoUser.CoQuyen("TRA_LAP_PHIEU", "ThuNgan");
+        <a class="pos-home-tile" asp-controller="TraHang" asp-action="@(lapPhieuTra ? "Index" : "TraCuu")">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f4"></use></svg></span>
+                <span class="pos-home-tile-code">F4 · Trả hàng</span>
+            </div>
+            <strong>@(lapPhieuTra ? "Nhận trả & Hoàn tiền" : "Tra cứu phiếu trả hàng")</strong>
+            <p>@(lapPhieuTra ? "Đối chiếu số lượng còn được trả từ hóa đơn gốc, phân bổ hoàn tiền và ghi nhận nhập lại kho." : "Tra cứu danh sách phiếu trả hàng, chi tiết nhập lại kho và khoản hoàn tiền theo hóa đơn gốc.")</p>
+            <span class="pos-home-tile-cta">@(lapPhieuTra ? "Lập phiếu trả" : "Xem phiếu trả") <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+        </a>
+    }
+    else
+    {
+        <div class="pos-home-tile is-locked" aria-disabled="true">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f4"></use></svg></span>
+                <span class="pos-home-tile-code">F4 · Trả hàng</span>
+            </div>
+            <strong>Nhận trả &amp; Hoàn tiền</strong>
+            <p>Đối chiếu số lượng còn được trả từ hóa đơn gốc, phân bổ hoàn tiền và ghi nhận nhập lại kho.</p>
+            <span class="pos-home-tile-cta is-locked-label">Không thuộc vai trò hiện tại</span>
         </div>
-        <strong>Nhận trả &amp; Hoàn tiền</strong>
-        <p>Đối chiếu số lượng còn được trả từ hóa đơn gốc, phân bổ hoàn tiền và ghi nhận nhập lại kho.</p>
-        <span class="pos-home-tile-cta">Lập phiếu trả <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
-    </a>
+    }
 
-    <a class="pos-home-tile" asp-controller="CaBan" asp-action="Index">
-        <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f7"></use></svg></span>
-            <span class="pos-home-tile-code">F7 · Ca &amp; Két</span>
+    @if (canCaBan)
+    {
+        <a class="pos-home-tile" asp-controller="CaBan" asp-action="Index">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f7"></use></svg></span>
+                <span class="pos-home-tile-code">F7 · Ca &amp; Két</span>
+            </div>
+            <strong>Quản lý ca &amp; Sổ quỹ</strong>
+            <p>Mở ca, đếm mệnh giá đóng ca đối soát 6 thành phần két tiền mặt và lập phiếu thu chi riêng.</p>
+            <span class="pos-home-tile-cta">Mở quản lý ca <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+        </a>
+    }
+    else
+    {
+        <div class="pos-home-tile is-locked" aria-disabled="true">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f7"></use></svg></span>
+                <span class="pos-home-tile-code">F7 · Ca &amp; Két</span>
+            </div>
+            <strong>Quản lý ca &amp; Sổ quỹ</strong>
+            <p>Mở ca, đếm mệnh giá đóng ca đối soát 6 thành phần két tiền mặt và lập phiếu thu chi riêng.</p>
+            <span class="pos-home-tile-cta is-locked-label">Không thuộc vai trò hiện tại</span>
         </div>
-        <strong>Quản lý ca &amp; Sổ quỹ</strong>
-        <p>Mở ca, đếm mệnh giá đóng ca đối soát 6 thành phần két tiền mặt và lập phiếu thu chi riêng.</p>
-        <span class="pos-home-tile-cta">Mở quản lý ca <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
-    </a>
+    }
 </div>
 
 <div class="pos-home-section-head">
@@ -321,45 +411,105 @@
     <span class="pos-pill">F1 · F2 · F5 · F6 · F8</span>
 </div>
 <div class="pos-home-tiles">
-    <a class="pos-home-tile" asp-controller="MatHang" asp-action="Index">
-        <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f2"></use></svg></span>
-            <span class="pos-home-tile-code">F2 · Danh mục</span>
+    @if (canDanhMuc)
+    {
+        <a class="pos-home-tile" asp-controller="MatHang" asp-action="Index">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f2"></use></svg></span>
+                <span class="pos-home-tile-code">F2 · Danh mục</span>
+            </div>
+            <strong>Nhóm hàng, Mặt hàng &amp; NCC</strong>
+            <p>Quản lý giá bán, đơn vị tính, nhà cung cấp và trạng thái hoạt động / ngừng sử dụng.</p>
+            <span class="pos-home-tile-cta">Quản lý danh mục <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+        </a>
+    }
+    else
+    {
+        <div class="pos-home-tile is-locked" aria-disabled="true">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f2"></use></svg></span>
+                <span class="pos-home-tile-code">F2 · Danh mục</span>
+            </div>
+            <strong>Nhóm hàng, Mặt hàng &amp; NCC</strong>
+            <p>Quản lý giá bán, đơn vị tính, nhà cung cấp và trạng thái hoạt động / ngừng sử dụng.</p>
+            <span class="pos-home-tile-cta is-locked-label">Không thuộc vai trò hiện tại</span>
         </div>
-        <strong>Nhóm hàng, Mặt hàng &amp; NCC</strong>
-        <p>Quản lý giá bán, đơn vị tính, nhà cung cấp và trạng thái hoạt động / ngừng sử dụng.</p>
-        <span class="pos-home-tile-cta">Quản lý danh mục <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
-    </a>
+    }
 
-    <a class="pos-home-tile" asp-controller="NhapHang" asp-action="Index">
-        <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f5"></use></svg></span>
-            <span class="pos-home-tile-code">F5 · Nhập hàng</span>
+    @if (canNhapHang)
+    {
+        <a class="pos-home-tile" asp-controller="NhapHang" asp-action="Index">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f5"></use></svg></span>
+                <span class="pos-home-tile-code">F5 · Nhập hàng</span>
+            </div>
+            <strong>Phiếu nhập &amp; Trả tiền NCC</strong>
+            <p>Lập và xác nhận nhập kho tăng tồn, theo dõi công nợ và ghi nhận chi trả nhà cung cấp.</p>
+            <span class="pos-home-tile-cta">Mở sổ nhập hàng <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+        </a>
+    }
+    else
+    {
+        <div class="pos-home-tile is-locked" aria-disabled="true">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f5"></use></svg></span>
+                <span class="pos-home-tile-code">F5 · Nhập hàng</span>
+            </div>
+            <strong>Phiếu nhập &amp; Trả tiền NCC</strong>
+            <p>Lập và xác nhận nhập kho tăng tồn, theo dõi công nợ và ghi nhận chi trả nhà cung cấp.</p>
+            <span class="pos-home-tile-cta is-locked-label">Không thuộc vai trò hiện tại</span>
         </div>
-        <strong>Phiếu nhập &amp; Trả tiền NCC</strong>
-        <p>Lập và xác nhận nhập kho tăng tồn, theo dõi công nợ và ghi nhận chi trả nhà cung cấp.</p>
-        <span class="pos-home-tile-cta">Mở sổ nhập hàng <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
-    </a>
+    }
 
-    <a class="pos-home-tile" asp-controller="KiemKho" asp-action="TheKho">
-        <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f6"></use></svg></span>
-            <span class="pos-home-tile-code">F6 · Tồn kho</span>
+    @if (canTonKho)
+    {
+        <a class="pos-home-tile" asp-controller="KiemKho" asp-action="TheKho">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f6"></use></svg></span>
+                <span class="pos-home-tile-code">F6 · Tồn kho</span>
+            </div>
+            <strong>Thẻ kho &amp; Kiểm kê tồn</strong>
+            <p>Truy vết lịch sử xuất nhập tồn bất biến và lập phiếu kiểm kê cân chỉnh chênh lệch tồn kho.</p>
+            <span class="pos-home-tile-cta">Xem thẻ kho <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+        </a>
+    }
+    else
+    {
+        <div class="pos-home-tile is-locked" aria-disabled="true">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon is-teal"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f6"></use></svg></span>
+                <span class="pos-home-tile-code">F6 · Tồn kho</span>
+            </div>
+            <strong>Thẻ kho &amp; Kiểm kê tồn</strong>
+            <p>Truy vết lịch sử xuất nhập tồn bất biến và lập phiếu kiểm kê cân chỉnh chênh lệch tồn kho.</p>
+            <span class="pos-home-tile-cta is-locked-label">Không thuộc vai trò hiện tại</span>
         </div>
-        <strong>Thẻ kho &amp; Kiểm kê tồn</strong>
-        <p>Truy vết lịch sử xuất nhập tồn bất biến và lập phiếu kiểm kê cân chỉnh chênh lệch tồn kho.</p>
-        <span class="pos-home-tile-cta">Xem thẻ kho <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
-    </a>
+    }
 
-    <a class="pos-home-tile" asp-controller="BaoCaoQuay" asp-action="CuoiNgay">
-        <div class="pos-home-tile-top">
-            <span class="pos-home-tile-icon"><svg class="pos-xmas-hat pos-xmas-hat-tile" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f8"></use></svg></span>
-            <span class="pos-home-tile-code">F8 · Báo cáo</span>
+    @if (canBaoCao)
+    {
+        <a class="pos-home-tile" asp-controller="@bcController" asp-action="@bcAction">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon"><svg class="pos-xmas-hat pos-xmas-hat-tile" aria-hidden="true"><use href="@Url.Content("~/images/pos-christmas.svg")#xmas-santa-hat"></use></svg><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f8"></use></svg></span>
+                <span class="pos-home-tile-code">F8 · Báo cáo</span>
+            </div>
+            <strong>@(bcAction == "XuatNhapTon" ? "Báo cáo Xuất – Nhập – Tồn" : "Hệ thống 5 báo cáo thống kê")</strong>
+            <p>@(bcAction == "XuatNhapTon" ? "Theo dõi tồn đầu kỳ, tổng nhập, tổng xuất và tồn cuối kỳ theo nhóm hàng kèm xuất CSV." : "Tổng hợp cuối ngày, bán–trả, xuất–nhập–tồn, thanh toán lệch ca và công nợ nhà cung cấp kèm xuất CSV.")</p>
+            <span class="pos-home-tile-cta">Xem báo cáo <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
+        </a>
+    }
+    else
+    {
+        <div class="pos-home-tile is-locked" aria-disabled="true">
+            <div class="pos-home-tile-top">
+                <span class="pos-home-tile-icon"><svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-f8"></use></svg></span>
+                <span class="pos-home-tile-code">F8 · Báo cáo</span>
+            </div>
+            <strong>Hệ thống 5 báo cáo thống kê</strong>
+            <p>Tổng hợp cuối ngày, bán–trả, xuất–nhập–tồn, thanh toán lệch ca và công nợ nhà cung cấp kèm xuất CSV.</p>
+            <span class="pos-home-tile-cta is-locked-label">Không thuộc vai trò hiện tại</span>
         </div>
-        <strong>Hệ thống 5 báo cáo thống kê</strong>
-        <p>Tổng hợp cuối ngày, bán–trả, xuất–nhập–tồn, thanh toán lệch ca và công nợ nhà cung cấp kèm xuất CSV.</p>
-        <span class="pos-home-tile-cta">Xem báo cáo <svg class="pos-icon" aria-hidden="true"><use href="@Url.Content("~/images/pos-icons.svg")#icon-arrow-right"></use></svg></span>
-    </a>
+    }
 </div>
 
 @section Scripts {

@@ -15,7 +15,11 @@ public record DongQuyViewModel(string MaCa, DateTime Luc, string Ma, string Loai
 }
 public record BanGiaoViewModel(decimal Dau, decimal? Chot = null, decimal? Dem = null, DateTime? Dong = null);
 public sealed record CaBanTomTatViewModel(string MaCa, string MaNguoiMo, string TenNguoiMo,
-    string TrangThai, DateTime LucMo);
+    string TrangThai, DateTime LucMo, DateTime? LucDong = null, decimal TienDauCa = 0m,
+    decimal? TienDuKien = null, decimal? TienThucDem = null)
+{
+    public decimal? ChenhLech => TienThucDem.HasValue && TienDuKien.HasValue ? TienThucDem.Value - TienDuKien.Value : null;
+}
 public sealed record CaBanSqlViewModel(LocCaViewModel Loc, CaBanTomTatViewModel[] CacCa, CaBanTomTatViewModel[] LichSu,
     CaBanTomTatViewModel? Chon, BanGiaoViewModel? BanGiao, DongQuyViewModel[] So, DongQuyViewModel[] DongCa,
     bool CoTheMo, bool CoTheDong, bool CoTheLapThuChi)

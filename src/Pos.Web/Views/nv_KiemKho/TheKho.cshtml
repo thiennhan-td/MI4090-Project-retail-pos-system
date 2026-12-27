@@ -4,7 +4,7 @@
     ViewData["Title"] = "Thẻ kho";
     var user = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
 }
-<form asp-action="TheKho" method="get" class="kho-card kho-filters">
+<form asp-action="TheKho" method="get" class="kho-card kho-filters" data-kho-date-range>
     <label>Mặt hàng<select class="pos-input" name="maHang">
         @foreach (var hang in Model.MatHangs)
         { <option value="@hang.MaHang" selected="@(hang.MaHang == Model.Ky.MaHang)">@hang.MaHang · @hang.TenHang</option> }
@@ -46,3 +46,4 @@
         @if (the.BienDongs.Count == 0) { <p class="kho-empty">Không phát sinh biến động trong kỳ.</p> }
     </section>
 }
+@section Scripts { <script src="~/js/pos-kho.js" asp-append-version="true"></script> }

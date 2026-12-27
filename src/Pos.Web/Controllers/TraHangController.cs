@@ -113,7 +113,16 @@ public sealed class TraHangController(IAuthorizationService auth, ReturnService 
             var quanLy = actor.VaiTro == "QuanLy";
             loc = loc with { VaiTro = actor.VaiTro, CaMo = caMo is not null, TrangThai = LocMa(loc.TrangThai) };
             var ca = await shifts.LayTrongKyAsync(DateTime.MinValue, MocCuoiSql, ct);
-            var maCa = ca.Where(c => quanLy || c.MaNguoiMo == actor.Ma).Select(c => c.MaCa).ToArray();
+            var caDuocXem = ca.Where(c => quanLy || c.MaNguoiMo == actor.Ma).ToArray();
+            var maCa = caDuocXem.Select(c => c.MaCa).ToArray();
+            var tenCa = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var c in caDuocXem)
+            {
+                var tenMo = (await accounts.LayTheoMaAsync(c.MaNguoiMo, ct))?.HoTen ?? c.MaNguoiMo;
+                var tt = c.TrangThai == "DangMo" ? "Đang mở" : "Đã đóng";
+                tenCa[c.MaCa] = $"{c.MaCa} · {tenMo} ({tt})";
+            }
+            ViewData["TenCa"] = tenCa;
 
             if (!ModelState.IsValid || loc.TuNgay > loc.DenNgay || !MaHopLe(LocMa(loc.Ma)) || !MaHopLe(LocMa(loc.HoaDon))
                 || !MaHopLe(LocMa(loc.Ca)) || !MaHopLe(LocMa(loc.Chon))

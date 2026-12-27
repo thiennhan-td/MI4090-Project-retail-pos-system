@@ -52,14 +52,14 @@ public abstract class KhoController : Controller
     }
 
     protected async Task<IActionResult> LuuAsync(string action, Func<Task> save, string? id = null,
-        Func<Task<IActionResult>>? hienLoi = null)
+        Func<Task<IActionResult>>? hienLoi = null, string thongBao = "Đã cập nhật dữ liệu.")
     {
         if (ModelState.IsValid)
         {
             try
             {
                 await save();
-                TempData["KhoSuccess"] = "Đã cập nhật dữ liệu.";
+                TempData["KhoSuccess"] = thongBao;
                 return RedirectToAction(action, new { id });
             }
             catch (PosDomainException ex) when (ex is not UnauthorizedActionException && ex is not EntityNotFoundException)

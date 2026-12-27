@@ -15,6 +15,11 @@
     var lyDoDaNhap = ViewData.ModelState["LyDo"]?.AttemptedValue ?? Model.HuyDaNhap?.LyDo;
     var caDaChon = khoanTra?.MaCa;
     var caKhongConMo = !string.IsNullOrEmpty(caDaChon) && !Model.CaDangMo.Any(x => x.MaCa == caDaChon);
+    var coGiaCao = phieu.DongNhaps.Any(d => Model.GiaBans is not null && Model.GiaBans.TryGetValue(d.MaHang, out var gb) && d.DonGiaNhap > gb);
+    var coGiaKhong = phieu.DongNhaps.Any(d => d.DonGiaNhap == 0);
+    var xacNhanMsg = $"Xác nhận nhập kho phiếu {phieu.MaPhieuNhap} với tổng giá trị {HienThiKho.Tien(phieu.TongTien)}?"
+        + (coGiaCao ? " LƯU Ý: Có mặt hàng có đơn giá nhập cao hơn giá bán hiện hành!" : "")
+        + (coGiaKhong ? " LƯU Ý: Có mặt hàng có đơn giá bằng 0 ₫!" : "");
     ViewData["Title"] = "Chi tiết phiếu nhập";
 }
 <div class="kho-toolbar">
@@ -24,7 +29,7 @@
         { <a asp-action="Lap" asp-route-id="@phieu.MaPhieuNhap" class="pos-btn pos-btn-secondary">Sửa phiếu nháp</a> }
         @if (nhap && user?.CoQuyen("NHAP_XAC_NHAN", KhoDemoStore.NhanVienKho) == true)
         {
-            <form asp-action="XacNhan" asp-route-id="@phieu.MaPhieuNhap" method="post">
+            <form asp-action="XacNhan" asp-route-id="@phieu.MaPhieuNhap" method="post" data-kho-confirm="@xacNhanMsg">
                 <input type="hidden" name="PhienBan" value="@phieu.PhienBan" />
                 <button class="pos-btn pos-btn-primary" type="submit">Xác nhận nhập kho</button>
             </form>
@@ -32,24 +37,49 @@
     </div>
 </div>
 <div asp-validation-summary="All" class="kho-validation" role="alert"></div>
+@if (nhap && (coGiaCao || coGiaKhong))
+{
+    <div class="kho-warn-box" role="alert">
+        <strong>Cần kiểm tra đơn giá trước khi xác nhận nhập kho:</strong>
+        @if (coGiaCao) { <span>Có mặt hàng đơn giá nhập cao hơn giá bán hiện hành. </span> }
+        @if (coGiaKhong) { <span>Có mặt hàng đơn giá nhập bằng 0 ₫. </span> }
+        <span>Hãy đối chiếu chứng từ hoặc bấm <strong>Sửa phiếu nháp</strong> nếu nhập nhầm.</span>
+    </div>
+}
 <div class="kho-grid">
     <section class="kho-card">
         <div class="kho-card-head"><h2>@phieu.MaPhieuNhap</h2><span class="@HienThiKho.Mau(phieu.TrangThai)">@HienThiKho.Nhan(phieu.TrangThai)</span></div>
         <dl class="kho-meta">
             <div><dt>Nhà cung cấp</dt><dd>@Model.TenNcc</dd></div>
+            <div><dt>Người lập</dt><dd>@(Model.TenNguoiLap ?? phieu.MaNguoiLap)</dd></div>
             <div><dt>Ngày lập</dt><dd>@HienThiKho.NgayGio(phieu.LucLap, MuiGio)</dd></div>
             <div><dt>Hạn thanh toán</dt><dd>@(phieu.HanThanhToan?.ToString("dd/MM/yyyy") ?? "—")</dd></div>
             @if (phieu.LucXacNhan is DateTime xacNhan) { <div><dt>Ngày xác nhận</dt><dd>@HienThiKho.NgayGio(xacNhan, MuiGio)</dd></div> }
-            @if (phieu.LucHuy is DateTime huy) { <div><dt>Ngày hủy</dt><dd>@HienThiKho.NgayGio(huy, MuiGio)</dd></div> }
+            @if (phieu.LucHuy is DateTime huy) { <div><dt>Ngày hủy</dt><dd>@HienThiKho.NgayGio(huy, MuiGio)@(Model.TenNguoiHuy is not null ? $" · {Model.TenNguoiHuy}" : "")</dd></div> }
             @if (phieu.LyDoHuy is string lyDo) { <div><dt>Lý do hủy</dt><dd>@lyDo</dd></div> }
         </dl>
         <div class="pos-table-wrap">
             <table class="pos-table kho-table">
-                <thead><tr><th>Mã hàng</th><th>Mặt hàng</th><th class="kho-num">Số lượng</th><th class="kho-num">Đơn giá</th><th class="kho-num">Thành tiền</th></tr></thead>
+                <thead><tr><th>Mã hàng</th><th>Mặt hàng</th><th>ĐVT</th><th class="kho-num">Số lượng</th><th class="kho-num">Giá bán HT</th><th class="kho-num">Đơn giá nhập</th><th class="kho-num">Thành tiền</th></tr></thead>
                 <tbody>@foreach (var dong in phieu.DongNhaps)
                     {
-                        <tr><td>@dong.MaHang</td><td>@(Model.TenHangs.GetValueOrDefault(dong.MaHang, dong.MaHang))</td><td class="kho-num">@HienThiKho.So(dong.SoLuongNhap)</td>
-                            <td class="kho-num">@HienThiKho.Tien(dong.DonGiaNhap)</td><td class="kho-num">@HienThiKho.Tien(dong.ThanhTien)</td></tr>
+                        var dvt = Model.DonViTinhs?.GetValueOrDefault(dong.MaHang) ?? "—";
+                        decimal giaBan = 0;
+                        var coGiaBan = Model.GiaBans is not null && Model.GiaBans.TryGetValue(dong.MaHang, out giaBan);
+                        var vuotGiaBan = coGiaBan && dong.DonGiaNhap > giaBan;
+                        <tr class="@(vuotGiaBan ? "kho-row-warn" : "")">
+                            <td>@dong.MaHang</td>
+                            <td>@(Model.TenHangs.GetValueOrDefault(dong.MaHang, dong.MaHang))</td>
+                            <td>@dvt</td>
+                            <td class="kho-num">@HienThiKho.So(dong.SoLuongNhap)</td>
+                            <td class="kho-num kho-muted">@(coGiaBan ? HienThiKho.Tien(giaBan) : "—")</td>
+                            <td class="kho-num">
+                                @HienThiKho.Tien(dong.DonGiaNhap)
+                                @if (vuotGiaBan) { <br /><span class="kho-badge kho-badge-warn">Cao hơn giá bán</span> }
+                                else if (dong.DonGiaNhap == 0) { <br /><span class="kho-badge kho-badge-wait">Giá 0 ₫</span> }
+                            </td>
+                            <td class="kho-num">@HienThiKho.Tien(dong.ThanhTien)</td>
+                        </tr>
                     }
                 </tbody>
             </table>
@@ -66,12 +96,24 @@
         </div>
         @if (canPay || khoanTra is not null)
         {
-            <form asp-action="TraTien" asp-route-id="@phieu.MaPhieuNhap" method="post" class="kho-card kho-stack" data-kho-payment>
+            var duNoHienTai = Model.LichSu?.DuNo ?? 0m;
+            <form asp-action="TraTien" asp-route-id="@phieu.MaPhieuNhap" method="post" class="kho-card kho-stack" data-kho-payment data-kho-payment-confirm="@phieu.MaPhieuNhap">
                 <h2>Ghi khoản trả NCC</h2>
                 <input type="hidden" name="KhoaYeuCau" value="@Model.KhoaYeuCau" />
                 <fieldset class="kho-stack" disabled="@(!canPay)">
-                    <label>Số tiền (₫)<input class="pos-input" name="SoTien" type="number" min="1" step="1"
-                        max="@Model.LichSu?.DuNo.ToString(CultureInfo.InvariantCulture)" value="@soTienDaNhap" required /></label>
+                    <div>
+                        <label>Số tiền (₫)<input class="pos-input" name="SoTien" type="number" min="1" step="1"
+                            max="@Model.LichSu?.DuNo.ToString(CultureInfo.InvariantCulture)" value="@soTienDaNhap" required data-kho-vnd-input /></label>
+                        <div class="kho-price-meta">
+                            <span class="kho-price-preview" data-kho-vnd-preview></span>
+                            @if (canPay && duNoHienTai > 0)
+                            {
+                                <button type="button" class="kho-link-btn" data-kho-pay-full="@duNoHienTai.ToString("0", CultureInfo.InvariantCulture)">
+                                    Trả toàn bộ dư nợ (@HienThiKho.Tien(duNoHienTai))
+                                </button>
+                            }
+                        </div>
+                    </div>
                     <label>Phương thức<select class="pos-input" name="PhuongThuc" required>
                         <option value="ChuyenKhoan" selected="@(khoanTra?.PhuongThuc == "ChuyenKhoan")">Chuyển khoản</option>
                         <option value="TienMat" selected="@(khoanTra?.PhuongThuc == "TienMat")">Tiền mặt</option>
@@ -81,9 +123,12 @@
                         <option value="KetCa" selected="@(khoanTra?.Nguon == "KetCa")">Két ca</option>
                     </select></label>
                     <label>Ca đang mở<select class="pos-input" name="MaCa" data-kho-shift>
-                        <option value="">@(caKhongConMo ? $"Ca {caDaChon} không còn mở" : "Chọn khi chi từ két ca")</option>
+                        <option value="">@(caKhongConMo ? $"Ca {caDaChon} không còn mở" : Model.CaDangMo.Count == 0 ? "Hiện không có ca đang mở" : "Chọn khi chi từ két ca")</option>
                         @foreach (var ca in Model.CaDangMo)
-                        { <option value="@ca.MaCa" selected="@(ca.MaCa == caDaChon)">@ca.MaCa</option> }
+                        {
+                            var tenMo = Model.TenTaiKhoans?.GetValueOrDefault(ca.MaNguoiMo) ?? ca.MaNguoiMo;
+                            <option value="@ca.MaCa" selected="@(ca.MaCa == caDaChon)">@ca.MaCa · @tenMo</option>
+                        }
                     </select></label>
                     <button type="submit" class="pos-btn pos-btn-primary">Ghi khoản trả</button>
                 </fieldset>
@@ -91,16 +136,23 @@
         }
         @if (canCancel || Model.HuyDaNhap is not null)
         {
-            <form asp-action="Huy" asp-route-id="@phieu.MaPhieuNhap" method="post" class="kho-card kho-stack">
+            <form asp-action="Huy" asp-route-id="@phieu.MaPhieuNhap" method="post" class="kho-card kho-stack"
+                  data-kho-confirm="Bạn chắc chắn muốn hủy phiếu nhập @phieu.MaPhieuNhap? Thao tác này không thể hoàn tác.">
                 <h2>Hủy phiếu nhập</h2>
                 <input type="hidden" name="PhienBan" value="@(Model.HuyDaNhap?.PhienBan ?? phieu.PhienBan)" />
                 <input type="hidden" name="TrangThai" value="@(Model.HuyDaNhap?.TrangThai ?? phieu.TrangThai)" />
                 <fieldset class="kho-stack" disabled="@(!canCancel)">
                     @if (canCancel && !nhap) { <p>Hủy phiếu sẽ đảo số lượng đã nhập và khoản nợ phát sinh.</p> }
-                    <label>Lý do hủy<textarea class="pos-input" name="LyDo" maxlength="500" rows="2" required>@lyDoDaNhap</textarea></label>
+                    <label>Lý do hủy <span class="kho-required">*</span><textarea class="pos-input" name="LyDo" maxlength="500" rows="2" placeholder="Nhập lý do hủy phiếu nhập..." required>@lyDoDaNhap</textarea></label>
                     <button type="submit" class="pos-btn pos-btn-danger">Hủy phiếu</button>
                 </fieldset>
             </form>
+        }
+        else if (phieu.TrangThai == TrangThaiChungTu.DaXacNhan && (Model.LichSu?.DaTra ?? 0) > 0 && user?.CoQuyen("NHAP_HUY_XAC_NHAN", KhoDemoStore.QuanLy) == true)
+        {
+            <div class="kho-info-box" role="status">
+                <strong>Không thể hủy phiếu nhập này.</strong> Phiếu đã phát sinh khoản trả nhà cung cấp (@HienThiKho.Tien(Model.LichSu!.DaTra)) nên bị khóa hủy theo quy tắc nghiệp vụ.
+            </div>
         }
     </aside>
 </div>
@@ -116,10 +168,11 @@
         else
         {
             <div class="pos-table-wrap"><table class="pos-table kho-table">
-                <thead><tr><th>Mã khoản trả</th><th>Thời điểm</th><th>Phương thức</th><th>Nguồn chi</th><th>Ca chi</th><th class="kho-num">Số tiền</th></tr></thead>
+                <thead><tr><th>Mã khoản trả</th><th>Thời điểm</th><th>Người ghi</th><th>Phương thức</th><th>Nguồn chi</th><th>Ca chi</th><th class="kho-num">Số tiền</th></tr></thead>
                 <tbody>@foreach (var tra in lichSuTra.KhoanTras)
                     {
-                        <tr><td>@tra.MaKhoanTra</td><td>@HienThiKho.NgayGio(tra.LucTra, MuiGio)</td><td>@HienThiKho.Nhan(tra.PhuongThuc)</td>
+                        var nguoiGhi = Model.TenTaiKhoans?.GetValueOrDefault(tra.MaNguoiGhi) ?? tra.MaNguoiGhi;
+                        <tr><td>@tra.MaKhoanTra</td><td>@HienThiKho.NgayGio(tra.LucTra, MuiGio)</td><td>@nguoiGhi</td><td>@HienThiKho.Nhan(tra.PhuongThuc)</td>
                             <td>@HienThiKho.Nhan(tra.NguonChi)</td><td>@(tra.MaCaChi ?? "—")</td><td class="kho-num">@HienThiKho.Tien(tra.SoTienTra)</td></tr>
                     }
                 </tbody>

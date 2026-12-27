@@ -1,5 +1,5 @@
 @inject TimeZoneInfo MuiGio
-@model IReadOnlyList<Pos.Domain.Entities.PhieuKiem>
+@model SoKiemKhoViewModel
 @{
     ViewData["Title"] = "Phiếu kiểm kê";
     var user = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
@@ -9,18 +9,34 @@
     @if (user?.CoQuyen("KHO_LAP_KIEM", KhoDemoStore.NhanVienKho) == true)
     { <a class="pos-btn pos-btn-primary" asp-action="Lap">Lập phiếu kiểm</a> }
 </div>
+<form asp-action="Index" method="get" class="kho-card kho-filters">
+    <label>Tìm mã phiếu hoặc người lập<input class="pos-input" type="search" name="tuKhoa" value="@Model.TuKhoa" placeholder="Mã phiếu hoặc tên nhân viên" /></label>
+    <label>Trạng thái<select class="pos-input" name="trangThai">
+        <option value="">Tất cả trạng thái</option>
+        @foreach (var st in new[] { "DangKiem", "ChoDuyet", "HoanTat", "DaHuy" })
+        {
+            <option value="@st" selected="@(st == Model.TrangThai)">@HienThiKho.Nhan(st)</option>
+        }
+    </select></label>
+    <button type="submit" class="pos-btn pos-btn-secondary">Lọc phiếu</button>
+</form>
 <div class="kho-card">
-    <div class="kho-card-head"><h2>Danh sách phiếu kiểm</h2></div>
+    <div class="kho-card-head"><h2>Danh sách phiếu kiểm <span class="kho-badge">@Model.Phieus.Count</span></h2></div>
     <div class="pos-table-wrap"><table class="pos-table kho-table">
-        <thead><tr><th>Mã phiếu</th><th>Mốc chốt tồn sổ</th><th>Trạng thái</th><th>Người lập</th><th class="kho-num">Mặt hàng</th></tr></thead>
+        <thead><tr><th>Mã phiếu</th><th>Mốc chốt tồn sổ</th><th>Trạng thái</th><th>Người lập</th><th>Người duyệt</th><th class="kho-num">Mặt hàng</th></tr></thead>
         <tbody>
-            @foreach (var phieu in Model)
+            @foreach (var phieu in Model.Phieus)
             {
+                var tenLap = Model.TenTaiKhoans.GetValueOrDefault(phieu.MaNguoiLap, phieu.MaNguoiLap);
+                var tenDuyet = phieu.MaNguoiDuyet is null ? "—" : Model.TenTaiKhoans.GetValueOrDefault(phieu.MaNguoiDuyet, phieu.MaNguoiDuyet);
                 <tr><td><a asp-action="ChiTiet" asp-route-id="@phieu.MaPhieuKiem">@phieu.MaPhieuKiem</a></td>
-                    <td>@HienThiKho.NgayGio(phieu.MocKiem, MuiGio)</td><td><span class="@HienThiKho.Mau(phieu.TrangThai)">@HienThiKho.Nhan(phieu.TrangThai)</span></td>
-                    <td>@phieu.MaNguoiLap</td><td class="kho-num">@phieu.DongKiems.Count</td></tr>
+                    <td>@HienThiKho.NgayGio(phieu.MocKiem, MuiGio)</td>
+                    <td><span class="@HienThiKho.Mau(phieu.TrangThai)">@HienThiKho.Nhan(phieu.TrangThai)</span></td>
+                    <td>@tenLap</td>
+                    <td>@tenDuyet</td>
+                    <td class="kho-num">@phieu.DongKiems.Count</td></tr>
             }
         </tbody>
     </table></div>
-    @if (Model.Count == 0) { <p class="kho-empty">Chưa có phiếu kiểm.</p> }
+    @if (Model.Phieus.Count == 0) { <p class="kho-empty">Chưa có phiếu kiểm phù hợp.</p> }
 </div>

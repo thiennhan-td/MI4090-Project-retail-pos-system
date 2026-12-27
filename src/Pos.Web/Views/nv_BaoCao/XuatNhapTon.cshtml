@@ -5,7 +5,7 @@
     var tu = Model.Ky.Tu.ToString("yyyy-MM-dd");
     var den = Model.Ky.Den.ToString("yyyy-MM-dd");
 }
-<form asp-action="XuatNhapTon" method="get" class="kho-card kho-filters">
+<form asp-action="XuatNhapTon" method="get" class="kho-card kho-filters" data-kho-date-range>
     <partial name="_KhoKy" model="Model.Ky" />
     <label>Nhóm hàng<select class="pos-input" name="maNhom">
         <option value="">Tất cả nhóm</option>
@@ -57,3 +57,4 @@
         @if (baoCao.Dong.Count == 0) { <p class="kho-empty">Không có dữ liệu phù hợp.</p> }
     </section>
 }
+@section Scripts { <script src="~/js/pos-kho.js" asp-append-version="true"></script> }

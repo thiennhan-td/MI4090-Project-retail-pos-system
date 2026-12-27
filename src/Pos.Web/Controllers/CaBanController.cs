@@ -31,7 +31,9 @@ public sealed class CaBanController(IAuthorizationService auth, ShiftCashService
             foreach (var c in duocXem.Values)
             {
                 var ten = (await accounts.LayTheoMaAsync(c.MaNguoiMo, ct))?.HoTen ?? c.MaNguoiMo;
-                ca.Add(new(c.MaCa, c.MaNguoiMo, ten, c.TrangThai, Local(c.LucMo)));
+                ca.Add(new(c.MaCa, c.MaNguoiMo, ten, c.TrangThai, Local(c.LucMo),
+                    c.LucDong is { } lucDong ? Local(lucDong) : null,
+                    c.TienMatDauCa, c.TienDuKienKhiChot, c.TienThucDem));
             }
             var maChon = LocMa(loc.Chon);
             var locHopLe = ModelState.IsValid && !(loc.Tu > loc.Den)

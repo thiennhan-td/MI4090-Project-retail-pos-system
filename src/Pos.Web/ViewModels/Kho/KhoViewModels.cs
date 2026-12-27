@@ -62,11 +62,11 @@ public sealed class NhaCungCapFormViewModel : NhomHangFormViewModel
 }
 
 public sealed record DanhMucDongViewModel(string Ma, string Ten, string? Nhom = null, string? DonVi = null,
-    decimal? GiaBan = null, bool? HoatDong = null, string? LienHe = null);
+    decimal? GiaBan = null, bool? HoatDong = null, string? LienHe = null, int? TonHienTai = null);
 
 public sealed record DanhMucViewModel(string TieuDe, string? TuKhoa, string? TrangThai, string? MaNhom,
     bool CoNhom, bool CoLienHe, bool CoTrangThai, bool DuocSua, IReadOnlyList<DanhMucDongViewModel> Dongs,
-    IReadOnlyList<NhomHang> NhomHangs);
+    IReadOnlyList<NhomHang> NhomHangs, bool CoTonKho = false);
 
 public sealed class PhieuNhapFormViewModel
 {
@@ -116,14 +116,18 @@ public sealed class HuyNhapFormViewModel
     public string LyDo { get; set; } = "";
 }
 
-public sealed record SoNhapDongViewModel(TomTatPhieuNhap Phieu, string TenNcc);
+public sealed record SoNhapDongViewModel(TomTatPhieuNhap Phieu, string TenNcc, string? TenNguoiLap = null);
 
 public sealed record SoNhapViewModel(string? TuKhoa, string? MaNcc, string? TrangThai, DateOnly? Tu, DateOnly? Den,
     IReadOnlyList<NhaCungCap> NhaCungCaps, IReadOnlyList<SoNhapDongViewModel> Dongs, decimal? TongNo);
 
 public sealed record ChiTietNhapViewModel(PhieuNhapDto Phieu, string TenNcc, IReadOnlyDictionary<string, string> TenHangs,
     LichSuTraNhaCungCapDto? LichSu, IReadOnlyList<ThongTinCaMoDto> CaDangMo, Guid KhoaYeuCau,
-    TraTienNccViewModel? TraTienDaNhap = null, HuyNhapFormViewModel? HuyDaNhap = null);
+    TraTienNccViewModel? TraTienDaNhap = null, HuyNhapFormViewModel? HuyDaNhap = null,
+    string? TenNguoiLap = null, string? TenNguoiHuy = null,
+    IReadOnlyDictionary<string, string>? DonViTinhs = null,
+    IReadOnlyDictionary<string, decimal>? GiaBans = null,
+    IReadOnlyDictionary<string, string>? TenTaiKhoans = null);
 
 public sealed record KhoRejectedViewModel(string TieuDe, string? ThongBao, string? Url, string NhanLienKet);
 
@@ -163,6 +167,11 @@ public sealed class KyBaoCaoViewModel
 
 public sealed record TheKhoViewModel(KyBaoCaoViewModel Ky, IReadOnlyList<MatHang> MatHangs, TheKhoDto? The,
     IReadOnlyDictionary<string, string> MaPhieuNhapTheoDong);
-public sealed record ChiTietKiemViewModel(PhieuKiem Phieu, IReadOnlyDictionary<string, string> TenHangs);
+public sealed record SoKiemKhoViewModel(string? TuKhoa, string? TrangThai, IReadOnlyList<PhieuKiem> Phieus,
+    IReadOnlyDictionary<string, string> TenTaiKhoans);
+public sealed record ChiTietKiemViewModel(PhieuKiem Phieu, IReadOnlyDictionary<string, string> TenHangs,
+    IReadOnlyDictionary<string, string>? DonViTinhs = null,
+    string? TenNguoiLap = null, string? TenNguoiDuyet = null,
+    IReadOnlyDictionary<string, int>? TonHienTais = null);
 public sealed record XuatNhapTonViewModel(KyBaoCaoViewModel Ky, IReadOnlyList<NhomHang> NhomHangs, KetQuaBaoCaoDto? KetQua);
 public sealed record CongNoNccViewModel(KyBaoCaoViewModel Ky, IReadOnlyList<NhaCungCap> NhaCungCaps, KetQuaBaoCaoDto? KetQua);

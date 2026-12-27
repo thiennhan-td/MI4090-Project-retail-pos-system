@@ -39,15 +39,20 @@
                 <tbody>
                     @foreach (var dong in dongKet)
                     {
-                        <tr><th scope="row">@dong.Nhan</th><td>@Tien(dong.SoTien)</td></tr>
+                        <tr><th scope="row">@dong.Nhan</th><td class="kho-num" style="white-space: nowrap;">@Tien(dong.SoTien)</td></tr>
                     }
-                    <tr><th scope="row">Tiền dự kiến trong két</th><td><strong id="expected" data-value="@Model.DuKien.ToString(CultureInfo.InvariantCulture)">@Tien(Model.DuKien)</strong></td></tr>
+                    <tr><th scope="row">Tiền dự kiến trong két</th><td class="kho-num" style="white-space: nowrap;"><strong id="expected" data-value="@Model.DuKien.ToString(CultureInfo.InvariantCulture)">@Tien(Model.DuKien)</strong></td></tr>
                 </tbody>
             </table>
         </div>
         @if (banGiao.Dem is decimal dem)
         {
-            <p>Thực đếm <strong>@Tien(dem)</strong> · Chênh lệch <strong>@Tien(dem - Model.DuKien)</strong> · Chốt lúc @banGiao.Dong?.ToString("dd/MM/yyyy HH:mm")</p>
+            var lech = dem - Model.DuKien;
+            <div class="kho-totals" style="margin-top: .75rem; margin-bottom: 0;">
+                <div>Thực đếm<strong>@Tien(dem)</strong></div>
+                <div>Chênh lệch bàn giao<strong class="@(lech < 0 ? "kho-negative" : lech > 0 ? "kho-positive" : "")">@(lech > 0 ? "+" : "")@Tien(lech)</strong></div>
+                <div>Thời điểm chốt<strong>@(banGiao.Dong?.ToString("dd/MM/yyyy HH:mm") ?? "—")</strong></div>
+            </div>
         }
         else if (Model.CoTheDong)
         {
@@ -72,20 +77,38 @@
     </section>
 }
 <section class="pos-card">
-    <h2>Lịch sử ca và bàn giao</h2>
+    <h2>Lịch sử ca và bàn giao <span class="kho-badge">@Model.LichSu.Length</span></h2>
     <div class="pos-table-wrap">
-        <table class="pos-table">
-            <thead><tr><th scope="col">Ca bán</th><th scope="col">Thu ngân</th><th scope="col">Ngày mở</th><th scope="col">Trạng thái</th></tr></thead>
+        <table class="pos-table kho-table">
+            <thead>
+                <tr>
+                    <th scope="col">Ca bán</th>
+                    <th scope="col">Thu ngân</th>
+                    <th scope="col">Mở ca</th>
+                    <th scope="col">Đóng ca</th>
+                    <th scope="col" class="kho-num">Đầu ca</th>
+                    <th scope="col" class="kho-num">Thực đếm</th>
+                    <th scope="col" class="kho-num">Chênh lệch</th>
+                    <th scope="col">Trạng thái</th>
+                </tr>
+            </thead>
             <tbody>
                 @foreach (var caLichSu in Model.LichSu)
                 {
+                    var lechCa = caLichSu.ChenhLech;
                     <tr>
                         <td><a asp-action="Index" asp-route-chon="@caLichSu.MaCa" asp-route-ma="@loc.Ma"
                                asp-route-tu="@loc.Tu?.ToString("yyyy-MM-dd")" asp-route-den="@loc.Den?.ToString("yyyy-MM-dd")"
                                asp-route-trangThai="@loc.TrangThai">@caLichSu.MaCa</a></td>
                         <td>@caLichSu.TenNguoiMo</td>
                         <td>@caLichSu.LucMo.ToString("dd/MM/yyyy HH:mm")</td>
-                        <td>@(caLichSu.TrangThai == "DangMo" ? "Đang mở" : "Đã đóng")</td>
+                        <td>@(caLichSu.LucDong?.ToString("dd/MM/yyyy HH:mm") ?? "—")</td>
+                        <td class="kho-num">@Tien(caLichSu.TienDauCa)</td>
+                        <td class="kho-num">@(caLichSu.TienThucDem is decimal td ? Tien(td) : "—")</td>
+                        <td class="kho-num @(lechCa < 0 ? "kho-negative" : lechCa > 0 ? "kho-positive" : "")">
+                            @(lechCa is decimal lc ? $"{(lc > 0 ? "+" : "")}{Tien(lc)}" : "—")
+                        </td>
+                        <td><span class="@(caLichSu.TrangThai == "DangMo" ? "kho-badge kho-badge-ok" : "kho-badge")">@(caLichSu.TrangThai == "DangMo" ? "Đang mở" : "Đã đóng")</span></td>
                     </tr>
                 }
             </tbody>
@@ -96,4 +119,7 @@
         <p>Không có ca phù hợp.</p>
     }
 </section>
-@section Scripts { <script src="~/js/pos-shifts.js" asp-append-version="true"></script> }
+@section Scripts {
+    <script src="~/js/pos-shifts.js" asp-append-version="true"></script>
+    <script src="~/js/pos-kho.js" asp-append-version="true"></script>
+}

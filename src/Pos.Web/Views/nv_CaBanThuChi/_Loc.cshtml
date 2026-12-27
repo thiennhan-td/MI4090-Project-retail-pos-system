@@ -7,7 +7,7 @@
 {
     <p class="pos-alert pos-alert-error" role="alert">@loi</p>
 }
-<form method="get" class="pos-card pos-filter-grid">
+<form method="get" class="pos-card pos-filter-grid" data-kho-date-range>
     @if (xemSoQuy)
     {
         <label>Ca bán
@@ -15,7 +15,7 @@
                 <option value="">Tất cả</option>
                 @foreach (var ca in Model.CacCa)
                 {
-                    <option value="@ca.MaCa" selected="@(string.Equals(loc.Chon, ca.MaCa, StringComparison.OrdinalIgnoreCase))">@ca.MaCa</option>
+                    <option value="@ca.MaCa" selected="@(string.Equals(loc.Chon, ca.MaCa, StringComparison.OrdinalIgnoreCase))">@ca.MaCa · @ca.TenNguoiMo (@(ca.TrangThai == "DangMo" ? "Đang mở" : "Đã đóng"))</option>
                 }
             </select>
         </label>
@@ -29,7 +29,7 @@
     }
     else
     {
-        <label>Mã ca <input class="pos-input" name="Ma" value="@loc.Ma" /></label>
+        <label>Mã ca <input class="pos-input" name="Ma" value="@loc.Ma" placeholder="VD: S-CA-1126" /></label>
         <label>Trạng thái
             <select name="TrangThai" class="pos-input">
                 <option value="">Tất cả</option>
@@ -38,7 +38,17 @@
             </select>
         </label>
     }
-    <label>Từ ngày <input class="pos-input" type="date" name="Tu" value="@loc.Tu?.ToString("yyyy-MM-dd")" /></label>
-    <label>Đến ngày <input class="pos-input" type="date" name="Den" value="@loc.Den?.ToString("yyyy-MM-dd")" /></label>
-    <button class="pos-btn pos-btn-secondary">Tra cứu</button>
+    <label>Từ ngày <input class="pos-input" type="date" name="Tu" value="@loc.Tu?.ToString("yyyy-MM-dd")" data-kho-date-from /></label>
+    <label>Đến ngày <input class="pos-input" type="date" name="Den" value="@loc.Den?.ToString("yyyy-MM-dd")" data-kho-date-to /></label>
+    <div class="pos-filter-actions">
+        <button class="pos-btn pos-btn-secondary">Tra cứu</button>
+        <a class="pos-btn pos-btn-ghost" asp-action="@(xemSoQuy ? "SoQuy" : "Index")">Xóa lọc</a>
+    </div>
+    <div class="kho-quick-pills kho-quick-pills-full" style="grid-column: 1 / -1;" aria-label="Chọn nhanh khoảng ngày">
+        <button type="button" class="kho-chip" data-kho-range="today">Hôm nay</button>
+        <button type="button" class="kho-chip" data-kho-range="7d">7 ngày</button>
+        <button type="button" class="kho-chip" data-kho-range="month">Tháng này</button>
+        <button type="button" class="kho-chip" data-kho-range="prev-month">Tháng trước</button>
+        <button type="button" class="kho-chip is-muted" data-kho-range="clear">Tất cả ngày</button>
+    </div>
 </form>

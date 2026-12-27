@@ -8,5 +8,8 @@
     <div asp-validation-summary="All" class="kho-validation" role="alert"></div>
     <label asp-for="Ten">Tên nhà cung cấp<input asp-for="Ten" class="pos-input" required /></label>
     <label asp-for="LienHe">Thông tin liên hệ<textarea asp-for="LienHe" class="pos-input" rows="3"></textarea></label>
-    <button class="pos-btn pos-btn-primary" type="submit">Lưu nhà cung cấp</button>
+    <div class="kho-actions">
+        <a class="pos-btn pos-btn-secondary" asp-action="Index">Quay lại</a>
+        <button class="pos-btn pos-btn-primary" type="submit">Lưu nhà cung cấp</button>
+    </div>
 </form>

@@ -6,6 +6,8 @@
     var vi = CultureInfo.GetCultureInfo("vi-VN");
     var successMsg = TempData["F4Success"] as string;
     var actor = (Pos.Web.Controllers.NguoiDungQuay)ViewData["NguoiDungQuay"]!;
+    var tenCa = ViewData["TenCa"] as IReadOnlyDictionary<string, string> ?? new Dictionary<string, string>();
+    var xemHoaDon = actor.CoQuyen("BAN_TRA_IN_HD");
 }
 
 @if (actor.CoQuyen("TRA_LAP_PHIEU", "ThuNgan"))
@@ -25,7 +27,7 @@
 }
 
 <section class="pos-card" style="margin-bottom: 1rem;">
-    <form method="get" class="pos-filter-grid">
+    <form method="get" class="pos-filter-grid" data-kho-date-range>
         <div class="pos-field">
             <label for="f-ma">Mã phiếu trả</label>
             <input id="f-ma" class="pos-input" name="ma" value="@loc.Ma" placeholder="VD: S-PT-01, PT-..." />
@@ -36,11 +38,11 @@
         </div>
         <div class="pos-field">
             <label for="f-tuNgay">Từ ngày</label>
-            <input id="f-tuNgay" type="date" name="tuNgay" class="pos-input" value="@loc.TuNgay?.ToString("yyyy-MM-dd")" />
+            <input id="f-tuNgay" type="date" name="tuNgay" class="pos-input" value="@loc.TuNgay?.ToString("yyyy-MM-dd")" data-kho-date-from />
         </div>
         <div class="pos-field">
             <label for="f-denNgay">Đến ngày</label>
-            <input id="f-denNgay" type="date" name="denNgay" class="pos-input" value="@loc.DenNgay?.ToString("yyyy-MM-dd")" />
+            <input id="f-denNgay" type="date" name="denNgay" class="pos-input" value="@loc.DenNgay?.ToString("yyyy-MM-dd")" data-kho-date-to />
         </div>
         <div class="pos-field">
             <label for="f-ca">Ca nhận trả</label>
@@ -48,7 +50,7 @@
                 <option value="">Tất cả</option>
                 @foreach (var c in Model.CacCa)
                 {
-                    <option value="@c" selected="@(loc.Ca == c)">@c</option>
+                    <option value="@c" selected="@(loc.Ca == c)">@(tenCa.GetValueOrDefault(c, c))</option>
                 }
             </select>
         </div>
@@ -63,6 +65,13 @@
         <div class="pos-filter-actions">
             <button type="submit" class="pos-btn pos-btn-primary">Tra cứu</button>
             <a class="pos-btn pos-btn-ghost" asp-action="TraCuu">Xóa lọc</a>
+        </div>
+        <div class="kho-quick-pills kho-quick-pills-full" style="grid-column: 1 / -1;" aria-label="Chọn nhanh khoảng ngày">
+            <button type="button" class="kho-chip" data-kho-range="today">Hôm nay</button>
+            <button type="button" class="kho-chip" data-kho-range="7d">7 ngày</button>
+            <button type="button" class="kho-chip" data-kho-range="month">Tháng này</button>
+            <button type="button" class="kho-chip" data-kho-range="prev-month">Tháng trước</button>
+            <button type="button" class="kho-chip is-muted" data-kho-range="clear">Tất cả ngày</button>
         </div>
     </form>
 </section>
@@ -100,7 +109,16 @@
                                asp-route-trangThai="@loc.TrangThai"
                                asp-route-chon="@p.Ma"><strong>@p.Ma</strong></a>
                         </td>
-                        <td class="pos-num">@p.HoaDon</td>
+                        <td class="pos-num">
+                            @if (xemHoaDon)
+                            {
+                                <a asp-controller="BanHang" asp-action="TraCuu" asp-route-chon="@p.HoaDon">@p.HoaDon</a>
+                            }
+                            else
+                            {
+                                @p.HoaDon
+                            }
+                        </td>
                         <td class="pos-num">@p.Ca</td>
                         <td>@p.Nguoi</td>
                         <td class="pos-num">@p.Ngay.ToString("dd/MM/yyyy")</td>
@@ -133,7 +151,15 @@
                     </span>
                 </div>
                 <p class="pos-muted" style="margin-top: 0.25rem; font-size: 0.85rem;">
-                    @ph.Nguoi · Ca @ph.Ca · @ph.Ngay.ToString("dd/MM/yyyy") · Hóa đơn gốc @ph.HoaDon
+                    @ph.Nguoi · Ca @ph.Ca · @ph.Ngay.ToString("dd/MM/yyyy") · Hóa đơn gốc
+                    @if (xemHoaDon)
+                    {
+                        <a asp-controller="BanHang" asp-action="TraCuu" asp-route-chon="@ph.HoaDon"><strong>@ph.HoaDon</strong></a>
+                    }
+                    else
+                    {
+                        <strong>@ph.HoaDon</strong>
+                    }
                 </p>
             </div>
         </div>
@@ -187,7 +213,8 @@
                    asp-route-maHoaDon="@ph.HoaDon"
                    asp-route-maNhap="@ph.Ma">Mở phiếu nháp</a>
 
-                <form asp-action="Xoa" method="post" style="display: inline;">
+                <form asp-action="Xoa" method="post" style="display: inline;"
+                      data-kho-confirm="Bạn chắc chắn muốn xóa phiếu trả nháp @ph.Ma?">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="loc.Ma" value="@loc.Ma" />
                     <input type="hidden" name="loc.HoaDon" value="@loc.HoaDon" />
@@ -203,3 +230,4 @@
         }
     </section>
 }
+@section Scripts { <script src="~/js/pos-kho.js" asp-append-version="true"></script> }

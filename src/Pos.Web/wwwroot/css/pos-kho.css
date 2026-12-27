@@ -110,12 +110,12 @@ fieldset.kho-stack {
 .kho-table select.pos-input {
     min-width: 11rem;
 }
-.kho-num, .kho-table .kho-num {
+.kho-num, .kho-table .kho-num, .pos-table th.kho-num, .pos-table td.kho-num {
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
-.kho-positive { color: #0f766e; }
-.kho-negative { color: #b91c1c; }
+.kho-positive, .kho-totals strong.kho-positive { color: #0f766e; }
+.kho-negative, .kho-totals strong.kho-negative { color: #b91c1c; }
 .kho-badge {
     display: inline-block;
     padding: .2rem .55rem;
@@ -554,4 +554,190 @@ fieldset.kho-stack {
     .pos-header-stack .pos-header-meta > .pos-pill:first-child {
         display: none;
     }
+}
+
+/* Nâng cấp trải nghiệm nghiệp vụ Kho (F5 & F6) */
+.kho-date-field {
+    flex: 1 1 16rem;
+    display: grid;
+    gap: .4rem;
+}
+.kho-quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+}
+.kho-quick-pills-full {
+    flex-basis: 100%;
+    margin-top: .1rem;
+}
+.kho-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: .24rem .6rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: #f8fafc;
+    color: #1e293b;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.kho-chip:hover {
+    background: #e2e8f0;
+    border-color: #94a3b8;
+}
+.kho-chip.is-muted {
+    color: #64748b;
+}
+.kho-receipt-table td {
+    vertical-align: top;
+    white-space: normal;
+}
+.kho-item-cell {
+    min-width: 17rem;
+}
+.kho-qty-cell {
+    min-width: 8.5rem;
+}
+.kho-price-cell {
+    min-width: 13rem;
+}
+.kho-input-unit {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+.kho-unit-tag {
+    color: #475569;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.kho-ref-line {
+    margin-top: .3rem;
+    color: #475569;
+    font-size: .78rem;
+    line-height: 1.4;
+}
+.kho-price-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .35rem;
+    margin-top: .25rem;
+}
+.kho-price-preview {
+    color: #0f172a;
+    font-size: .8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.kho-link-btn {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: #0051d5;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.kho-inline-note {
+    margin-top: .3rem;
+    font-size: .78rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+.kho-inline-note.is-warn {
+    color: #9a3412;
+}
+.kho-inline-note.is-danger {
+    color: #b91c1c;
+}
+.kho-row-warn {
+    background: #fff7ed;
+}
+.kho-row-warn:hover {
+    background: #ffedd5 !important;
+}
+.kho-badge-warn {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.kho-warn-box {
+    margin: .75rem 0 0;
+    padding: .75rem 1rem;
+    border-radius: .5rem;
+    border: 1px solid #fdba74;
+    background: #fff7ed;
+    color: #9a3412;
+    font-size: .88rem;
+    line-height: 1.45;
+}
+.kho-info-box {
+    margin: 0 0 1rem;
+    padding: .75rem 1rem;
+    border-radius: .5rem;
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: .88rem;
+    line-height: 1.45;
+}
+.kho-required {
+    color: #b91c1c;
+}
+.kho-line-total {
+    font-weight: 700;
+    white-space: nowrap;
+}
+.kho-picker-wrap {
+    max-height: 26rem;
+    overflow: auto;
+}
+.kho-picker-wrap tbody tr {
+    cursor: pointer;
+}
+.kho-stocktake-stats {
+    padding: .6rem .9rem;
+    border-radius: .45rem;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-size: .86rem;
+    font-weight: 650;
+}
+.kho-stocktake-stats.is-warn {
+    background: #fff7ed;
+    color: #9a3412;
+    border: 1px solid #fdba74;
+}
+.kho-input-warn {
+    border-color: #ea580c !important;
+    background: #fff7ed !important;
+}
+.pos-home-tile.is-locked {
+    opacity: .62;
+    cursor: not-allowed;
+    filter: grayscale(.2);
+}
+.pos-home-tile.is-locked:hover {
+    transform: none;
+    box-shadow: var(--pos-shadow-sm);
+}
+.pos-home-tile-cta.is-locked-label {
+    color: #64748b;
+    font-weight: 600;
+}
+.kho-pw-row {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+}
+.kho-pw-row .pos-input {
+    flex: 1 1 auto;
 }

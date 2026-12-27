@@ -14,6 +14,7 @@
     string MauLech(object? cell) => cell is decimal n
         ? n < 0 ? "pos-report-negative" : n > 0 ? "pos-report-positive" : ""
         : "";
+    var tenHangs = ViewData["TenHangBaoCao"] as IReadOnlyDictionary<string, string>;
 }
 @if (Model.ChiSo.Length > 0)
 {
@@ -33,12 +34,20 @@
 }
 @foreach (var bang in Model.Bang)
 {
+    var laCotSo = new bool[bang.Cot.Length];
+    for (var c = 0; c < bang.Cot.Length; c++)
+    {
+        laCotSo[c] = c >= bang.CotTienTu || bang.Dong.Any(r => c < r.Length && r[c] is int or decimal);
+    }
     <section class="pos-card pos-report-section">
         <h2>@bang.TieuDe</h2>
         <div class="pos-table-wrap" role="region" aria-label="@bang.TieuDe" tabindex="0">
             <table class="pos-table">
                 <thead><tr>
-                    @foreach (var cot in bang.Cot) { <th scope="col">@cot</th> }
+                    @for (var c = 0; c < bang.Cot.Length; c++)
+                    {
+                        <th scope="col" class="@(laCotSo[c] ? "kho-num" : null)">@bang.Cot[c]</th>
+                    }
                 </tr></thead>
                 <tbody>
                     @foreach (var dong in bang.Dong)
@@ -47,10 +56,15 @@
                             @for (var i = 0; i < dong.Length; i++)
                             {
                                 var cell = dong[i];
-                                <td class="@(cell is int or decimal ? "pos-num" : "") @(i == bang.CotChenhLech ? MauLech(cell) : "")">
+                                <td class="@(laCotSo[i] ? "pos-num kho-num" : "") @(i == bang.CotChenhLech ? MauLech(cell) : "")"
+                                    style="@(laCotSo[i] ? "white-space: nowrap;" : null)">
                                     @if (cell is Pos.Web.ViewModels.CaBan.DongQuyViewModel chungTu)
                                     {
                                         <partial name="~/Views/nv_CaBanThuChi/_ChungTu.cshtml" model="chungTu" />
+                                    }
+                                    else if (Model.HanhDong == "BanTra" && i == 0 && cell is string maHang && tenHangs is not null && tenHangs.TryGetValue(maHang, out var tenHang))
+                                    {
+                                        <strong>@maHang</strong><br /><small class="kho-muted">@tenHang</small>
                                     }
                                     else
                                     {

@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = "Tài khoản nhân sự";
     var user = ViewData["KhoDanhTinh"] as DanhTinhKhoDemo;
+    var vaiTroLoc = ViewData["VaiTro"] as string;
+    var trangThaiLoc = ViewData["TrangThai"] as string;
 }
 <div class="kho-toolbar">
     <p>Quản lý thông tin, vai trò và trạng thái tài khoản.</p>
@@ -10,9 +12,22 @@
 </div>
 <form asp-action="TaiKhoan" method="get" class="kho-card kho-filters">
     <label>Tìm nhân viên<input class="pos-input" name="tuKhoa" type="search" value="@ViewData["TuKhoa"]" placeholder="Họ tên hoặc tên đăng nhập" /></label>
-    <button class="pos-btn pos-btn-secondary" type="submit">Tìm kiếm</button>
+    <label>Vai trò<select class="pos-input" name="vaiTro">
+        <option value="">Tất cả vai trò</option>
+        @foreach (var vt in KhoDemoStore.VaiTros)
+        {
+            <option value="@vt.Key" selected="@(vt.Key == vaiTroLoc)">@vt.Value</option>
+        }
+    </select></label>
+    <label>Trạng thái<select class="pos-input" name="trangThai">
+        <option value="">Tất cả trạng thái</option>
+        <option value="HoatDong" selected="@(trangThaiLoc == "HoatDong")">Hoạt động</option>
+        <option value="BiKhoa" selected="@(trangThaiLoc == "BiKhoa")">Bị khóa</option>
+    </select></label>
+    <button class="pos-btn pos-btn-secondary" type="submit">Lọc tài khoản</button>
 </form>
 <div class="kho-card">
+    <div class="kho-card-head"><h2>Danh sách tài khoản <span class="kho-badge">@Model.Length</span></h2></div>
     <div class="pos-table-wrap"><table class="pos-table kho-table">
         <thead><tr><th>Họ tên</th><th>Tên đăng nhập</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody>@foreach (var account in Model)

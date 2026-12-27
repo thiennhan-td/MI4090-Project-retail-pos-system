@@ -1,67 +1,156 @@
+@using System.Globalization
 @model PhieuNhapFormViewModel
 @{
     var ma = ViewData["Ma"] as string;
     var xungDot = ViewData["XungDot"] is true;
     var nccs = (IReadOnlyList<Pos.Domain.Entities.NhaCungCap>)ViewData["NhaCungCaps"]!;
     var items = (Pos.Domain.Entities.MatHang[])ViewData["MatHangs"]!;
+    var giaNhapGanNhat = ViewData["GiaNhapGanNhat"] as IReadOnlyDictionary<string, decimal> ?? new Dictionary<string, decimal>();
+    var tonHienTai = ViewData["TonHienTai"] as IReadOnlyDictionary<string, int> ?? new Dictionary<string, int>();
+    var homNay = ViewData["HomNay"] is DateOnly ngay ? ngay : DateOnly.FromDateTime(DateTime.Today);
+    var hanValue = ViewData.ModelState[nameof(Model.HanThanhToan)] is { Errors.Count: > 0 } hanLoi
+        ? hanLoi.AttemptedValue
+        : Model.HanThanhToan?.ToString("yyyy-MM-dd");
     ViewData["Title"] = ma is null ? "Lập phiếu nhập kho" : "Sửa phiếu nhập nháp";
 }
 <div class="kho-toolbar">
-    <a asp-action="Index" class="kho-back">← Sổ phiếu nhập</a>
-    @if (ma is not null) { <span class="kho-badge">@ma</span> }
+    @if (ma is not null)
+    {
+        <a asp-action="ChiTiet" asp-route-id="@ma" class="kho-back">← Chi tiết phiếu @ma</a>
+        <span class="kho-badge">@ma</span>
+    }
+    else
+    {
+        <a asp-action="Index" class="kho-back">← Sổ phiếu nhập</a>
+    }
 </div>
-<form asp-action="Lap" asp-route-id="@ma" method="post" class="kho-stack" data-kho-receipt>
+<form asp-action="Lap" asp-route-id="@ma" method="post" class="kho-stack" data-kho-receipt data-kho-today="@homNay.ToString("yyyy-MM-dd")">
     <input asp-for="MaYeuCau" type="hidden" />
     @if (ma is not null) { <input asp-for="PhienBan" type="hidden" /> }
     <div asp-validation-summary="All" class="kho-validation" role="alert"></div>
     <section class="kho-card">
-        <div class="kho-card-head"><h2>Thông tin phiếu nhập</h2></div>
+        <div class="kho-card-head">
+            <h2>Thông tin phiếu nhập</h2>
+            <p class="kho-muted">Đơn giá nhập tự gợi ý theo lần nhập xác nhận gần nhất; hệ thống cảnh báo nếu giá vượt giá bán.</p>
+        </div>
         <div class="kho-fields">
             <label asp-for="MaNcc">Nhà cung cấp<select asp-for="MaNcc" class="pos-input" required>
                 <option value="">Chọn nhà cung cấp</option>
                 @foreach (var ncc in nccs) { <option value="@ncc.MaNhaCungCap">@ncc.TenNhaCungCap@(ncc.HoatDong ? "" : " (ngừng hợp tác)")</option> }
             </select></label>
-            <label asp-for="HanThanhToan">Hạn thanh toán<input asp-for="HanThanhToan" asp-format="{0:dd/MM/yyyy}" type="text" class="pos-input" placeholder="dd/MM/yyyy" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" /></label>
+            <div class="kho-date-field">
+                <label asp-for="HanThanhToan">Hạn thanh toán
+                    <input type="date" class="pos-input" name="HanThanhToan" id="HanThanhToan" value="@hanValue"
+                           min="@homNay.ToString("yyyy-MM-dd")" data-kho-due-date />
+                </label>
+                <div class="kho-quick-pills" aria-label="Chọn nhanh hạn thanh toán">
+                    <button type="button" class="kho-chip" data-kho-due-offset="7">+7 ngày</button>
+                    <button type="button" class="kho-chip" data-kho-due-offset="15">+15 ngày</button>
+                    <button type="button" class="kho-chip" data-kho-due-offset="30">+30 ngày</button>
+                    <button type="button" class="kho-chip is-muted" data-kho-due-offset="">Xóa hạn</button>
+                </div>
+                <div class="kho-inline-note" data-kho-due-hint hidden></div>
+            </div>
         </div>
     </section>
     <section class="kho-card">
         <div class="kho-card-head"><h2>Chi tiết hàng nhập</h2><button class="pos-btn pos-btn-secondary" type="button" data-kho-add>Thêm dòng</button></div>
         <div class="pos-table-wrap">
-            <table class="pos-table kho-table">
-                <thead><tr><th>Mặt hàng</th><th>Số lượng</th><th>Đơn giá nhập (₫)</th><th></th></tr></thead>
+            <table class="pos-table kho-table kho-receipt-table">
+                <thead><tr><th>Mặt hàng &amp; giá tham khảo</th><th>Số lượng</th><th>Đơn giá nhập (₫)</th><th class="kho-num">Thành tiền</th><th></th></tr></thead>
                 <tbody data-kho-lines>
                 @for (var i = 0; i < Model.Dongs.Count; i++)
                 {
                     var current = Model.Dongs[i].MaHang;
-                    <tr>
-                        <td><select asp-for="Dongs[i].MaHang" class="pos-input" data-kho-field="MaHang" aria-label="Mặt hàng" required>
-                            <option value="">Chọn mặt hàng</option>
-                            @if (!string.IsNullOrEmpty(current) && !items.Any(x => x.MaHang == current))
-                            { <option value="@current" disabled>@current · Ngừng sử dụng</option> }
-                            @foreach (var item in items) { <option value="@item.MaHang">@item.MaHang · @item.TenHang</option> }
-                        </select></td>
-                        <td><input asp-for="Dongs[i].SoLuong" class="pos-input" type="number" min="1" max="1000000" data-kho-field="SoLuong" aria-label="Số lượng" required /></td>
-                        <td><input asp-for="Dongs[i].DonGia" class="pos-input" type="number" min="0" max="999999999" step="1" data-kho-field="DonGia" aria-label="Đơn giá nhập" required /></td>
+                    <tr data-kho-row data-kho-initial="@(Model.Dongs[i].DonGia.HasValue ? "1" : "0")">
+                        <td class="kho-item-cell">
+                            <select asp-for="Dongs[i].MaHang" class="pos-input" data-kho-field="MaHang" aria-label="Mặt hàng" required>
+                                <option value="">Chọn mặt hàng</option>
+                                @if (!string.IsNullOrEmpty(current) && !items.Any(x => x.MaHang == current))
+                                { <option value="@current" disabled>@current · Ngừng sử dụng</option> }
+                                @foreach (var item in items)
+                                {
+                                    var coGiaNhap = giaNhapGanNhat.TryGetValue(item.MaHang, out var giaCu);
+                                    var ton = tonHienTai.GetValueOrDefault(item.MaHang, 0);
+                                    <option value="@item.MaHang"
+                                            data-dvt="@item.DonViTinh"
+                                            data-ton="@ton"
+                                            data-gia-ban="@item.GiaBanHienHanh.ToString("0", CultureInfo.InvariantCulture)"
+                                            data-gia-nhap="@(coGiaNhap ? giaCu.ToString("0", CultureInfo.InvariantCulture) : "")">@item.MaHang · @item.TenHang</option>
+                                }
+                            </select>
+                            <div class="kho-ref-line" data-kho-item-meta></div>
+                            <div class="kho-inline-note is-danger" data-kho-dup-warn hidden></div>
+                        </td>
+                        <td class="kho-qty-cell">
+                            <div class="kho-input-unit">
+                                <input asp-for="Dongs[i].SoLuong" class="pos-input" type="number" min="1" max="1000000" data-kho-field="SoLuong" aria-label="Số lượng" required />
+                                <span class="kho-unit-tag" data-kho-unit></span>
+                            </div>
+                        </td>
+                        <td class="kho-price-cell">
+                            <input asp-for="Dongs[i].DonGia" class="pos-input" type="number" min="0" max="999999999" step="1" data-kho-field="DonGia" aria-label="Đơn giá nhập" required />
+                            <div class="kho-price-meta">
+                                <span class="kho-price-preview" data-kho-price-preview></span>
+                                <button type="button" class="kho-link-btn" data-kho-use-ref hidden>Dùng giá nhập gần nhất</button>
+                            </div>
+                            <div class="kho-inline-note" data-kho-price-warn hidden></div>
+                        </td>
+                        <td class="kho-num kho-line-total" data-kho-line-total>0 ₫</td>
                         <td><button type="button" class="pos-btn pos-btn-danger" data-kho-remove aria-label="Bỏ dòng hàng">Bỏ dòng</button></td>
                     </tr>
                 }
                 </tbody>
             </table>
         </div>
+        <div class="kho-warn-box" data-kho-receipt-warnings role="status" hidden></div>
         <template data-kho-template>
-            <tr>
-                <td><select class="pos-input" data-kho-field="MaHang" aria-label="Mặt hàng" required>
-                    <option value="">Chọn mặt hàng</option>
-                    @foreach (var item in items) { <option value="@item.MaHang">@item.MaHang · @item.TenHang</option> }
-                </select></td>
-                <td><input class="pos-input" type="number" min="1" max="1000000" data-kho-field="SoLuong" aria-label="Số lượng" required /></td>
-                <td><input class="pos-input" type="number" min="0" max="999999999" step="1" data-kho-field="DonGia" aria-label="Đơn giá nhập" required /></td>
+            <tr data-kho-row data-kho-initial="0">
+                <td class="kho-item-cell">
+                    <select class="pos-input" data-kho-field="MaHang" aria-label="Mặt hàng" required>
+                        <option value="">Chọn mặt hàng</option>
+                        @foreach (var item in items)
+                        {
+                            var coGiaNhap = giaNhapGanNhat.TryGetValue(item.MaHang, out var giaCu);
+                            var ton = tonHienTai.GetValueOrDefault(item.MaHang, 0);
+                            <option value="@item.MaHang"
+                                    data-dvt="@item.DonViTinh"
+                                    data-ton="@ton"
+                                    data-gia-ban="@item.GiaBanHienHanh.ToString("0", CultureInfo.InvariantCulture)"
+                                    data-gia-nhap="@(coGiaNhap ? giaCu.ToString("0", CultureInfo.InvariantCulture) : "")">@item.MaHang · @item.TenHang</option>
+                        }
+                    </select>
+                    <div class="kho-ref-line" data-kho-item-meta></div>
+                    <div class="kho-inline-note is-danger" data-kho-dup-warn hidden></div>
+                </td>
+                <td class="kho-qty-cell">
+                    <div class="kho-input-unit">
+                        <input class="pos-input" type="number" min="1" max="1000000" value="1" data-kho-field="SoLuong" aria-label="Số lượng" required />
+                        <span class="kho-unit-tag" data-kho-unit></span>
+                    </div>
+                </td>
+                <td class="kho-price-cell">
+                    <input class="pos-input" type="number" min="0" max="999999999" step="1" data-kho-field="DonGia" aria-label="Đơn giá nhập" required />
+                    <div class="kho-price-meta">
+                        <span class="kho-price-preview" data-kho-price-preview></span>
+                        <button type="button" class="kho-link-btn" data-kho-use-ref hidden>Dùng giá nhập gần nhất</button>
+                    </div>
+                    <div class="kho-inline-note" data-kho-price-warn hidden></div>
+                </td>
+                <td class="kho-num kho-line-total" data-kho-line-total>0 ₫</td>
                 <td><button type="button" class="pos-btn pos-btn-danger" data-kho-remove aria-label="Bỏ dòng hàng">Bỏ dòng</button></td>
             </tr>
         </template>
     </section>
     <div class="kho-toolbar">
-        <a asp-action="Index" class="pos-btn pos-btn-secondary">Quay lại</a>
+        @if (ma is not null)
+        {
+            <a asp-action="ChiTiet" asp-route-id="@ma" class="pos-btn pos-btn-secondary">Quay lại</a>
+        }
+        else
+        {
+            <a asp-action="Index" class="pos-btn pos-btn-secondary">Quay lại</a>
+        }
         <div class="kho-actions">
             <strong>Tổng tiền <output class="kho-num" data-kho-total>0 ₫</output></strong>
             @if (xungDot)

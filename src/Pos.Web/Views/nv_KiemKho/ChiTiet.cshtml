@@ -17,57 +17,133 @@
     <div class="kho-actions">
         @if (duyet && !xungDot)
         {
-            <form asp-action="Duyet" asp-route-id="@phieu.MaPhieuKiem" method="post">
+            <form asp-action="Duyet" asp-route-id="@phieu.MaPhieuKiem" method="post"
+                  data-kho-confirm="Duyệt phiếu kiểm @phieu.MaPhieuKiem và ghi điều chỉnh tồn kho cho các dòng có chênh lệch?">
                 <button type="submit" class="pos-btn pos-btn-primary">Duyệt và điều chỉnh tồn</button>
             </form>
         }
         @if (huy && !xungDot)
         {
-            <form asp-action="Huy" asp-route-id="@phieu.MaPhieuKiem" method="post">
+            <form asp-action="Huy" asp-route-id="@phieu.MaPhieuKiem" method="post"
+                  data-kho-confirm="Bạn chắc chắn muốn hủy phiếu kiểm kê @phieu.MaPhieuKiem? Thao tác này không thể hoàn tác.">
                 <button type="submit" class="pos-btn pos-btn-danger">Hủy phiếu kiểm</button>
             </form>
         }
     </div>
 </div>
+@if (phieu.TrangThai == KhoDemoStore.ChoDuyet && user?.VaiTro == KhoDemoStore.NhanVienKho)
+{
+    <div class="kho-info-box" role="status">
+        <strong>Phiếu đang chờ Quản lý phê duyệt.</strong> Nhân viên kho không thể sửa hoặc hủy phiếu sau khi đã gửi duyệt; nếu phát hiện sai sót hãy báo Quản lý hủy phiếu để lập lại.
+    </div>
+}
 <section class="kho-card">
     <div class="kho-card-head"><h2>@phieu.MaPhieuKiem</h2><span class="@HienThiKho.Mau(phieu.TrangThai)">@HienThiKho.Nhan(phieu.TrangThai)</span></div>
     <dl class="kho-meta">
         <div><dt>Mốc chốt tồn sổ</dt><dd>@HienThiKho.NgayGio(phieu.MocKiem, MuiGio)</dd></div>
-        <div><dt>Người lập</dt><dd>@phieu.MaNguoiLap</dd></div>
-        @if (phieu.MaNguoiDuyet is string nguoi) { <div><dt>Người duyệt</dt><dd>@nguoi</dd></div> }
+        <div><dt>Người lập</dt><dd>@(Model.TenNguoiLap ?? phieu.MaNguoiLap)</dd></div>
+        @if (phieu.MaNguoiDuyet is string nguoi) { <div><dt>Người duyệt</dt><dd>@(Model.TenNguoiDuyet ?? nguoi)</dd></div> }
         @if (phieu.LucHoanTat is DateTime luc) { <div><dt>Hoàn tất</dt><dd>@HienThiKho.NgayGio(luc, MuiGio)</dd></div> }
     </dl>
+    @if (phieu.TrangThai is KhoDemoStore.ChoDuyet or KhoDemoStore.HoanTat)
+    {
+        var soDongLech = phieu.DongKiems.Count(d => d.ChenhLech.HasValue && d.ChenhLech.Value != 0);
+        var tongTang = phieu.DongKiems.Where(d => d.ChenhLech > 0).Sum(d => d.ChenhLech ?? 0);
+        var tongGiam = phieu.DongKiems.Where(d => d.ChenhLech < 0).Sum(d => d.ChenhLech ?? 0);
+        <div class="kho-totals" style="margin-top: .75rem; margin-bottom: 0;">
+            <div>Mặt hàng kiểm<strong>@HienThiKho.So(phieu.DongKiems.Count)</strong></div>
+            <div>Dòng có chênh lệch<strong>@HienThiKho.So(soDongLech)</strong></div>
+            <div>Điều chỉnh tăng<strong class="@(tongTang > 0 ? "kho-positive" : "")">+@HienThiKho.So(tongTang)</strong></div>
+            <div>Điều chỉnh giảm<strong class="@(tongGiam < 0 ? "kho-negative" : "")">@HienThiKho.So(tongGiam)</strong></div>
+        </div>
+    }
 </section>
-<form asp-action="GhiDem" asp-route-id="@phieu.MaPhieuKiem" method="post" class="kho-card kho-stack">
+@{
+    var hienTonHienTai = Model.TonHienTais is not null && phieu.TrangThai is KhoDemoStore.ChoDuyet or KhoDemoStore.DangKiem;
+}
+<form asp-action="GhiDem" asp-route-id="@phieu.MaPhieuKiem" method="post" class="kho-card kho-stack" data-kho-stocktake>
     @if (duocDem || xungDot) { @Html.Hidden("PhienBan", phieu.PhienBan) }
     <div asp-validation-summary="All" class="kho-validation" role="alert"></div>
-    <div class="kho-card-head"><h2>Số thực đếm</h2>
-        @if (duocDem) { <p>Giải trình các dòng có chênh lệch trước khi gửi duyệt.</p> }
+    <div class="kho-card-head">
+        <div>
+            <h2>Số thực đếm</h2>
+            @if (duocDem) { <p>Chênh lệch tự cập nhật khi nhập số đếm. Mọi dòng có chênh lệch đều bắt buộc ghi giải trình trước khi gửi duyệt.</p> }
+        </div>
+        @if (duocDem)
+        {
+            <div class="kho-actions">
+                <button type="button" class="pos-btn pos-btn-secondary" data-kho-fill-match-empty>Điền khớp các dòng trống</button>
+            </div>
+        }
     </div>
+    @if (duocDem || xungDot)
+    {
+        <div class="kho-stocktake-stats" data-kho-stocktake-stats role="status"></div>
+    }
     <div class="pos-table-wrap"><table class="pos-table kho-table">
-        <thead><tr><th>Mặt hàng</th><th class="kho-num">Tồn sổ tại mốc</th><th class="kho-num">Số đếm</th><th class="kho-num">Chênh lệch</th><th>Giải trình</th></tr></thead>
+        <thead>
+            <tr>
+                <th>Mặt hàng</th>
+                <th class="kho-num">Tồn sổ tại mốc</th>
+                @if (hienTonHienTai) { <th class="kho-num">Tồn hiện tại</th> }
+                <th class="kho-num">Số đếm</th>
+                <th class="kho-num">Chênh lệch</th>
+                <th>Giải trình</th>
+                @if (duocDem) { <th></th> }
+            </tr>
+        </thead>
         <tbody>
         @for (var i = 0; i < phieu.DongKiems.Count; i++)
         {
             var dong = phieu.DongKiems[i];
-            <tr><td><strong>@(Model.TenHangs.GetValueOrDefault(dong.MaHang, dong.MaHang))</strong><br /><small>@dong.MaHang</small></td>
+            var dvt = Model.DonViTinhs?.GetValueOrDefault(dong.MaHang);
+            var tonNow = hienTonHienTai ? Model.TonHienTais!.GetValueOrDefault(dong.MaHang, 0) : 0;
+            <tr data-kho-count-row data-book="@dong.TonSoTaiMoc">
+                <td>
+                    <strong>@(Model.TenHangs.GetValueOrDefault(dong.MaHang, dong.MaHang))</strong><br />
+                    <small class="kho-muted">@dong.MaHang@(string.IsNullOrEmpty(dvt) ? "" : $" · {dvt}")</small>
+                </td>
                 <td class="kho-num">@HienThiKho.So(dong.TonSoTaiMoc)</td>
+                @if (hienTonHienTai)
+                {
+                    <td class="kho-num">
+                        @HienThiKho.So(tonNow)
+                        @if (tonNow != dong.TonSoTaiMoc)
+                        {
+                            <br /><span class="kho-badge kho-badge-wait">Đổi sau mốc</span>
+                        }
+                    </td>
+                }
                 @if (duocDem || xungDot)
                 {
                     <td class="kho-num">
                         <input type="hidden" name="Dongs[@i].MaHang" value="@dong.MaHang" />
-                        @Html.TextBox($"Dongs[{i}].SoLuong", dong.SoLuongDem, new { @class = "pos-input", type = "number", min = "0", max = int.MaxValue, aria_label = $"Số đếm {dong.MaHang}" })
+                        @Html.TextBox($"Dongs[{i}].SoLuong", dong.SoLuongDem, new { @class = "pos-input", type = "number", min = "0", max = int.MaxValue, step = "1", aria_label = $"Số đếm {dong.MaHang}", data_kho_count_input = "" })
                     </td>
-                    <td class="kho-num">@(dong.ChenhLech is int lech ? HienThiKho.So(lech) : "—")</td>
+                    <td class="kho-num @(dong.ChenhLech > 0 ? "kho-positive" : dong.ChenhLech < 0 ? "kho-negative" : "")" data-kho-diff>
+                        @(dong.ChenhLech is int lech ? $"{(lech > 0 ? "+" : "")}{HienThiKho.So(lech)}" : "—")
+                    </td>
                     @if (gui)
-                    { <td>@Html.TextArea($"Dongs[{i}].GiaiTrinh", dong.GiaiTrinh, 2, 22, new { @class = "pos-input", maxlength = "500", aria_label = $"Giải trình {dong.MaHang}" })</td> }
+                    {
+                        <td>
+                            @Html.TextArea($"Dongs[{i}].GiaiTrinh", dong.GiaiTrinh, 2, 24, new { @class = "pos-input", maxlength = "500", aria_label = $"Giải trình {dong.MaHang}", placeholder = "Ghi chú (bắt buộc nếu có chênh lệch)", data_kho_reason_input = "" })
+                            <div class="kho-inline-note is-warn" data-kho-reason-hint hidden>Cần nhập giải trình cho dòng có chênh lệch.</div>
+                        </td>
+                    }
                     else
                     { <td>@(dong.GiaiTrinh ?? "—")</td> }
+                    @if (duocDem)
+                    {
+                        <td><button type="button" class="kho-chip" data-kho-match-row title="Điền số đếm bằng tồn sổ tại mốc">Khớp tồn</button></td>
+                    }
                 }
                 else
                 {
                     <td class="kho-num">@(dong.SoLuongDem is int dem ? HienThiKho.So(dem) : "—")</td>
-                    <td class="kho-num">@(dong.ChenhLech is int lech ? HienThiKho.So(lech) : "—")</td><td>@(dong.GiaiTrinh ?? "—")</td>
+                    <td class="kho-num @(dong.ChenhLech > 0 ? "kho-positive" : dong.ChenhLech < 0 ? "kho-negative" : "")">
+                        @(dong.ChenhLech is int lech ? $"{(lech > 0 ? "+" : "")}{HienThiKho.So(lech)}" : "—")
+                    </td>
+                    <td>@(string.IsNullOrWhiteSpace(dong.GiaiTrinh) ? "—" : dong.GiaiTrinh)</td>
                 }
             </tr>
         }
@@ -83,7 +159,8 @@
     {
         <div class="kho-actions">
             <button class="pos-btn pos-btn-secondary" type="submit" name="GuiDuyet" value="false">Lưu số đếm</button>
-            @if (gui) { <button class="pos-btn pos-btn-primary" type="submit" name="GuiDuyet" value="true">Lưu và gửi duyệt</button> }
+            @if (gui) { <button class="pos-btn pos-btn-primary" type="submit" name="GuiDuyet" value="true" data-kho-submit-review>Lưu và gửi duyệt</button> }
         </div>
     }
 </form>
+@section Scripts { <script src="~/js/pos-kho.js" asp-append-version="true"></script> }

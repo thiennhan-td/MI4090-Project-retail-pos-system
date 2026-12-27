@@ -145,6 +145,25 @@ public sealed class SqlPhieuNhapRepository(SqlUnitOfWork work, SqlConnectionFact
         return maPhieus;
     }
 
+    public async Task<IReadOnlyDictionary<string, decimal>> LayGiaNhapGanNhatAsync(CancellationToken ct)
+    {
+        var dongs = await work.DocAsync(factory, """
+            WITH GiaGanNhat AS (
+                SELECT d.maHang, d.donGiaNhap,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY d.maHang
+                        ORDER BY p.lucXacNhan DESC, p.maPhieuNhap DESC, d.maDongNhap DESC
+                    ) AS rn
+                FROM dbo.DongNhap AS d
+                INNER JOIN dbo.PhieuNhap AS p ON p.maPhieuNhap = d.maPhieuNhap
+                WHERE p.trangThai = 'DaXacNhan'
+            )
+            SELECT maHang, donGiaNhap FROM GiaGanNhat WHERE rn = 1;
+            """, (command, token) => DocNhieuAsync(command,
+                reader => (MaHang: reader.GetString(0), DonGia: reader.GetDecimal(1)), token), ct);
+        return dongs.ToDictionary(x => x.MaHang, x => x.DonGia, StringComparer.Ordinal);
+    }
+
     private Task ThemDongAsync(DongNhap dong, CancellationToken ct) => work.Ghi("""
         INSERT dbo.DongNhap (maDongNhap, maPhieuNhap, maHang, soLuongNhap, donGiaNhap)
         VALUES (@maDong, @ma, @maHang, @soLuong, @donGia);

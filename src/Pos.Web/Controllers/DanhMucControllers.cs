@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Pos.Domain.Constants;
 using Pos.Domain.Interfaces;
+using Pos.Infrastructure.Repositories.Inventory;
 using Pos.Inventory.Services;
 using Pos.Web.ViewModels.Kho;
 
@@ -24,14 +25,17 @@ public sealed class NhomHangController(CatalogService catalog, IDanhMucRepositor
     private const string FormView = "~/Views/dm_NhomHang/Sua.cshtml";
 
     [HttpGet]
-    public Task<IActionResult> Index(string? tuKhoa, string? trangThai) => TrongPhienAsync(async () =>
+    public Task<IActionResult> Index(string? tuKhoa, string? trangThai) => TrongPhienAsync(
+        () => HienDanhSachAsync(tuKhoa, trangThai), MaQuyenPos.DM_NHOM_XEM);
+
+    private async Task<IActionResult> HienDanhSachAsync(string? tuKhoa = null, string? trangThai = null)
     {
         var nhomHangs = await catalog.LayNhomHangAsync(MaTaiKhoan, Ct);
         var dongs = nhomHangs.Where(x => KhopTuKhoa(x.MaNhom, x.TenNhom, tuKhoa) && KhopTrangThai(x.TrangThai, trangThai))
             .Select(x => new DanhMucDongViewModel(x.MaNhom, x.TenNhom, HoatDong: x.TrangThai == TrangThaiChungTu.HoatDong)).ToArray();
         return View("~/Views/dm_NhomHang/Index.cshtml", new DanhMucViewModel("Nhóm hàng", tuKhoa, trangThai,
             null, false, false, true, CoQuyen(MaQuyenPos.DM_NHOM_QL), dongs, []));
-    }, MaQuyenPos.DM_NHOM_XEM);
+    }
 
     [HttpGet]
     public Task<IActionResult> Sua(string? id) => TrongPhienAsync(async () =>
@@ -51,14 +55,19 @@ public sealed class NhomHangController(CatalogService catalog, IDanhMucRepositor
 
     [HttpPost]
     public Task<IActionResult> Ngung([FromRoute] string id) => TrongPhienAsync(() =>
-        LuuAsync(nameof(Index), () => catalog.NgungNhomAsync(MaTaiKhoan, id, Ct)), MaQuyenPos.DM_NHOM_QL);
+        LuuAsync(nameof(Index), () => catalog.NgungNhomAsync(MaTaiKhoan, id, Ct),
+            hienLoi: () => HienDanhSachAsync(),
+            thongBao: "Đã ngừng sử dụng nhóm hàng."), MaQuyenPos.DM_NHOM_QL);
 
     [HttpPost]
     public Task<IActionResult> KichHoat([FromRoute] string id) => TrongPhienAsync(() =>
-        LuuAsync(nameof(Index), () => catalog.KichHoatNhomAsync(MaTaiKhoan, id, Ct)), MaQuyenPos.DM_NHOM_QL);
+        LuuAsync(nameof(Index), () => catalog.KichHoatNhomAsync(MaTaiKhoan, id, Ct),
+            hienLoi: () => HienDanhSachAsync(),
+            thongBao: "Đã kích hoạt lại nhóm hàng."), MaQuyenPos.DM_NHOM_QL);
 }
 
-public sealed class MatHangController(CatalogService catalog, IDanhMucRepository danhMuc) : DanhMucController
+public sealed class MatHangController(CatalogService catalog, IDanhMucRepository danhMuc,
+    SqlBienDongKhoRepository bienDongRepo, SqlPhieuNhapRepository phieuNhapRepo) : DanhMucController
 {
     private const string FormView = "~/Views/dm_MatHang/Sua.cshtml";
 
@@ -68,11 +77,14 @@ public sealed class MatHangController(CatalogService catalog, IDanhMucRepository
         var nhomHangs = await danhMuc.LayNhomHangAsync(Ct);
         var nhoms = nhomHangs.ToDictionary(x => x.MaNhom, x => x.TenNhom);
         var hang = await catalog.TimMatHangAsync(MaTaiKhoan, tuKhoa, maNhom, Ct);
+        var xemTon = CoQuyen(MaQuyenPos.KHO_TRA_SO_HANG) || CoQuyen(MaQuyenPos.DM_HANG_QL);
+        var tonKho = xemTon ? await bienDongRepo.LayTonHienHanhTatCaAsync(Ct) : null;
         var dongs = hang.Where(x => KhopTrangThai(x.TrangThai, trangThai))
             .Select(x => new DanhMucDongViewModel(x.MaHang, x.TenHang, nhoms.GetValueOrDefault(x.MaNhom, x.MaNhom),
-                x.DonViTinh, x.GiaBanHienHanh, x.TrangThai == TrangThaiChungTu.HoatDong)).ToArray();
+                x.DonViTinh, x.GiaBanHienHanh, x.TrangThai == TrangThaiChungTu.HoatDong,
+                TonHienTai: tonKho is null ? null : tonKho.GetValueOrDefault(x.MaHang, 0))).ToArray();
         return View("~/Views/dm_MatHang/Index.cshtml", new DanhMucViewModel("Mặt hàng", tuKhoa, trangThai,
-            maNhom, true, false, true, CoQuyen(MaQuyenPos.DM_HANG_QL), dongs, nhomHangs));
+            maNhom, true, false, true, CoQuyen(MaQuyenPos.DM_HANG_QL), dongs, nhomHangs, CoTonKho: xemTon));
     }, MaQuyenPos.DM_HANG_XEM);
 
     [HttpGet]
@@ -106,6 +118,12 @@ public sealed class MatHangController(CatalogService catalog, IDanhMucRepository
         ViewData["Ma"] = id;
         ViewData["NhomHangs"] = (await danhMuc.LayNhomHangAsync(Ct))
             .Where(x => x.TrangThai == TrangThaiChungTu.HoatDong).ToArray();
+        if (id is not null)
+        {
+            var giaNhap = await phieuNhapRepo.LayGiaNhapGanNhatAsync(Ct);
+            if (giaNhap.TryGetValue(id, out var giaCu))
+                ViewData["GiaNhapGanNhat"] = giaCu;
+        }
     }
 }
 

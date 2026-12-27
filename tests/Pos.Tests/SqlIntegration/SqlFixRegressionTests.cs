@@ -213,4 +213,28 @@ public sealed class SqlFixRegressionTests : IAsyncLifetime
         await Execute(script);
         Assert.Equal(2, await _database.ReadScalarAsync<int>("SELECT COUNT(*) FROM dbo.PhienDangNhap;"));
     }
+
+    [SqlServerFact]
+    public async Task TruyVanGiaNhapGanNhatVaTonKhoTatCa_TraDungTheoPhieuDaXacNhan()
+    {
+        await using var pos = Services();
+        var nhapRepo = new SqlPhieuNhapRepository(new SqlUnitOfWork(_database.Factory), _database.Factory);
+        var khoRepo = new SqlBienDongKhoRepository(new SqlUnitOfWork(_database.Factory), _database.Factory);
+
+        var giaBanDau = await nhapRepo.LayGiaNhapGanNhatAsync(default);
+        Assert.True(giaBanDau.ContainsKey("S-SUA"));
+
+        var nhap = await pos.Purchase.LapNhapAsync("S-TK-KHO", "S-NCC-SUA", null,
+            [new("S-SUA", 2, 19500m)], "gia-nhap-gan-nhat-test", default);
+        var giaKhiConNhap = await nhapRepo.LayGiaNhapGanNhatAsync(default);
+        Assert.Equal(giaBanDau["S-SUA"], giaKhiConNhap["S-SUA"]);
+
+        await pos.Purchase.XacNhanNhapAsync(nhap.MaPhieuNhap, "S-TK-KHO", nhap.PhienBan, default);
+        var giaSauXacNhan = await nhapRepo.LayGiaNhapGanNhatAsync(default);
+        Assert.Equal(19500m, giaSauXacNhan["S-SUA"]);
+
+        var tonTatCa = await khoRepo.LayTonHienHanhTatCaAsync(default);
+        Assert.Equal(await khoRepo.LayTonHienHanhAsync("S-SUA", default), tonTatCa["S-SUA"]);
+        Assert.Equal(await khoRepo.LayTonHienHanhAsync("S-BANH", default), tonTatCa["S-BANH"]);
+    }
 }

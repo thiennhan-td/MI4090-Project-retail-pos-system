@@ -1,6 +1,7 @@
 @model PhanQuyenViewModel
 @{
     var settings = (Pos.Inventory.Services.PhanQuyenPosDto)ViewData["PhanQuyen"]!;
+    var tenVaiTro = settings.VaiTro.Single(x => x.MaVaiTro == Model.VaiTro).TenVaiTro;
     ViewData["Title"] = "Phân quyền vai trò";
     var groups = new (string Title, string[] Prefixes)[]
     {
@@ -16,21 +17,35 @@
            aria-current="@(Model.VaiTro == vaiTro.MaVaiTro ? "page" : null)">@vaiTro.TenVaiTro</a>
     }
 </nav>
-<form asp-action="PhanQuyen" method="post" class="kho-stack">
+<form asp-action="PhanQuyen" method="post" class="kho-stack" data-kho-permissions
+      data-kho-confirm="Lưu thay đổi phân quyền cho vai trò @tenVaiTro? Thay đổi có hiệu lực ngay với các tài khoản thuộc vai trò này.">
     <input type="hidden" asp-for="VaiTro" />
     <div class="kho-validation" asp-validation-summary="All" role="alert"></div>
-    <div class="kho-toolbar"><h2>@settings.VaiTro.Single(x => x.MaVaiTro == Model.VaiTro).TenVaiTro</h2><button class="pos-btn pos-btn-primary" type="submit">Lưu phân quyền</button></div>
+    <div class="kho-toolbar">
+        <div class="kho-actions">
+            <h2>@tenVaiTro</h2>
+            <span class="kho-badge kho-badge-ok" data-kho-perm-count>Đang chọn @Model.Quyen.Length / @settings.DanhSachQuyen.Count</span>
+        </div>
+        <div class="kho-actions">
+            <input type="search" class="pos-input" style="min-width: 15rem;" placeholder="Tìm tên hoặc mã quyền..." aria-label="Tìm quyền" data-kho-perm-search />
+            <button class="pos-btn pos-btn-primary" type="submit">Lưu phân quyền</button>
+        </div>
+    </div>
     <div class="kho-permissions">
     @foreach (var group in groups)
     {
-        <fieldset class="kho-card">
+        <fieldset class="kho-card" data-kho-perm-group>
             <legend>@group.Title</legend>
+            <div class="kho-quick-pills" style="margin-bottom: .45rem;">
+                <button type="button" class="kho-chip" data-kho-perm-group-all>Chọn nhóm</button>
+                <button type="button" class="kho-chip is-muted" data-kho-perm-group-none>Bỏ nhóm</button>
+            </div>
             @foreach (var quyen in settings.DanhSachQuyen.Where(x => group.Prefixes.Contains(x.MaQuyen.Split('_')[0])))
             {
                 var required = Model.VaiTro == KhoDemoStore.QuanLy && quyen.MaQuyen is "HT_QL_TAI_KHOAN" or "HT_PHAN_QUYEN";
-                <label class="kho-check kho-permission">
-                    <input type="checkbox" name="Quyen" value="@quyen.MaQuyen" checked="@Model.Quyen.Contains(quyen.MaQuyen)" disabled="@required" />
-                    <span><strong>@quyen.TenQuyen</strong><small>@quyen.MaQuyen</small></span>
+                <label class="kho-check kho-permission" data-kho-perm-item data-search="@($"{quyen.TenQuyen} {quyen.MaQuyen}".ToLowerInvariant())">
+                    <input type="checkbox" name="Quyen" value="@quyen.MaQuyen" checked="@Model.Quyen.Contains(quyen.MaQuyen)" disabled="@required" data-kho-perm-box />
+                    <span><strong>@quyen.TenQuyen</strong><small>@quyen.MaQuyen@(required ? " · Bắt buộc" : "")</small></span>
                 </label>
                 @if (required) { <input type="hidden" name="Quyen" value="@quyen.MaQuyen" /> }
             }
@@ -38,3 +53,4 @@
     }
     </div>
 </form>
+@section Scripts { <script src="~/js/pos-kho.js" asp-append-version="true"></script> }

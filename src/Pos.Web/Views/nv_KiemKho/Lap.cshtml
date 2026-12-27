@@ -2,17 +2,79 @@
 @{
     ViewData["Title"] = "Lập phiếu kiểm kê";
     var chon = (string[])ViewData["DaChon"]!;
+    var nhoms = ViewData["NhomHangs"] as Pos.Domain.Entities.NhomHang[] ?? [];
+    var tenNhoms = ViewData["TenNhoms"] as IReadOnlyDictionary<string, string> ?? new Dictionary<string, string>();
+    var tonHienTai = ViewData["TonHienTai"] as IReadOnlyDictionary<string, int> ?? new Dictionary<string, int>();
+    var mocDuKien = ViewData["MocDuKien"] as string;
 }
 <a asp-action="Index" class="kho-back">← Danh sách phiếu kiểm</a>
-<form asp-action="Lap" method="post" class="kho-card kho-stack kho-form">
-    <h2>Mặt hàng cần kiểm</h2>
-    <p>Tồn sổ được chốt tại thời điểm lập phiếu.</p>
+<form asp-action="Lap" method="post" class="kho-card kho-stack" data-kho-stocktake-picker>
+    <div class="kho-card-head">
+        <div>
+            <h2>Chọn mặt hàng cần kiểm kê</h2>
+            <p class="kho-muted">Tồn sổ sẽ được chốt tại thời điểm bấm lập phiếu@(mocDuKien is not null ? $" (hiện tại khoảng {mocDuKien})" : "").</p>
+        </div>
+        <span class="kho-badge kho-badge-ok" data-kho-pick-count>Đã chọn 0 / @Model.Length</span>
+    </div>
     <div asp-validation-summary="All" class="kho-validation" role="alert"></div>
-    @foreach (var item in Model)
+    <div class="kho-inline-note is-danger" data-kho-pick-error hidden role="alert"></div>
+    @if (Model.Length > 0)
     {
-        <label class="kho-check"><input type="checkbox" name="MaHangs" value="@item.MaHang" checked="@chon.Contains(item.MaHang)" />
-            <span>@item.TenHang <small class="kho-muted">@item.MaHang</small></span></label>
+        <div class="kho-filters">
+            <label>Tìm mặt hàng<input class="pos-input" type="search" placeholder="Nhập mã hoặc tên mặt hàng..." data-kho-pick-search /></label>
+            <label>Nhóm hàng<select class="pos-input" data-kho-pick-group>
+                <option value="">Tất cả nhóm hàng</option>
+                @foreach (var nhom in nhoms)
+                {
+                    <option value="@nhom.MaNhom">@nhom.TenNhom</option>
+                }
+            </select></label>
+            <div class="kho-actions">
+                <button type="button" class="pos-btn pos-btn-secondary" data-kho-pick-all>Chọn đang hiển thị</button>
+                <button type="button" class="pos-btn pos-btn-secondary" data-kho-pick-none>Bỏ chọn tất cả</button>
+            </div>
+        </div>
+        <div class="pos-table-wrap kho-picker-wrap">
+            <table class="pos-table kho-table">
+                <thead>
+                    <tr>
+                        <th style="width: 3rem;">Chọn</th>
+                        <th>Mã hàng</th>
+                        <th>Tên mặt hàng</th>
+                        <th>Nhóm hàng</th>
+                        <th>ĐVT</th>
+                        <th class="kho-num">Tồn hiện tại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    var tenNhom = tenNhoms.GetValueOrDefault(item.MaNhom, item.MaNhom);
+                    var ton = tonHienTai.GetValueOrDefault(item.MaHang, 0);
+                    var isChecked = chon.Contains(item.MaHang);
+                    <tr data-kho-pick-row data-group="@item.MaNhom" data-search="@($"{item.MaHang} {item.TenHang} {tenNhom}".ToLowerInvariant())">
+                        <td>
+                            <input type="checkbox" name="MaHangs" value="@item.MaHang" checked="@isChecked"
+                                   aria-label="Chọn @item.TenHang" data-kho-pick-box />
+                        </td>
+                        <td><strong>@item.MaHang</strong></td>
+                        <td>@item.TenHang</td>
+                        <td>@tenNhom</td>
+                        <td>@item.DonViTinh</td>
+                        <td class="kho-num @(ton <= 0 ? "kho-negative" : "")"><strong>@HienThiKho.So(ton)</strong></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
     }
-    @if (Model.Length == 0) { <p class="kho-empty">Chưa có mặt hàng đang hoạt động.</p> }
-    <button class="pos-btn pos-btn-primary" type="submit" disabled="@(Model.Length == 0)">Lập phiếu và chốt tồn sổ</button>
+    else
+    {
+        <p class="kho-empty">Chưa có mặt hàng đang hoạt động.</p>
+    }
+    <div class="kho-toolbar">
+        <a asp-action="Index" class="pos-btn pos-btn-secondary">Quay lại</a>
+        <button class="pos-btn pos-btn-primary" type="submit" disabled="@(Model.Length == 0)">Lập phiếu và chốt tồn sổ</button>
+    </div>
 </form>
+@section Scripts { <script src="~/js/pos-kho.js" asp-append-version="true"></script> }

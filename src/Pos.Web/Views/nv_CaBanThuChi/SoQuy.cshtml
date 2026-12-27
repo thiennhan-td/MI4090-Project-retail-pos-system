@@ -26,7 +26,7 @@
                     <select class="pos-input" name="MaCa">
                         @foreach (var ca in cacCaMo)
                         {
-                            <option value="@ca.MaCa">@ca.MaCa</option>
+                            <option value="@ca.MaCa">@ca.MaCa · @ca.TenNguoiMo</option>
                         }
                     </select>
                 </label>
@@ -39,9 +39,12 @@
                 <label>Phương thức
                     <select class="pos-input" name="PhuongThuc"><option value="TienMat">Tiền mặt</option><option value="ChuyenKhoan" disabled>Chuyển khoản</option></select>
                 </label>
-                <label>Số tiền (đ)
-                    <input class="pos-input" required name="SoTien" type="number" min="1" max="999999999999999" step="1" />
-                </label>
+                <div>
+                    <label>Số tiền (đ)
+                        <input class="pos-input" required name="SoTien" type="number" min="1" max="999999999999999" step="1" data-kho-vnd-input />
+                    </label>
+                    <div class="kho-price-meta"><span class="kho-price-preview" data-kho-vnd-preview></span></div>
+                </div>
                 <label>Lý do <input class="pos-input" required name="LyDo" maxlength="500" /></label>
                 <label>Số chứng từ kèm theo <input class="pos-input" name="ChungTu" maxlength="64" /></label>
                 <button class="pos-btn pos-btn-primary">Lưu phiếu</button>
@@ -50,17 +53,18 @@
     </section>
 }
 <section class="pos-card">
-    <h2>Sổ quỹ</h2>
+    <h2>Sổ quỹ <span class="kho-badge">@Model.So.Length</span></h2>
     <div class="pos-table-wrap">
-        <table class="pos-table">
+        <table class="pos-table kho-table">
             <thead><tr>
                 <th scope="col">Thời điểm</th><th scope="col">Ca</th><th scope="col">Chứng từ</th>
                 <th scope="col">Nghiệp vụ</th><th scope="col">Nguồn quỹ</th><th scope="col">Phương thức</th>
-                <th scope="col">Vào / ra két</th><th scope="col">Ngoài két</th><th scope="col">Lý do / chứng từ kèm</th>
+                <th scope="col" class="kho-num">Vào / ra két</th><th scope="col" class="kho-num">Ngoài két</th><th scope="col">Lý do / chứng từ kèm</th>
             </tr></thead>
             <tbody>
                 @foreach (var dong in Model.So)
                 {
+                    var ngoaiKet = dong.GiaTri - dong.TienKet;
                     <tr>
                         <td>@dong.Luc.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>@(dong.MaCa.Length == 0 ? "—" : dong.MaCa)</td>
@@ -68,12 +72,25 @@
                         <td>@dong.Loai</td>
                         <td>@(dong.Nguon == "KetCa" ? "Két ca" : "Quỹ cửa hàng")</td>
                         <td>@(dong.PhuongThuc == "TienMat" ? "Tiền mặt" : "Chuyển khoản")</td>
-                        <td>@Tien(dong.TienKet)</td>
-                        <td>@Tien(dong.GiaTri - dong.TienKet)</td>
-                        <td>@dong.LyDo @dong.ChungTu</td>
+                        <td class="kho-num @(dong.TienKet < 0 ? "kho-negative" : dong.TienKet > 0 ? "kho-positive" : "")">@Tien(dong.TienKet)</td>
+                        <td class="kho-num @(ngoaiKet < 0 ? "kho-negative" : ngoaiKet > 0 ? "kho-positive" : "")">@Tien(ngoaiKet)</td>
+                        <td style="white-space: normal;">@dong.LyDo @dong.ChungTu</td>
                     </tr>
                 }
             </tbody>
+            @if (Model.So.Length > 0)
+            {
+                var tongKet = Model.So.Sum(d => d.TienKet);
+                var tongNgoaiKet = Model.So.Sum(d => d.GiaTri - d.TienKet);
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="6">Tổng cộng các giao dịch hiển thị</th>
+                        <td class="kho-num @(tongKet < 0 ? "kho-negative" : tongKet > 0 ? "kho-positive" : "")"><strong>@Tien(tongKet)</strong></td>
+                        <td class="kho-num @(tongNgoaiKet < 0 ? "kho-negative" : tongNgoaiKet > 0 ? "kho-positive" : "")"><strong>@Tien(tongNgoaiKet)</strong></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            }
         </table>
     </div>
     @if (Model.So.Length == 0 && ViewData["F7FilterError"] is null)
@@ -81,4 +98,7 @@
         <p>Chưa có giao dịch phù hợp.</p>
     }
 </section>
-@section Scripts { <script src="~/js/pos-shifts.js" asp-append-version="true"></script> }
+@section Scripts {
+    <script src="~/js/pos-shifts.js" asp-append-version="true"></script>
+    <script src="~/js/pos-kho.js" asp-append-version="true"></script>
+}

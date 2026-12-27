@@ -60,6 +60,17 @@ public sealed class SqlBienDongKhoRepository(SqlUnitOfWork work, SqlConnectionFa
     public Task<int> LayTonHienHanhAsync(string maHang, CancellationToken ct)
         => work.DocAsync(factory, $"{TongTon} WHERE maHang = @hang;", DocTonAsync, ct, Ma("@hang", maHang));
 
+    public async Task<IReadOnlyDictionary<string, int>> LayTonHienHanhTatCaAsync(CancellationToken ct)
+    {
+        var tons = await work.DocAsync(factory, """
+            SELECT maHang, COALESCE(SUM(CONVERT(bigint, soLuongThayDoi)), 0)
+            FROM dbo.BienDongKho
+            GROUP BY maHang;
+            """, (command, token) => DocNhieuAsync(command,
+                reader => (MaHang: reader.GetString(0), Ton: checked((int)reader.GetInt64(1))), token), ct);
+        return tons.ToDictionary(x => x.MaHang, x => x.Ton, StringComparer.Ordinal);
+    }
+
     public Task<int> LayTonTaiMocAsync(string maHang, DateTime mocUtc, CancellationToken ct)
         => work.DocAsync(factory, $"{TongTon} WHERE maHang = @hang AND thoiDiemGhi <= @moc;", DocTonAsync,
             ct, Ma("@hang", maHang), Luc("@moc", mocUtc));

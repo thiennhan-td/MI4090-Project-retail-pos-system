@@ -38,6 +38,8 @@ public sealed class HeThongController(AuthService auth, TaiKhoanService accounts
                     await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, PosIdentity.Create(account, session));
                     if (Url.IsLocalUrl(form.TroVe))
                         return LocalRedirect(form.TroVe!);
+                    if (account.MaVaiTro == "QuanLy")
+                        return RedirectToAction("Index", "Home");
                     if (account.Quyen.Contains("NHAP_TRA_CUU"))
                         return RedirectToAction("Index", "NhapHang");
                     if (account.Quyen.Contains("BAN_LAP_HD") && account.MaVaiTro == "ThuNgan")
@@ -73,12 +75,21 @@ public sealed class HeThongController(AuthService auth, TaiKhoanService accounts
     public IActionResult TuChoi() => StatusCode(StatusCodes.Status403Forbidden);
 
     [HttpGet]
-    public async Task<IActionResult> TaiKhoan(string? tuKhoa, CancellationToken ct)
+    public async Task<IActionResult> TaiKhoan(string? tuKhoa, string? vaiTro, string? trangThai, CancellationToken ct)
     {
         try
         {
             ViewData["TuKhoa"] = tuKhoa;
-            return View((await accounts.TimAsync(Actor, tuKhoa, ct)).ToArray());
+            ViewData["VaiTro"] = vaiTro;
+            ViewData["TrangThai"] = trangThai;
+            var list = await accounts.TimAsync(Actor, tuKhoa, ct);
+            var filtered = list
+                .Where(x => string.IsNullOrWhiteSpace(vaiTro) || x.MaVaiTro == vaiTro)
+                .Where(x => string.IsNullOrWhiteSpace(trangThai)
+                    || (trangThai == "HoatDong" && x.HoatDong)
+                    || (trangThai == "BiKhoa" && !x.HoatDong))
+                .ToArray();
+            return View(filtered);
         }
         catch (UnauthorizedActionException) { return Forbid(); }
     }
@@ -130,7 +141,7 @@ public sealed class HeThongController(AuthService auth, TaiKhoanService accounts
         catch (EntityNotFoundException) { return NotFound(); }
         catch (PosDomainException ex) { ModelState.AddModelError("", ex.Message); }
 
-        ClearPassword(nameof(form.MatKhau), "Kiểm tra lại mật khẩu.");
+        ClearPassword(nameof(form.MatKhau), "Mật khẩu cần từ 6 đến 100 ký tự.");
         form.MatKhau = null;
         return View(form);
     }
@@ -168,11 +179,13 @@ public sealed class HeThongController(AuthService auth, TaiKhoanService accounts
         return View(form);
     }
 
-    private void ClearPassword(string key, string error)
+    private void ClearPassword(string key, string fallbackError)
     {
-        var invalid = ModelState[key]?.Errors.Count > 0;
+        var errors = ModelState[key]?.Errors.Select(e => e.ErrorMessage).Where(m => !string.IsNullOrWhiteSpace(m)).ToArray() ?? [];
         ModelState.Remove(key);
-        if (invalid)
-            ModelState.AddModelError(key, error);
+        if (errors.Length > 0)
+        {
+            foreach (var msg in errors) ModelState.AddModelError(key, msg);
+        }
     }
 }

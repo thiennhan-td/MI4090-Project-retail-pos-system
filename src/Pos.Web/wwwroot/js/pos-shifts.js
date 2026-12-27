@@ -108,6 +108,16 @@
         form.addEventListener("submit", event => {
             event.preventDefault();
             if (pending) return;
+            if (form.dataset.shift === "quy") {
+                const loai = form.elements.namedItem("Loai")?.value || "";
+                const nguon = form.elements.namedItem("Nguon")?.value === "KetCa" ? "Két ca" : "Quỹ cửa hàng";
+                const soTien = Number(form.elements.namedItem("SoTien")?.value || "0");
+                const lyDo = (form.elements.namedItem("LyDo")?.value || "").trim();
+                const tienText = Number.isFinite(soTien) && soTien > 0 ? soTien.toLocaleString("vi-VN") + " đ" : "";
+                if (!window.confirm(`Xác nhận lập phiếu ${loai} ${tienText} (${nguon})?\nLý do: ${lyDo}`)) {
+                    return;
+                }
+            }
             pending = {
                 payload: new FormData(form),
                 controls: [...form.elements].filter(control => !control.disabled),

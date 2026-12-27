@@ -91,18 +91,18 @@
 
 <!-- BỘ LỌC TRA CỨU -->
 <section class="pos-card" style="margin-bottom: 1rem;">
-    <form method="get" asp-controller="BanHang" asp-action="TraCuu" class="pos-filter-grid">
+    <form method="get" asp-controller="BanHang" asp-action="TraCuu" class="pos-filter-grid" data-kho-date-range>
         <div class="pos-field">
             <label for="f-maHoaDon">Mã hóa đơn</label>
             <input id="f-maHoaDon" name="maHoaDon" value="@Model.MaHoaDon" class="pos-input" placeholder="VD: S-HD-01, HD-..." />
         </div>
         <div class="pos-field">
             <label for="f-tuNgay">Từ ngày</label>
-            <input id="f-tuNgay" name="tuNgay" type="date" value="@(Model.TuNgay?.ToString("yyyy-MM-dd"))" class="pos-input" />
+            <input id="f-tuNgay" name="tuNgay" type="date" value="@(Model.TuNgay?.ToString("yyyy-MM-dd"))" class="pos-input" data-kho-date-from />
         </div>
         <div class="pos-field">
             <label for="f-denNgay">Đến ngày</label>
-            <input id="f-denNgay" name="denNgay" type="date" value="@(Model.DenNgay?.ToString("yyyy-MM-dd"))" class="pos-input" />
+            <input id="f-denNgay" name="denNgay" type="date" value="@(Model.DenNgay?.ToString("yyyy-MM-dd"))" class="pos-input" data-kho-date-to />
         </div>
         <div class="pos-field">
             <label for="f-maCa">Ca bán</label>
@@ -128,6 +128,13 @@
         <div class="pos-filter-actions">
             <button type="submit" class="pos-btn pos-btn-primary">Lọc hóa đơn</button>
             <a class="pos-btn pos-btn-ghost" asp-controller="BanHang" asp-action="TraCuu">Xóa lọc</a>
+        </div>
+        <div class="kho-quick-pills kho-quick-pills-full" style="grid-column: 1 / -1;" aria-label="Chọn nhanh khoảng ngày">
+            <button type="button" class="kho-chip" data-kho-range="today">Hôm nay</button>
+            <button type="button" class="kho-chip" data-kho-range="7d">7 ngày</button>
+            <button type="button" class="kho-chip" data-kho-range="month">Tháng này</button>
+            <button type="button" class="kho-chip" data-kho-range="prev-month">Tháng trước</button>
+            <button type="button" class="kho-chip is-muted" data-kho-range="clear">Tất cả ngày</button>
         </div>
     </form>
 </section>
@@ -349,7 +356,10 @@
                     }
                     else
                     {
-                        <form method="post" asp-controller="BanHang" asp-action="HuyHoaDon" class="pos-cancel-form">
+                        var thongDiepHuy = hd.TrangThai == "DaXacNhan"
+                            ? $"Bạn chắc chắn muốn hủy hóa đơn đã xác nhận {hd.MaHoaDon} ({Money(hd.TongTienHang)})? Hệ thống sẽ đảo tồn kho" + (coTienMat ? " và đảo tiền mặt vào ca đang mở." : ".")
+                            : $"Bạn chắc chắn muốn hủy hóa đơn nháp {hd.MaHoaDon}?";
+                        <form method="post" asp-controller="BanHang" asp-action="HuyHoaDon" class="pos-cancel-form" data-kho-confirm="@thongDiepHuy">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="MaHoaDon" value="@hd.MaHoaDon" />
                             <input type="hidden" name="PhienBan" value="@hd.PhienBan" />
@@ -379,3 +389,4 @@
         }
     </section>
 </div>
+@section Scripts { <script src="~/js/pos-kho.js" asp-append-version="true"></script> }

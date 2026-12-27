@@ -3,20 +3,21 @@
     var loc = Model.Loc;
     var csv = loc.ThamSo();
     csv["csv"] = "true";
+    var tenCa = ViewData["TenCaBaoCao"] as IReadOnlyDictionary<string, string> ?? new Dictionary<string, string>();
 }
 @if (ViewData["F8FilterError"] is string loi)
 {
     <p class="pos-alert pos-alert-error" role="alert">@loi</p>
 }
-<form method="get" asp-action="@Model.HanhDong" class="pos-card pos-report-filters">
+<form method="get" asp-action="@Model.HanhDong" class="pos-card pos-report-filters" data-kho-date-range>
     @if (loc.Ngay is { } ngay)
     {
         <label>Ngày báo cáo <input type="date" class="pos-input" name="ngay" value="@ngay.ToString("yyyy-MM-dd")" required /></label>
     }
     else
     {
-        <label>Từ ngày <input type="date" class="pos-input" name="tu" value="@loc.Tu?.ToString("yyyy-MM-dd")" required /></label>
-        <label>Đến ngày <input type="date" class="pos-input" name="den" value="@loc.Den?.ToString("yyyy-MM-dd")" required /></label>
+        <label>Từ ngày <input type="date" class="pos-input" name="tu" value="@loc.Tu?.ToString("yyyy-MM-dd")" data-kho-date-from required /></label>
+        <label>Đến ngày <input type="date" class="pos-input" name="den" value="@loc.Den?.ToString("yyyy-MM-dd")" data-kho-date-to required /></label>
     }
     @if (Model.HanhDong == "BanTra")
     {
@@ -28,7 +29,7 @@
             <option value="">Tất cả</option>
             @foreach (var ma in cacCa)
             {
-                <option value="@ma" selected="@(ma.Equals(loc.MaCa, StringComparison.OrdinalIgnoreCase))">@ma</option>
+                <option value="@ma" selected="@(ma.Equals(loc.MaCa, StringComparison.OrdinalIgnoreCase))">@(tenCa.GetValueOrDefault(ma, ma))</option>
             }
         </select></label>
         <label>Trạng thái ca <select class="pos-input" name="trangThaiCa">
@@ -46,5 +47,14 @@
     {
         var homNay = ((DateOnly)ViewData["ReportToday"]!).ToString("yyyy-MM-dd");
         <a class="pos-btn pos-btn-secondary" asp-action="CuoiNgay" asp-route-ngay="@homNay">Hôm nay</a>
+    }
+    else
+    {
+        <div class="kho-quick-pills kho-quick-pills-full" aria-label="Chọn nhanh kỳ báo cáo">
+            <button type="button" class="kho-chip" data-kho-range="today">Hôm nay</button>
+            <button type="button" class="kho-chip" data-kho-range="7d">7 ngày</button>
+            <button type="button" class="kho-chip" data-kho-range="month">Tháng này</button>
+            <button type="button" class="kho-chip" data-kho-range="prev-month">Tháng trước</button>
+        </div>
     }
 </form>

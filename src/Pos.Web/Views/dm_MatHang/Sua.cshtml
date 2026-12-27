@@ -1,18 +1,50 @@
+@using System.Globalization
 @model MatHangFormViewModel
 @{
     var ma = ViewData["Ma"] as string;
     var nhoms = (Pos.Domain.Entities.NhomHang[])ViewData["NhomHangs"]!;
+    var giaNhapGanNhat = ViewData["GiaNhapGanNhat"] as decimal?;
     ViewData["Title"] = ma is null ? "Thêm mặt hàng" : "Sửa mặt hàng";
 }
 <a class="kho-back" asp-action="Index">← Mặt hàng</a>
-<form asp-action="Sua" asp-route-id="@ma" method="post" class="kho-card kho-stack kho-form">
+<form asp-action="Sua" asp-route-id="@ma" method="post" class="kho-card kho-stack kho-form" data-kho-product-form>
     <div asp-validation-summary="All" class="kho-validation" role="alert"></div>
     <label asp-for="Ten">Tên mặt hàng<input asp-for="Ten" class="pos-input" required /></label>
     <label asp-for="MaNhom">Nhóm hàng<select asp-for="MaNhom" class="pos-input" required>
         <option value="">Chọn nhóm đang hoạt động</option>
         @foreach (var nhom in nhoms) { <option value="@nhom.MaNhom">@nhom.TenNhom</option> }
     </select></label>
-    <label asp-for="DonVi">Đơn vị tính<input asp-for="DonVi" class="pos-input" required /></label>
-    <label asp-for="GiaBan">Giá bán hiện hành (₫)<input asp-for="GiaBan" class="pos-input" type="number" min="0" max="999999999" step="1" required /></label>
-    <button class="pos-btn pos-btn-primary" type="submit">Lưu mặt hàng</button>
+    <label asp-for="DonVi">Đơn vị tính
+        <input asp-for="DonVi" class="pos-input" list="kho-unit-suggestions" placeholder="VD: Hộp, Gói, Chai, Lon..." required />
+    </label>
+    <datalist id="kho-unit-suggestions">
+        <option value="Hộp"></option>
+        <option value="Gói"></option>
+        <option value="Chai"></option>
+        <option value="Lon"></option>
+        <option value="Cái"></option>
+        <option value="Lốc"></option>
+        <option value="Túi"></option>
+        <option value="Thùng"></option>
+        <option value="Kg"></option>
+    </datalist>
+    <div>
+        <label asp-for="GiaBan">Giá bán hiện hành (₫)
+            <input asp-for="GiaBan" class="pos-input" type="number" min="0" max="999999999" step="1" required
+                   data-kho-vnd-input data-kho-ref-cost="@(giaNhapGanNhat?.ToString("0", CultureInfo.InvariantCulture) ?? "")" />
+        </label>
+        <div class="kho-price-meta">
+            <span class="kho-price-preview" data-kho-vnd-preview></span>
+            @if (giaNhapGanNhat is decimal giaCu)
+            {
+                <span class="kho-muted" style="font-size: .8rem;">Giá nhập gần nhất: <strong>@HienThiKho.Tien(giaCu)</strong></span>
+            }
+        </div>
+        <div class="kho-inline-note" data-kho-sell-warn hidden></div>
+    </div>
+    <div class="kho-actions">
+        <a class="pos-btn pos-btn-secondary" asp-action="Index">Quay lại</a>
+        <button class="pos-btn pos-btn-primary" type="submit">Lưu mặt hàng</button>
+    </div>
 </form>
+@section Scripts { <script src="~/js/pos-kho.js" asp-append-version="true"></script> }

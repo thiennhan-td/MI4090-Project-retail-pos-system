@@ -10,7 +10,8 @@ using Pos.Web.ViewModels.Kho;
 namespace Pos.Web.Controllers;
 
 public sealed class KiemKhoController(StocktakeService stocktake, InventoryLedgerService ledger,
-    IDanhMucRepository danhMuc, SqlPhieuNhapRepository phieuNhap, TimeZoneInfo muiGio, TimeProvider clock) : KhoController
+    IDanhMucRepository danhMuc, SqlPhieuNhapRepository phieuNhap, SqlBienDongKhoRepository bienDongRepo,
+    IQuanTriTaiKhoanRepository taiKhoanRepo, TimeZoneInfo muiGio, TimeProvider clock) : KhoController
 {
     [HttpGet]
     public Task<IActionResult> TheKho(KyBaoCaoViewModel ky) => TrongPhienAsync(async () =>
@@ -30,9 +31,21 @@ public sealed class KiemKhoController(StocktakeService stocktake, InventoryLedge
     }, MaQuyenPos.KHO_TRA_SO_HANG);
 
     [HttpGet]
-    public Task<IActionResult> Index() => TrongPhienAsync(async () =>
-        View("~/Views/nv_KiemKho/Index.cshtml", await stocktake.LayLichSuAsync(MaTaiKhoan, Ct)),
-        MaQuyenPos.KHO_XEM_XET_KIEM);
+    public Task<IActionResult> Index(string? tuKhoa, string? trangThai) => TrongPhienAsync(async () =>
+    {
+        var tenTaiKhoan = (await taiKhoanRepo.TimTaiKhoanAsync(null, Ct))
+            .ToDictionary(x => x.MaTaiKhoan, x => x.HoTen, StringComparer.Ordinal);
+        var lichSu = await stocktake.LayLichSuAsync(MaTaiKhoan, Ct);
+        var loc = tuKhoa?.Trim();
+        var ketQua = lichSu
+            .Where(x => string.IsNullOrEmpty(trangThai) || x.TrangThai == trangThai)
+            .Where(x => string.IsNullOrEmpty(loc)
+                || x.MaPhieuKiem.Contains(loc, StringComparison.OrdinalIgnoreCase)
+                || x.MaNguoiLap.Contains(loc, StringComparison.OrdinalIgnoreCase)
+                || tenTaiKhoan.GetValueOrDefault(x.MaNguoiLap, "").Contains(loc, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        return View("~/Views/nv_KiemKho/Index.cshtml", new SoKiemKhoViewModel(tuKhoa, trangThai, ketQua, tenTaiKhoan));
+    }, MaQuyenPos.KHO_XEM_XET_KIEM);
 
     [HttpGet]
     public Task<IActionResult> Lap() => TrongPhienAsync(() => HienFormLapAsync(),
@@ -95,17 +108,25 @@ public sealed class KiemKhoController(StocktakeService stocktake, InventoryLedge
 
     [HttpPost]
     public Task<IActionResult> Duyet([FromRoute] string id) => TrongPhienAsync(() =>
-        LuuAsync(nameof(ChiTiet), () => stocktake.DuyetAsync(MaTaiKhoan, id, Ct), id),
+        LuuAsync(nameof(ChiTiet), () => stocktake.DuyetAsync(MaTaiKhoan, id, Ct), id,
+            thongBao: "Đã duyệt phiếu kiểm và điều chỉnh tồn kho."),
         MaQuyenPos.KHO_DUYET_DIEU_CHINH, QuanLy);
 
     [HttpPost]
     public Task<IActionResult> Huy([FromRoute] string id) => TrongPhienAsync(() =>
-        LuuAsync(nameof(ChiTiet), () => stocktake.HuyAsync(MaTaiKhoan, id, Ct), id),
+        LuuAsync(nameof(ChiTiet), () => stocktake.HuyAsync(MaTaiKhoan, id, Ct), id,
+            thongBao: "Đã hủy phiếu kiểm kê."),
         MaQuyenPos.KHO_HUY_KIEM);
 
     private async Task<IActionResult> HienFormLapAsync(string[]? selection = null)
     {
         ViewData["DaChon"] = selection ?? Array.Empty<string>();
+        var nhoms = (await danhMuc.LayNhomHangAsync(Ct))
+            .Where(x => x.TrangThai == TrangThaiChungTu.HoatDong).ToArray();
+        ViewData["NhomHangs"] = nhoms;
+        ViewData["TenNhoms"] = nhoms.ToDictionary(x => x.MaNhom, x => x.TenNhom, StringComparer.Ordinal);
+        ViewData["TonHienTai"] = await bienDongRepo.LayTonHienHanhTatCaAsync(Ct);
+        ViewData["MocDuKien"] = TimeZoneInfo.ConvertTimeFromUtc(clock.GetUtcNow().UtcDateTime, muiGio).ToString("dd/MM/yyyy HH:mm");
         var hang = await danhMuc.TimMatHangAsync(null, null, Ct);
         return View("~/Views/nv_KiemKho/Lap.cshtml",
             hang.Where(x => x.TrangThai == TrangThaiChungTu.HoatDong).ToArray());
@@ -114,7 +135,16 @@ public sealed class KiemKhoController(StocktakeService stocktake, InventoryLedge
     private async Task<IActionResult> HienChiTietAsync(PhieuKiem phieu)
     {
         var hang = await danhMuc.TimMatHangAsync(null, null, Ct);
+        var tenTaiKhoan = (await taiKhoanRepo.TimTaiKhoanAsync(null, Ct))
+            .ToDictionary(x => x.MaTaiKhoan, x => x.HoTen, StringComparer.Ordinal);
+        var tonHienTai = await bienDongRepo.LayTonHienHanhTatCaAsync(Ct);
         return View("~/Views/nv_KiemKho/ChiTiet.cshtml",
-            new ChiTietKiemViewModel(phieu, hang.ToDictionary(x => x.MaHang, x => x.TenHang)));
+            new ChiTietKiemViewModel(
+                phieu,
+                hang.ToDictionary(x => x.MaHang, x => x.TenHang, StringComparer.Ordinal),
+                hang.ToDictionary(x => x.MaHang, x => x.DonViTinh, StringComparer.Ordinal),
+                tenTaiKhoan.GetValueOrDefault(phieu.MaNguoiLap, phieu.MaNguoiLap),
+                phieu.MaNguoiDuyet is null ? null : tenTaiKhoan.GetValueOrDefault(phieu.MaNguoiDuyet, phieu.MaNguoiDuyet),
+                tonHienTai));
     }
 }

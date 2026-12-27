@@ -15,7 +15,8 @@ namespace Pos.Web.Controllers;
 
 public sealed class BaoCaoQuayController(IAuthorizationService auth, BaoCaoTongHopCuoiNgay cuoiNgay,
     BaoCaoTongQuanCuoiNgay tongQuan, BaoCaoBanTra banTra, BaoCaoThanhToanLechCa thanhToan,
-    ICaBanRepository shifts, IUnitOfWork work, SoQuyQuery soQuy, TimeProvider clock, TimeZoneInfo zone)
+    ICaBanRepository shifts, IDanhMucRepository danhMuc, ITaiKhoanRepository taiKhoan,
+    IUnitOfWork work, SoQuyQuery soQuy, TimeProvider clock, TimeZoneInfo zone)
     : QuayDemoController(auth)
 {
     [HttpGet]
@@ -92,10 +93,25 @@ public sealed class BaoCaoQuayController(IAuthorizationService auth, BaoCaoTongH
                     loi = ex.Message;
                 }
             }
-            var cacCa = hanhDong == nameof(ThanhToanLechCa) && !csv
-                ? (await DocAsync(work, () => shifts.LayTrongKyAsync(DateTime.MinValue, MocCuoiSql, ct), ct))
-                    .Select(c => c.MaCa).ToArray()
-                : null;
+            string[]? cacCa = null;
+            if (hanhDong == nameof(ThanhToanLechCa) && !csv)
+            {
+                var dsCa = await DocAsync(work, () => shifts.LayTrongKyAsync(DateTime.MinValue, MocCuoiSql, ct), ct);
+                cacCa = dsCa.Select(c => c.MaCa).ToArray();
+                var tenCaMap = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (var c in dsCa)
+                {
+                    var tenMo = (await taiKhoan.LayTheoMaAsync(c.MaNguoiMo, ct))?.HoTen ?? c.MaNguoiMo;
+                    var tt = c.TrangThai == "DangMo" ? "Đang mở" : "Đã đóng";
+                    tenCaMap[c.MaCa] = $"{c.MaCa} · {tenMo} ({tt})";
+                }
+                ViewData["TenCaBaoCao"] = tenCaMap;
+            }
+            if (hanhDong == nameof(BanTra) && !csv)
+            {
+                var hangs = await danhMuc.TimMatHangAsync(null, null, ct);
+                ViewData["TenHangBaoCao"] = hangs.ToDictionary(h => h.MaHang, h => h.TenHang, StringComparer.Ordinal);
+            }
             if (loi is not null)
             {
                 if (csv)

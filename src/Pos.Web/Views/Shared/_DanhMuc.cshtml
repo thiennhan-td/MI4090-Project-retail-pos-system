@@ -8,6 +8,7 @@
         var laNhaCungCap = controller == "NhaCungCap";
         var nhanHoatDong = laNhaCungCap ? "Đang hợp tác" : "Hoạt động";
         var nhanNgung = laNhaCungCap ? "Ngừng hợp tác" : "Ngừng sử dụng";
+        var xemTheKho = Model.CoNhom && user?.CoQuyen("KHO_TRA_SO_HANG") == true;
     }
     @foreach (var tab in tabs.Where(x => user?.CoQuyen(x.Item3) == true))
     {
@@ -15,6 +16,7 @@
            aria-current="@(tab.Item1 == controller ? "page" : null)">@tab.Item2</a>
     }
 </nav>
+<div asp-validation-summary="All" class="kho-validation" role="alert" style="margin-bottom: 1rem;"></div>
 <form asp-action="Index" method="get" class="kho-card kho-filters">
     <label>Tìm theo mã hoặc tên<input class="pos-input" name="tuKhoa" type="search" value="@Model.TuKhoa" /></label>
     @if (Model.CoNhom)
@@ -41,33 +43,49 @@
     <div class="pos-table-wrap"><table class="pos-table kho-table">
         <thead><tr><th>Mã</th><th>Tên</th>
             @if (Model.CoNhom) { <th>Nhóm hàng</th><th>Đơn vị</th><th class="kho-num">Giá bán</th> }
+            @if (Model.CoTonKho) { <th class="kho-num">Tồn kho</th> }
             @if (Model.CoLienHe) { <th>Thông tin liên hệ</th> }
             @if (Model.CoTrangThai) { <th>Trạng thái</th> }
-            @if (Model.DuocSua) { <th>Thao tác</th> }
+            @if (Model.DuocSua || xemTheKho) { <th>Thao tác</th> }
         </tr></thead>
         <tbody>
         @foreach (var dong in Model.Dongs)
         {
             <tr><td>@dong.Ma</td><td>@dong.Ten</td>
                 @if (Model.CoNhom) { <td>@dong.Nhom</td><td>@dong.DonVi</td><td class="kho-num">@HienThiKho.Tien(dong.GiaBan ?? 0)</td> }
+                @if (Model.CoTonKho)
+                {
+                    var ton = dong.TonHienTai ?? 0;
+                    <td class="kho-num @(ton <= 0 ? "kho-negative" : "")"><strong>@HienThiKho.So(ton)</strong></td>
+                }
                 @if (Model.CoLienHe) { <td>@(dong.LienHe ?? "—")</td> }
                 @if (Model.CoTrangThai)
                 { <td><span class="@(dong.HoatDong == true ? "kho-badge kho-badge-ok" : "kho-badge")">@(dong.HoatDong == true ? nhanHoatDong : nhanNgung)</span></td> }
-                @if (Model.DuocSua)
+                @if (Model.DuocSua || xemTheKho)
                 {
                     <td><div class="kho-actions">
-                        <a asp-action="Sua" asp-route-id="@dong.Ma">Chỉnh sửa</a>
-                        @if (dong.HoatDong == true)
+                        @if (xemTheKho)
                         {
-                            <form asp-action="Ngung" asp-route-id="@dong.Ma" method="post">
-                                <button class="pos-btn pos-btn-danger" type="submit">@(laNhaCungCap ? nhanNgung : "Ngừng dùng")</button>
-                            </form>
+                            <a asp-controller="KiemKho" asp-action="TheKho" asp-route-maHang="@dong.Ma">Thẻ kho</a>
                         }
-                        else if (dong.HoatDong == false)
+                        @if (Model.DuocSua)
                         {
-                            <form asp-action="KichHoat" asp-route-id="@dong.Ma" method="post">
-                                <button class="pos-btn pos-btn-secondary" type="submit">@(laNhaCungCap ? "Hợp tác lại" : "Kích hoạt lại")</button>
-                            </form>
+                            <a asp-action="Sua" asp-route-id="@dong.Ma">Chỉnh sửa</a>
+                            @if (dong.HoatDong == true)
+                            {
+                                var thongDiepNgung = laNhaCungCap
+                                    ? $"Bạn chắc chắn muốn ngừng hợp tác với nhà cung cấp \"{dong.Ten}\"?"
+                                    : $"Bạn chắc chắn muốn ngừng sử dụng \"{dong.Ten}\"?";
+                                <form asp-action="Ngung" asp-route-id="@dong.Ma" method="post" data-kho-confirm="@thongDiepNgung">
+                                    <button class="pos-btn pos-btn-danger" type="submit">@(laNhaCungCap ? nhanNgung : "Ngừng dùng")</button>
+                                </form>
+                            }
+                            else if (dong.HoatDong == false)
+                            {
+                                <form asp-action="KichHoat" asp-route-id="@dong.Ma" method="post">
+                                    <button class="pos-btn pos-btn-secondary" type="submit">@(laNhaCungCap ? "Hợp tác lại" : "Kích hoạt lại")</button>
+                                </form>
+                            }
                         }
                     </div></td>
                 }

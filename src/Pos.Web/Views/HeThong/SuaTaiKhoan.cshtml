@@ -24,10 +24,15 @@
         <p>Vai trò <strong>@KhoDemoStore.VaiTros[vaiTro]</strong></p>
     }
     <label asp-for="MatKhau">@(ma is null ? "Mật khẩu" : "Mật khẩu mới")
-        <input class="pos-input" asp-for="MatKhau" autocomplete="new-password" />
+        <div class="kho-pw-row">
+            <input class="pos-input" asp-for="MatKhau" autocomplete="new-password" minlength="6" maxlength="100"
+                   placeholder="@(ma is null ? "Nhập từ 6 đến 100 ký tự" : "Để trống nếu không đổi mật khẩu")" data-kho-pw-input />
+            <button type="button" class="pos-btn pos-btn-secondary" data-kho-pw-toggle aria-label="Hiện hoặc ẩn mật khẩu">Hiện</button>
+        </div>
     </label>
-    <p class="kho-muted">@(ma is null ? "Nhập mật khẩu cho tài khoản mới." : "Để trống để giữ mật khẩu hiện tại.")</p>
+    <p class="kho-muted">@(ma is null ? "Yêu cầu từ 6 đến 100 ký tự." : "Từ 6 đến 100 ký tự nếu muốn đặt mật khẩu mới; để trống để giữ mật khẩu hiện tại.")</p>
     <label class="kho-check"><input asp-for="HoatDong" /> Cho phép đăng nhập</label>
     <div class="kho-actions"><a class="pos-btn pos-btn-secondary" asp-action="TaiKhoan">Quay lại</a>
         <button class="pos-btn pos-btn-primary" type="submit">Lưu tài khoản</button></div>
 </form>
+@section Scripts { <script src="~/js/pos-kho.js" asp-append-version="true"></script> }

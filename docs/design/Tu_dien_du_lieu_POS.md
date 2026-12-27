@@ -295,7 +295,7 @@ Một khoản hoàn theo phương thức. F4.2–F4.3, F7.3, F8.4
 | trangThai | Trạng thái hiện hành | varchar(24) | Không | Nhap | CHECK | Nhap, DaXacNhan, DaHuy |
 | lucHuy | Thời điểm hủy chứng từ | datetime2(3) | Có | NULL | — | — |
 | lyDoHuy | Lý do hủy đã ghi nhận | nvarchar(500) | Có | NULL | CHECK | Có nội dung khi có giá trị |
-| hanThanhToan | Ngày đến hạn trả nợ | date | Có | NULL | — | — |
+| hanThanhToan | Ngày đến hạn trả nợ (UI dùng lịch chọn ngày; tầng Web kiểm tra `≥ ngày lập` khi lập/sửa nháp, cảnh báo nếu quá 1 năm) | date | Có | NULL | — | — |
 
 #### DongNhap
 
@@ -313,7 +313,7 @@ Số lượng và giá nhập từng dòng. F5.1–F5.2, F6.1, F8.3, F8.5
 | maPhieuNhap | Mã PhieuNhap tham chiếu | varchar(32) | Không | Từ bản ghi cha | FK | PhieuNhap (maPhieuNhap) |
 | maHang | Mã MatHang tham chiếu | varchar(32) | Không | Từ bản ghi cha | FK | MatHang (maHang) |
 | soLuongNhap | Lượng nhập theo dòng | int | Không | Ứng dụng truyền | CHECK | > 0 |
-| donGiaNhap | Giá nhập thực tế một đơn vị | decimal(19,0) | Không | Ứng dụng truyền | CHECK | ≥ 0 |
+| donGiaNhap | Giá nhập thực tế một đơn vị (UI tự gợi ý theo giá nhập xác nhận gần nhất; cảnh báo khi vượt `MatHang.giaBanHienHanh` hoặc bằng `0`) | decimal(19,0) | Không | Ứng dụng truyền | CHECK | ≥ 0 |
 
 #### TraNhaCungCap
 

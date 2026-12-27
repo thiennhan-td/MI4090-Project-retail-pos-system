@@ -182,3 +182,14 @@
 - [ ] `F6.2–F6.4` tách đúng quyền NV kho (`Gửi duyệt`) vs Quản lý (`Duyệt hoàn tất`).
 - [ ] `F7.4` hiển thị đủ công thức két theo `QT06` và bỏ `Người nhận bàn giao`.
 - [ ] Toàn bộ 18 màn hình nghiệp vụ dùng chung 1 Main Shell, ngày `dd/MM/yyyy`, tiền `#,##0 đ`.
+
+---
+
+## 7. Phụ lục cập nhật sau kiểm thử UAT vai trò Nhân viên kho (27/12/2026)
+
+Trong lượt kiểm thử thực tế trên bản ASP.NET Core MVC hoàn chỉnh với vai trò **Nhân viên kho (`NhanVienKho`)**, nhóm ghi nhận và đã xử lý dứt điểm 04 nhóm lỗi trải nghiệm nhập liệu/điều hướng mà vẫn giữ nguyên 100% ERD 21 bảng và 40 mã quyền RBAC:
+
+1. **Giá nhập tham khảo & cảnh báo sai giá (`F5.1–F5.2`):** Tự gợi ý đơn giá nhập gần nhất từ phiếu đã xác nhận, hiển thị ĐVT, tồn hiện tại, giá bán hiện hành, xem trước VND và thành tiền từng dòng; cảnh báo ngay khi đơn giá nhập vượt giá bán hiện hành, bằng `0 ₫` hoặc chọn trùng mặt hàng; thêm hộp thoại xác nhận trước khi chốt nhập kho hoặc hủy phiếu.
+2. **Chọn ngày & kiểm soát Hạn thanh toán (`F5`, `F6`, `F8`):** Chuyển các ô lọc ngày và `Hạn thanh toán` sang bộ chọn lịch `<input type="date">` kèm nút chọn nhanh (`+7/+15/+30 ngày`; `Hôm nay / 7 ngày / Tháng này / Tháng trước`); chặn hạn thanh toán ở quá khứ ở cả giao diện lẫn `NhapHangController` và cảnh báo nếu hạn xa hơn 1 năm.
+3. **Tối ưu quy trình Kiểm kê (`F6.2–F6.4`):** Bổ sung tìm kiếm, lọc nhóm hàng, cột tồn hiện tại và chọn nhanh hàng loạt khi lập phiếu kiểm; tính **Chênh lệch** theo thời gian thực khi gõ số đếm, thêm nút `Khớp tồn` và `Điền khớp các dòng trống`, đánh dấu ô `Giải trình` bắt buộc cho dòng lệch; bổ sung bộ lọc Sổ kiểm kho, hiển thị họ tên thật người lập/người duyệt và banner thông báo rõ ở trạng thái `Chờ duyệt`.
+4. **Liên kết dữ liệu Kho & Trang chủ theo RBAC (`F2.2` & `/`):** Bổ sung cột `Tồn kho` và liên kết `Thẻ kho` trên danh mục Mặt hàng; khóa trực quan các thẻ phân hệ Quầy không thuộc vai trò trên Trang chủ và trỏ thẻ `F8 · Báo cáo` đúng sang `/BaoCao/XuatNhapTon` cho Nhân viên kho (loại bỏ lỗi điều hướng 403).

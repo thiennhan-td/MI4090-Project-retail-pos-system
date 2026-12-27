@@ -397,3 +397,17 @@ Sau khi 2 thành viên duyệt xong tài liệu kiến trúc này, nhóm chuyể
 1. **Sơ đồ lớp tổng (UML Class Diagram — Checklist `4.1`):** ≥ 20 lớp thực chất thể hiện đủ 6 loại quan hệ UML.
 2. **≥ 4 Sơ đồ hành vi (Sequence & State Diagram — Checklist `4.2`):** gồm luồng bán hàng xuyên Quầy–Kho (`F3.3`), trả hàng (`F4.2`), vòng đời `HoaDon`/`CaBan` (TV1) và `PhieuKiem`/`PhieuNhap` (TV2).
 3. **Script SQL (`Database/01_Schema.sql`, `02_SeedData.sql` ≥ 120 bản ghi) + Bảng tính tay 5 báo cáo (`F8.1–F8.5`)** và **Ma trận ≥ 26 ca kiểm thử (`5.1–5.2`)**.
+
+---
+
+## 6. Đồng bộ cải tiến sau kiểm thử UAT phân hệ Kho (không đổi Schema & Hợp đồng)
+
+Sau lượt kiểm thử chấp nhận người dùng (UAT) đóng vai **Nhân viên kho (`NhanVienKho`)** trên hệ thống hoàn chỉnh, nhóm đã tinh chỉnh tầng trình bày (`Pos.Web`) và bổ sung 02 truy vấn đọc thuần túy tại `Pos.Infrastructure` mà **không làm thay đổi Schema SQL, 21 Entity hay các interface hợp đồng trong `Pos.Contracts`/`Pos.Domain`**:
+
+| Tầng | Thành phần bổ sung / cập nhật | Vai trò thiết kế & Lý do |
+|---|---|---|
+| **`Pos.Infrastructure`** | `SqlPhieuNhapRepository.LayGiaNhapGanNhatAsync`<br>`SqlBienDongKhoRepository.LayTonHienHanhTatCaAsync` | Truy vấn 1 lượt (tránh N+1 query) lấy đơn giá nhập xác nhận gần nhất và tồn kho hiện hành toàn bộ mặt hàng phục vụ hiển thị tham khảo ở `F2.2`, `F5.1` và `F6.2`. Không thay đổi chữ ký `IPhieuNhapRepository` / `IBienDongKhoRepository`. |
+| **`Pos.Web` (`F5`)** | `NhapHangController`, `nv_NhapHang/*`, `pos-kho.js` | Tự gợi ý đơn giá nhập gần nhất khi chọn hàng; hiển thị ĐVT, tồn hiện tại, giá bán hiện hành, thành tiền từng dòng và định dạng VND tức thời; cảnh báo khi đơn giá nhập > giá bán hiện hành, bằng `0 ₫` hoặc trùng mặt hàng; dùng bộ chọn ngày `<input type="date">` kèm nút chọn nhanh (`+7/+15/+30 ngày`), chặn hạn thanh toán ở quá khứ, cảnh báo hạn > 1 năm; xác nhận thao tác trước khi chốt nhập/hủy; hiển thị họ tên thật người lập. |
+| **`Pos.Web` (`F6`)** | `KiemKhoController`, `nv_KiemKho/*`, `_KhoKy.cshtml`, `pos-kho.js` | Lập phiếu kiểm có tìm kiếm, lọc nhóm hàng, cột tồn hiện tại và chọn hàng loạt; màn hình ghi đếm tự tính **Chênh lệch** theo thời gian thực, hỗ trợ nút `Khớp tồn` / `Điền khớp các dòng trống`, nổi viền nhắc ô `Giải trình` khi có lệch; bổ sung bộ lọc Sổ kiểm kho, hiển thị họ tên thật người lập/người duyệt, hộp thoại xác nhận khi gửi duyệt/duyệt/hủy và banner giải thích ở trạng thái `ChoDuyet`. |
+| **`Pos.Web` (`F2` & Trang chủ)** | `MatHangController`, `_DanhMuc.cshtml`, `Home/Index.cshtml` | Bổ sung cột `Tồn kho` và liên kết nhanh `Thẻ kho` trên `F2.2`; khóa trực quan các thẻ phân hệ Quầy không thuộc vai trò trên Trang chủ và điều hướng thẻ `F8 · Báo cáo` đúng tới `/BaoCao/XuatNhapTon` cho Nhân viên kho. |
+| **`Pos.Tests`** | `SqlFixRegressionTests.TruyVanGiaNhapGanNhatVaTonKhoTatCa_TraDungTheoPhieuDaXacNhan` | Kiểm chứng hồi quy trên SQL Server thật cho 02 truy vấn đọc mới (bỏ qua phiếu nháp, cập nhật ngay sau xác nhận, khớp `LayTonHienHanhAsync`), nâng tổng bộ kiểm thử tự động lên **177/177 PASS**. |

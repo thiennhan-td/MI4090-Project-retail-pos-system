@@ -1,0 +1,2284 @@
+% !TEX program = xelatex
+% ============================================================
+% BÁO CÁO BÀI TẬP LỚN — HỌC PHẦN LẬP TRÌNH HƯỚNG ĐỐI TƯỢNG (MI4090)
+% Đề tài: Xây dựng Hệ thống Quản lý Cửa hàng Bán lẻ (Retail Core POS)
+% Biên dịch: xelatex bao_cao_btl_pos.tex
+% ============================================================
+\documentclass[12pt,a4paper]{report}
+
+% --- Mã hóa & Phông chữ (hỗ trợ đầy đủ tiếng Việt qua XeLaTeX) ---
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+}{%
+  \setmainfont{TeX Gyre Termes}%
+}
+\IfFontExistsTF{Consolas}{%
+  \setmonofont{Consolas}[Scale=0.83]%
+}{%
+  \setmonofont{Courier New}[Scale=0.83]%
+}
+
+\usepackage[vietnamese]{babel}
+
+% --- Khổ giấy & Lề chuẩn báo cáo (lề trái rộng hơn để đóng gáy) ---
+\usepackage[
+  a4paper,
+  top=2.0cm,
+  bottom=2.0cm,
+  left=3.0cm,
+  right=2.0cm
+]{geometry}
+
+% --- Các gói hỗ trợ trình bày ---
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amssymb}
+\usepackage{hyperref}
+
+\usetikzlibrary{calc,arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\urlstyle{same}
+
+% --- Ký hiệu gọn cho ma trận RBAC (dùng \leavevmode tránh lệch dòng trong cột p) ---
+\newcommand{\cmark}{\leavevmode{\color{HustTeal}\checkmark}}
+\newcommand{\xmark}{\leavevmode{\color{HustMuted}\scriptsize$\times$}}
+
+% --- Cấu hình chú thích Hình và Bảng đồng bộ màu ---
+\captionsetup{
+  font=small,
+  labelfont={bf,color=HustNavy},
+  textfont={it,color=HustMuted},
+  skip=6pt
+}
+\captionsetup[subfigure]{justification=raggedright,singlelinecheck=true}
+
+% --- Bảng màu nhận diện (HUST Crimson + Navy theo slide bảo vệ) ---
+\definecolor{HustNavy}{HTML}{0E2A47}
+\definecolor{HustCrimson}{HTML}{C0192D}
+\definecolor{HustTeal}{HTML}{0B7A85}
+\definecolor{HustMuted}{HTML}{4B5563}
+\definecolor{HustLightBg}{HTML}{F4F7FA}
+\definecolor{HustRule}{HTML}{CBD5E1}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=HustNavy,
+  urlcolor=HustTeal,
+  citecolor=HustNavy,
+  pdftitle={Báo cáo Bài tập lớn MI4090 - Xây dựng Hệ thống Quản lý Cửa hàng Bán lẻ},
+  pdfauthor={Nguyễn Thiện Nhân; Trương Tùng Dương}
+}
+
+% --- Đường dẫn hình ảnh ---
+\graphicspath{{images/}{images/survey/}{images/analysis/}{images/design/}}
+
+% --- Kiểu tiêu đề đầu trang / chân trang cho phần nội dung ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{9.5}{12}\selectfont\color{HustMuted}\nouppercase{\leftmark}}
+\fancyhead[R]{\fontsize{9.5}{12}\selectfont\color{HustMuted}Báo cáo BTL MI4090 --- Retail Core POS}
+\fancyfoot[C]{\fontsize{10}{12}\selectfont\color{HustNavy}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{HustRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{24pt}
+\setlength{\headsep}{0.55cm}
+
+% Kiểu chân trang đồng nhất cho trang đầu chương (plain)
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\fontsize{10}{12}\selectfont\color{HustNavy}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0pt}
+}
+
+% --- Định dạng tiêu đề Chương / Mục đồng bộ phong cách trang bìa ---
+\titleformat{\chapter}[display]
+  {\normalfont}
+  {\fontsize{10}{12}\selectfont\bfseries\color{HustCrimson}\MakeUppercase{\chaptertitlename~\thechapter}}
+  {0.10cm}
+  {\fontsize{18}{22}\selectfont\bfseries\color{HustNavy}\MakeUppercase}
+  [\vspace{0.14cm}{\color{HustCrimson}\rule{2.8cm}{1.6pt}\color{HustRule}\rule{\dimexpr\textwidth-2.8cm\relax}{0.6pt}}]
+\titlespacing*{\chapter}{0pt}{-0.35cm}{0.55cm}
+
+\titleformat{\section}
+  {\normalfont\fontsize{13}{16}\selectfont\bfseries\color{HustNavy}}
+  {\thesection.}
+  {0.5em}
+  {}
+\titlespacing*{\section}{0pt}{0.45cm}{0.18cm}
+
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{15}\selectfont\bfseries\color{HustNavy}}
+  {\thesubsection.}
+  {0.5em}
+  {}
+\titlespacing*{\subsection}{0pt}{0.32cm}{0.12cm}
+
+% --- Cấu hình tên tiếng Việt và độ sâu Mục lục ---
+\addto\captionsvietnamese{%
+  \renewcommand{\chaptername}{Chương}%
+  \renewcommand{\contentsname}{Mục lục}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+
+% --- Macro tiêu đề cho các mục đầu báo cáo (đồng bộ phong cách trang bìa) ---
+\newcommand{\frontsection}[2]{%
+  \clearpage
+  \markboth{#1}{#1}%
+  \phantomsection
+  \addcontentsline{toc}{chapter}{#1}%
+  \vspace*{-0.15cm}%
+  {\noindent\fontsize{9.5}{12}\selectfont\bfseries\color{HustCrimson}\MakeUppercase{#2}}\par
+  \vspace{0.06cm}%
+  {\noindent\fontsize{17.5}{21}\selectfont\bfseries\color{HustNavy}\MakeUppercase{#1}}\par
+  \vspace{0.14cm}%
+  {\noindent\color{HustCrimson}\rule{2.8cm}{1.6pt}\color{HustRule}\rule{\dimexpr\textwidth-2.8cm\relax}{0.6pt}}\par
+  \vspace{0.38cm}%
+}
+
+\begin{document}
+
+% ============================================================
+% TRANG BÌA CHÍNH
+% ============================================================
+\newgeometry{top=2.3cm, bottom=2.2cm, left=2.9cm, right=2.2cm}
+\begin{titlepage}
+  \thispagestyle{empty}
+
+  % --- Khung viền kép trang trọng trên toàn trang A4 ---
+  \begin{tikzpicture}[remember picture, overlay]
+    % Định nghĩa 4 góc khung ngoài (căn hơi lệch phải nhẹ để chừa gáy đóng quyển)
+    \coordinate (NW) at ($(current page.north west)+(2.1cm,-1.5cm)$);
+    \coordinate (NE) at ($(current page.north east)+(-1.4cm,-1.5cm)$);
+    \coordinate (SW) at ($(current page.south west)+(2.1cm,1.5cm)$);
+    \coordinate (SE) at ($(current page.south east)+(-1.4cm,1.5cm)$);
+
+    % Viền ngoài dày màu xanh navy đậm
+    \draw[line width=2.2pt, color=HustNavy] (NW) rectangle (SE);
+
+    % Viền trong mảnh cách viền ngoài 2.2mm
+    \draw[line width=0.8pt, color=HustNavy]
+      ($(NW)+(0.22cm,-0.22cm)$) rectangle ($(SE)+(-0.22cm,0.22cm)$);
+
+    % Điểm nhấn góc nhỏ màu đỏ đô HUST tại 4 góc khung trong
+    \foreach \pt/\sx/\sy in {NW/1/-1, NE/-1/-1, SW/1/1, SE/-1/1} {
+      \coordinate (c) at ($(\pt)+(\sx*0.22cm,\sy*0.22cm)$);
+      \draw[line width=1.6pt, color=HustCrimson]
+        (c) -- ($(c)+(\sx*0.9cm,0)$);
+      \draw[line width=1.6pt, color=HustCrimson]
+        (c) -- ($(c)+(0,\sy*0.9cm)$);
+      \fill[color=HustCrimson]
+        ($(c)+(\sx*0.18cm,\sy*0.18cm)$) circle (1.6pt);
+    }
+
+    % Dải màu mảnh nhấn phía trên và dưới bên trong khung
+    \draw[line width=0.5pt, color=HustRule]
+      ($(NW)+(0.8cm,-0.55cm)$) -- ($(NE)+(-0.8cm,-0.55cm)$);
+    \draw[line width=0.5pt, color=HustRule]
+      ($(SW)+(0.8cm,0.55cm)$) -- ($(SE)+(-0.8cm,0.55cm)$);
+  \end{tikzpicture}
+
+  \begin{center}
+
+    % --- PHẦN ĐẦU: TÊN TRƯỜNG & KHOA ---
+    {\fontsize{14.5}{18}\selectfont\bfseries\color{HustNavy}%
+      ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[0.20cm]
+    {\fontsize{13.5}{17}\selectfont\bfseries\color{HustCrimson}%
+      KHOA TOÁN -- TIN}\\[0.28cm]
+
+    % Đường gạch ngang trang trí dưới tên khoa
+    \begin{tikzpicture}
+      \draw[line width=1.0pt, color=HustNavy] (-3.2,0) -- (-0.25,0);
+      \fill[color=HustCrimson, rotate around={45:(0,0)}] (-0.11,-0.11) rectangle (0.11,0.11);
+      \draw[line width=1.0pt, color=HustNavy] (0.25,0) -- (3.2,0);
+    \end{tikzpicture}
+
+    \vspace{0.85cm}
+
+    % --- LOGO ĐẠI HỌC BÁCH KHOA HÀ NỘI ---
+    \includegraphics[width=3.0cm]{hust_logo.png}
+
+    \vspace{1.15cm}
+
+    % --- LOẠI TÀI LIỆU & HỌC PHẦN ---
+    {\fontsize{19}{24}\selectfont\bfseries\color{HustCrimson}%
+      BÁO CÁO BÀI TẬP LỚN}\\[0.30cm]
+    {\fontsize{13.5}{18}\selectfont\color{HustNavy}%
+      \textbf{Học phần:} Lập trình hướng đối tượng \textbf{(MI4090)}}\\[0.14cm]
+    {\fontsize{12}{16}\selectfont\itshape\color{HustMuted}%
+      Loại đề tài: Xây dựng Hệ thống Thông tin Quản lý (HTTTQL)}
+
+    \vspace{1.15cm}
+
+    % --- KHỐI TÊN ĐỀ TÀI ---
+    \begin{tikzpicture}
+      \node[
+        draw=HustNavy,
+        line width=1.1pt,
+        fill=HustLightBg,
+        inner xsep=18pt,
+        inner ysep=22pt,
+        text width=13.5cm,
+        align=center
+      ] (titlebox) {%
+        {\fontsize{12}{15}\selectfont\bfseries\color{HustCrimson}ĐỀ TÀI}\\[0.35cm]
+        {\fontsize{20}{27}\selectfont\bfseries\color{HustNavy}%
+          XÂY DỰNG HỆ THỐNG QUẢN LÝ\\CỬA HÀNG BÁN LẺ}
+      };
+      % Thanh nhấn đỏ phía trên hộp đề tài khớp khít cạnh vuông
+      \fill[HustCrimson]
+        (titlebox.north west) rectangle ($(titlebox.north east)+(0,-0.12cm)$);
+    \end{tikzpicture}
+
+    \vspace{1.65cm}
+
+    % --- GIẢNG VIÊN HƯỚNG DẪN & NHÓM THỰC HIỆN ---
+    {\fontsize{13}{18}\selectfont
+    \renewcommand{\arraystretch}{1.65}
+    \begin{tabular}{@{}l@{\hspace{0.75cm}}l@{}}
+      \textbf{\color{HustNavy}Giảng viên hướng dẫn:} & \textbf{TS. Trần Ngọc Thăng} \\
+      \textbf{\color{HustNavy}Nhóm thực hiện:}       & Nhóm 02 sinh viên \\
+    \end{tabular}}
+
+    \vfill
+
+    % --- ĐỊA ĐIỂM & THỜI GIAN ---
+    \begin{tikzpicture}
+      \draw[line width=0.6pt, color=HustRule] (-3.2,0) -- (3.2,0);
+    \end{tikzpicture}\\[0.26cm]
+    {\fontsize{12.5}{16}\selectfont\bfseries\color{HustNavy}%
+      Hà Nội, tháng 12 năm 2026}
+
+    \vspace{0.35cm}
+
+  \end{center}
+\end{titlepage}
+\restoregeometry
+
+% ============================================================
+% THIẾT LẬP CHUNG CHO PHẦN ĐẦU BÁO CÁO (ĐÁNH SỐ LA MÃ)
+% ============================================================
+\pagenumbering{roman}
+\setcounter{page}{1}
+\setstretch{1.20}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0.75cm}
+\raggedbottom
+
+% ============================================================
+% MỤC LỤC (NGAY SAU TRANG BÌA)
+% ============================================================
+\clearpage
+\markboth{Mục lục}{Mục lục}
+\phantomsection
+\vspace*{-0.15cm}
+{\noindent\fontsize{9.5}{12}\selectfont\bfseries\color{HustCrimson}TỔNG QUAN NỘI DUNG}\par
+\vspace{0.06cm}
+{\noindent\fontsize{17.5}{21}\selectfont\bfseries\color{HustNavy}MỤC LỤC}\par
+\vspace{0.14cm}
+{\noindent\color{HustCrimson}\rule{2.8cm}{1.6pt}\color{HustRule}\rule{\dimexpr\textwidth-2.8cm\relax}{0.6pt}}\par
+\vspace{0.25cm}
+{\setstretch{1.18}
+\setlength{\parskip}{0pt}
+\makeatletter
+\renewcommand{\tableofcontents}{\@starttoc{toc}}
+\makeatother
+\tableofcontents}
+
+% ============================================================
+% LỜI MỞ ĐẦU
+% ============================================================
+\frontsection{Lời mở đầu}{Giới thiệu đề tài}
+\setstretch{1.30}
+\setlength{\parskip}{8pt}
+
+Trong hoạt động kinh doanh bán lẻ quy mô nhỏ và vừa, mỗi ngày cửa hàng phải xử lý nhiều nghiệp vụ diễn ra liên tục như bán hàng tại quầy, nhận trả hàng và hoàn tiền, nhập hàng từ nhà cung cấp, theo dõi công nợ, kiểm kê hàng hóa và bàn giao tiền mặt cuối ca. Khi các hoạt động này còn được ghi chép thủ công bằng sổ sách hoặc bảng tính rời rạc, cửa hàng rất dễ gặp phải tình trạng nhầm lẫn giá bán, lệch số lượng tồn kho, thất thoát tiền két khi giao ca và mất nhiều thời gian để tổng hợp số liệu báo cáo.
+
+Xuất phát từ nhu cầu thực tiễn đó, trong khuôn khổ học phần \textbf{Lập trình hướng đối tượng (MI4090)}, nhóm chúng em lựa chọn thực hiện đề tài \textbf{``Xây dựng Hệ thống Quản lý Cửa hàng Bán lẻ''} (\textit{Retail Core POS}). Đề tài hướng tới việc khảo sát quy trình vận hành thực tế của một cửa hàng bán lẻ, phân tích và xây dựng một giải pháp phần mềm gọn gàng, nhất quán, hỗ trợ số hóa trọn vẹn các nghiệp vụ cốt lõi từ khâu nhập kho, bán hàng đến đối soát và báo cáo.
+
+Phạm vi nghiên cứu và xây dựng của đề tài tập trung vào mô hình \textbf{01 cửa hàng bán lẻ với 01 kho hàng duy nhất}, phục vụ trực tiếp \textbf{03 vai trò người dùng} gồm \textit{Thu ngân}, \textit{Nhân viên kho} và \textit{Quản lý}. Các nghiệp vụ mở rộng như quản lý khách hàng thành viên, chương trình khuyến mãi đa tầng hoặc bán hàng đa kênh ngoài cửa hàng được xác định nằm ngoài phạm vi của bài tập lớn này nhằm giúp nhóm tập trung giải quyết sâu và chặt chẽ các bài toán trọng tâm.
+
+Thông qua đề tài, nhóm kỳ vọng mang lại một hệ thống giúp giảm thiểu sai sót trong thao tác hằng ngày, giữ sự minh bạch và đồng bộ giữa dòng hàng và dòng tiền, đồng thời cung cấp số liệu bán hàng, tồn kho và công nợ kịp thời cho công tác quản lý. Bên cạnh giá trị ứng dụng, bài tập lớn cũng là cơ hội để nhóm rèn luyện tư duy phân tích hệ thống, làm việc nhóm và vận dụng các nguyên lý lập trình hướng đối tượng vào một bài toán quản lý thực tế.
+
+% ============================================================
+% LỜI CẢM ƠN
+% ============================================================
+\frontsection{Lời cảm ơn}{Ghi nhận đóng góp}
+\setstretch{1.30}
+\setlength{\parskip}{8pt}
+
+Trước tiên, nhóm chúng em xin gửi lời cảm ơn chân thành và sâu sắc nhất tới \textbf{TS. Trần Ngọc Thăng}, giảng viên Khoa Toán -- Tin, Đại học Bách khoa Hà Nội, người đã trực tiếp giảng dạy và tận tình hướng dẫn chúng em trong suốt học phần \textbf{Lập trình hướng đối tượng (MI4090)}.
+
+Những bài giảng tâm huyết, sự định hướng rõ ràng cùng những góp ý sát sao của thầy trong quá trình thực hiện đã giúp nhóm tháo gỡ nhiều vướng mắc, hoàn thiện tư duy giải quyết vấn đề và từng bước đưa bài tập lớn về đích đúng tiến độ. Sự nghiêm túc và tận tâm của thầy là nguồn động lực lớn để chúng em không ngừng cố gắng và học hỏi thêm nhiều kiến thức mới.
+
+Nhóm chúng em cũng xin trân trọng cảm ơn \textbf{Khoa Toán -- Tin} cùng toàn thể quý thầy cô trong trường đã truyền đạt nền tảng kiến thức và tạo môi trường học tập thuận lợi để chúng em có thể hoàn thành bài tập lớn này. Đồng thời, chúng em xin cảm ơn sự đồng hành, hỗ trợ và tinh thần trách nhiệm của nhau trong suốt thời gian làm việc nhóm vừa qua.
+
+Mặc dù nhóm đã nỗ lực thực hiện báo cáo một cách nghiêm túc và cẩn thận nhất, do thời gian và kinh nghiệm thực tế còn hạn chế nên bài làm khó tránh khỏi những thiếu sót. Nhóm chúng em rất mong nhận được những ý kiến nhận xét, chỉ bảo quý báu từ thầy để tiếp tục hoàn thiện bản thân và sản phẩm trong thời gian tới.
+
+\vspace{1.3cm}
+\noindent\hfill
+\begin{minipage}{6.8cm}
+  \centering
+  \textit{Hà Nội, tháng 12 năm 2026}\\[0.25cm]
+  \textbf{\color{HustNavy}Nhóm sinh viên thực hiện}\\[0.15cm]
+  Nguyễn Thiện Nhân --- 202418956\\
+  Trương Tùng Dương --- 202418885
+\end{minipage}
+
+% ============================================================
+% BẢNG PHÂN CHIA CÔNG VIỆC & KHO MÃ NGUỒN GITHUB
+% ============================================================
+\frontsection{Phân chia công việc và mã nguồn}{Tổ chức thực hiện nhóm}
+\setstretch{1.28}
+\setlength{\parskip}{6pt}
+
+\noindent\textbf{\color{HustNavy}1. Kho mã nguồn dự án}
+\vspace{0.18cm}
+
+\begin{tcolorbox}[
+  colback=HustLightBg,
+  colframe=HustNavy,
+  boxrule=0.7pt,
+  leftrule=3pt,
+  arc=1.5pt,
+  left=12pt, right=12pt, top=10pt, bottom=10pt
+]
+  \setlength{\parindent}{0pt}
+  {\fontsize{11}{15}\selectfont
+    \textbf{\color{HustNavy}Liên kết GitHub:}\hspace{0.35cm}%
+    \href{https://github.com/thiennhan-td/MI4090-Project-retail-pos-system}{\fontsize{9.6}{13}\selectfont\texttt{https://github.com/thiennhan-td/MI4090-Project-retail-pos-system}}}
+\end{tcolorbox}
+
+\vspace{0.55cm}
+\noindent\textbf{\color{HustNavy}2. Phân chia công việc các thành viên}
+\vspace{0.22cm}
+
+{\renewcommand{\arraystretch}{1.55}
+\fontsize{11}{14.5}\selectfont
+\setlength{\parindent}{0pt}
+\begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}p{1.2cm}
+                                >{\raggedright\arraybackslash}p{4.3cm}
+                                >{\centering\arraybackslash}p{2.5cm}
+                                >{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \rowcolor{HustNavy}
+  \textbf{\color{white}STT} &
+  \textbf{\color{white}Họ và tên} &
+  \textbf{\color{white}MSSV} &
+  \textbf{\color{white}Phần việc phụ trách} \\
+  \midrule
+  1 & Nguyễn Thiện Nhân & 202418956 & Xây dựng hệ thống quầy \\
+  \rowcolor{HustLightBg}
+  2 & Trương Tùng Dương & 202418885 & Xây dựng hệ thống kho và quản lý hệ thống \\
+  \bottomrule
+\end{tabularx}}
+
+\vspace{0.45cm}
+\noindent\textbf{\color{HustNavy}3. Mô tả tổng quát}
+\begin{itemize}[leftmargin=1.1cm, itemsep=6pt, topsep=4pt]
+  \item \textbf{Nguyễn Thiện Nhân (202418956):} Phụ trách toàn bộ các nghiệp vụ thuộc \textbf{hệ thống quầy}, bao gồm bán hàng, nhận trả hàng và hoàn tiền, quản lý ca bán, sổ quỹ thu chi cùng các báo cáo liên quan đến hoạt động tại quầy.
+  \item \textbf{Trương Tùng Dương (202418885):} Phụ trách toàn bộ các nghiệp vụ thuộc \textbf{hệ thống kho và quản lý hệ thống}, bao gồm quản lý tài khoản và phân quyền, danh mục hàng hóa và nhà cung cấp, nhập hàng và công nợ, kiểm kê tồn kho cùng các báo cáo kho và tổng hợp.
+\end{itemize}
+
+% ============================================================
+% PHẦN NỘI DUNG CHÍNH (ĐÁNH SỐ Ả RẬP)
+% ============================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\setstretch{1.28}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0.8cm}
+
+% --- CHƯƠNG 1: KHẢO SÁT ---
+\chapter{Khảo sát}
+
+\section{Bối cảnh và phương pháp khảo sát}
+
+Trong hoạt động bán lẻ hằng ngày, mỗi cửa hàng đều cần trả lời chính xác ba câu hỏi cốt lõi vào cuối ngày kinh doanh: \textbf{đã bán và nhận trả lại những mặt hàng nào}, \textbf{trong kho còn bao nhiêu hàng}, và \textbf{thu ngân phải bàn giao bao nhiêu tiền mặt}. Trên thực tế, một giao dịch đơn lẻ có thể tác động đồng thời đến cả ba kết quả trên. Chẳng hạn, khi khách hàng trả lại một phần hóa đơn đã mua, cửa hàng phải xác định đúng mặt hàng được nhận lại, số tiền cần hoàn và khoản tiền hoàn đó thuộc ca bán nào.
+
+Hoạt động khảo sát của nhóm được thực hiện dựa trên \textbf{tài liệu hướng dẫn sử dụng và hình ảnh công khai của KiotViet} dành cho ngành bán buôn, bán lẻ, kết hợp với \textbf{các biểu mẫu chứng từ thực tế} đã thu thập (gồm hóa đơn bán hàng, phiếu nhập kho, biên bản kiểm kê, sổ hàng hóa và màn hình nhận trả hàng). Phạm vi quan sát là mô hình \textbf{01 cửa hàng có quầy thu ngân và kho hàng}.
+
+\begin{tcolorbox}[
+  colback=HustLightBg,
+  colframe=HustTeal,
+  boxrule=0.6pt,
+  leftrule=3pt,
+  arc=1.5pt,
+  left=10pt, right=10pt, top=6pt, bottom=6pt,
+  before skip=6pt, after skip=8pt
+]
+  \fontsize{10.5}{14}\selectfont
+  \textbf{\color{HustNavy}Giới hạn của đợt khảo sát:} Các kết quả phân tích về KiotViet được tổng hợp từ tài liệu và biểu mẫu công bố công khai (cập nhật đến ngày 26/11/2026). Nhóm chưa thực hiện phỏng vấn trực tiếp nhân viên bán hàng, chưa đo thời gian thao tác thực tế hoặc thử nghiệm trên tài khoản cửa hàng đang vận hành.
+\end{tcolorbox}
+
+\subsection{Khảo sát sơ bộ để chọn hệ thống tham khảo}
+
+Trước khi đi sâu vào một sản phẩm cụ thể, nhóm tiến hành chấm điểm tham khảo năm nền tảng quản lý bán lẻ phổ biến tại Việt Nam theo mức độ bao phủ nghiệp vụ thể hiện trong tài liệu công khai. Mỗi tiêu chí được đánh giá theo thang điểm 10 với trọng số đều nhau (20\%); điểm trung bình bằng tổng điểm năm tiêu chí chia cho~5.
+
+\begin{table}[H]
+  \centering
+  \caption{So sánh sơ bộ các hệ thống quản lý bán lẻ tham khảo}
+  \label{tab:khao-sat-so-bo}
+  {\renewcommand{\arraystretch}{1.22}
+  \fontsize{9.6}{12.2}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X
+                                  >{\centering\arraybackslash}p{1.9cm}
+                                  >{\centering\arraybackslash}p{1.3cm}
+                                  >{\centering\arraybackslash}p{2.2cm}
+                                  >{\centering\arraybackslash}p{1.65cm}
+                                  >{\centering\arraybackslash}p{1.65cm}
+                                  >{\centering\arraybackslash}p{1.9cm}@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Hệ thống} &
+    \textbf{\color{white}Bán tại quầy} &
+    \textbf{\color{white}Kho} &
+    \textbf{\color{white}Ca \& tiền mặt} &
+    \textbf{\color{white}Báo cáo} &
+    \textbf{\color{white}Đa kênh} &
+    \textbf{\color{white}Trung bình} \\
+    \midrule
+    \textbf{KiotViet} & 10 & 9 & 10 & 10 & 9 & \textbf{\color{HustCrimson}9,6} \\
+    \rowcolor{HustLightBg}
+    Nhanh.vn          & 9  & 10 & 9 & 9  & 10 & 9,4 \\
+    MISA eShop        & 9  & 9  & 10 & 9 & 9  & 9,2 \\
+    \rowcolor{HustLightBg}
+    Sapo              & 9  & 9  & 8 & 9  & 10 & 9,0 \\
+    Suno.vn           & 9  & 8  & 7 & 8  & 8  & 8,0 \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Từ kết quả ở Bảng~\ref{tab:khao-sat-so-bo}, nhóm lựa chọn \textbf{KiotViet} làm hệ thống tham khảo để khảo sát sâu vì tài liệu của sản phẩm này mô tả rõ ràng, liền mạch một chuỗi nghiệp vụ hoàn chỉnh tại cửa hàng: mở ca, lập hóa đơn bán hàng, nhận trả hàng, ghi nhận thu chi, đối soát tiền mặt cuối ca và truy ngược về từng giao dịch khi phát sinh chênh lệch.
+
+\section{Kết quả khảo sát theo mô hình 4W+1H}
+
+Nội dung khảo sát nghiệp vụ hiện trạng tại cửa hàng bán lẻ được hệ thống hóa theo mô hình 4W+1H (Who, What, Where, When, How) như trình bày tại Bảng~\ref{tab:4w1h}.
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp kết quả khảo sát hiện trạng theo mô hình 4W+1H}
+  \label{tab:4w1h}
+  {\renewcommand{\arraystretch}{1.38}
+  \fontsize{10}{13.3}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Câu hỏi} &
+    \textbf{\color{white}Kết quả khảo sát} \\
+    \midrule
+    \textbf{Who}\newline \textit{(Ai tham gia?)} &
+    Thu ngân thực hiện bán hàng, hoàn tiền và bàn giao ca. Nhân viên kho tiếp nhận hàng nhập và kiểm đếm tồn kho. Chủ cửa hàng hoặc quản lý phân quyền, theo dõi chênh lệch và xem báo cáo. Khách hàng và nhà cung cấp là các bên ngoài tham gia giao dịch. \\
+    \rowcolor{HustLightBg}
+    \textbf{What}\newline \textit{(Làm công việc gì?)} &
+    Quản lý danh mục hàng hóa, giá bán và nhà cung cấp; ghi nhận nhập hàng, bán hàng, trả hàng, kiểm kho, thu chi và kết ca; tổng hợp số liệu kết quả kinh doanh theo ngày hoặc theo kỳ do quản lý lựa chọn. \\
+    \textbf{Where}\newline \textit{(Thực hiện ở đâu?)} &
+    Thu ngân thao tác ghi nhận giao dịch tại quầy bán hàng; nhân viên kho kiểm đếm tại nơi lưu trữ hàng hóa; quản lý theo dõi danh sách giao dịch và báo cáo trên màn hình quản lý hoặc ứng dụng di động. \\
+    \rowcolor{HustLightBg}
+    \textbf{When}\newline \textit{(Khi nào thực hiện?)} &
+    Mở ca khi bắt đầu nhận quầy, ghi nhận từng nghiệp vụ ngay tại thời điểm phát sinh và đóng ca khi bàn giao. Kiểm kho diễn ra theo các đợt kiểm đếm của cửa hàng. Báo cáo cuối ngày tổng hợp hoạt động trong ngày, còn báo cáo theo kỳ phục vụ phân tích dài hạn hơn. \\
+    \textbf{How}\newline \textit{(Thực hiện thế nào?)} &
+    Nhân viên lập chứng từ cho từng nghiệp vụ phát sinh. Khi bật chế độ kết ca, hệ thống tự gắn giao dịch vào ca đang mở. Cuối ca, thu ngân đối chiếu tiền mặt thực đếm với tiền dự kiến; khi kiểm kho, nhân viên đối chiếu số thực đếm với số tồn trên sổ hệ thống. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\section{Quy trình hiện tại và ví dụ đối soát ca}
+
+Trên hệ thống tham khảo KiotViet, bảy nghiệp vụ chính diễn ra theo trình tự chuẩn hóa và tạo ra các chứng từ, biến động dữ liệu cụ thể để phục vụ truy vết và đối soát (Bảng~\ref{tab:quy-trinh-hien-tai}).
+
+\begin{table}[H]
+  \centering
+  \caption{Trình tự xử lý và đầu ra của các nghiệp vụ chính trên KiotViet}
+  \label{tab:quy-trinh-hien-tai}
+  {\renewcommand{\arraystretch}{1.32}
+  \fontsize{9.6}{12.7}\selectfont
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.75cm}
+                                  >{\raggedright\arraybackslash}X
+                                  >{\raggedright\arraybackslash}p{4.6cm}@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Nghiệp vụ} &
+    \textbf{\color{white}Trình tự thực hiện chính} &
+    \textbf{\color{white}Đầu ra / Thay đổi cần theo dõi} \\
+    \midrule
+    \textbf{Nhập hàng} &
+    Nhân viên chọn nhà cung cấp, ghi mặt hàng, số lượng, giá nhập và khoản đã thanh toán. Có thể lưu tạm phiếu hoặc hoàn thành nhập. &
+    Phiếu nhập hoàn thành cập nhật tồn kho; lịch sử thanh toán hỗ trợ đối chiếu công nợ với nhà cung cấp. \\
+    \rowcolor{HustLightBg}
+    \textbf{Bán hàng và thanh toán} &
+    Thu ngân tìm hoặc quét mã hàng, nhập số lượng, kiểm tra số tiền phải thu, chọn phương thức và xác nhận thanh toán (hỗ trợ nhiều phương thức trên cùng một hóa đơn). &
+    Hóa đơn bán hàng, các dòng hàng chi tiết, khoản thanh toán và số tiền thừa trả khách (nếu có). \\
+    \textbf{Trả hàng theo hóa đơn} &
+    Tra cứu hóa đơn gốc, chọn đúng dòng hàng và số lượng khách trả, kiểm tra giá trị hoàn, chọn phương thức hoàn tiền và xác nhận phiếu trả. &
+    Phiếu trả liên kết với hóa đơn gốc, số lượng hàng đủ điều kiện nhận lại kho và khoản tiền hoàn. \\
+    \rowcolor{HustLightBg}
+    \textbf{Kiểm kho} &
+    Tạo phiếu kiểm, chọn danh sách mặt hàng, nhập số lượng thực đếm và đối chiếu chênh lệch. Khi hoàn thành phiếu, hệ thống cân bằng tồn theo thực tế. &
+    Phiếu kiểm kê, lượng chênh lệch thừa/thiếu và số tồn kho sau khi cân bằng. \\
+    \textbf{Thu chi trong ca} &
+    Khi phát sinh khoản thu hoặc chi riêng ngoài giao dịch bán/trả hàng, nhân viên chọn quỹ, lập phiếu, ghi rõ đối tượng, lý do và số tiền. &
+    Phiếu thu, phiếu chi và bản ghi tương ứng trên sổ quỹ. \\
+    \rowcolor{HustLightBg}
+    \textbf{Mở và kết ca} &
+    Thu ngân khai báo tiền đầu ca. Khi bàn giao, thu ngân kiểm đếm tiền mặt, nhập số thực tế, kiểm tra chênh lệch và xác nhận đóng ca. &
+    Phiếu bàn giao ca, trạng thái ca, tiền dự kiến, tiền thực đếm và mức chênh lệch. \\
+    \textbf{Xem thống kê} &
+    Quản lý chọn nhóm báo cáo, khoảng thời gian, chi nhánh và các bộ lọc tiêu chí phù hợp với câu hỏi quản trị cần giải đáp. &
+    Báo cáo cuối ngày hoặc bảng phân tích theo hàng hóa, khách hàng, nhà cung cấp, kênh bán hay kỳ kinh doanh. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\clearpage
+\subsection{Ví dụ minh họa đối soát tiền mặt cuối ca}
+
+Để làm rõ quy tắc tính tiền két khi bàn giao ca, xét tình huống minh họa sau: \textit{Đầu ca thu ngân có \textbf{500.000~đ}. Trong ca bán được \textbf{1.200.000~đ} bằng tiền mặt và \textbf{800.000~đ} bằng chuyển khoản; thu ngân hoàn lại cho khách \textbf{100.000~đ} bằng tiền mặt; các khoản thu chi khác trong ca bằng~0.}
+
+\begin{table}[H]
+  \centering
+  \caption{Bảng tính minh họa đối soát tiền mặt cuối ca}
+  \label{tab:doi-soat-ca}
+  {\renewcommand{\arraystretch}{1.35}
+  \fontsize{10}{13}\selectfont
+  \begin{tabularx}{0.88\textwidth}{@{}>{\raggedright\arraybackslash}X
+                                      >{\raggedleft\arraybackslash}p{4.6cm}@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Chỉ tiêu đối soát} &
+    \textbf{\color{white}Giá trị} \\
+    \midrule
+    Tổng tiền khách đã thanh toán trước hoàn (tiền mặt + chuyển khoản) & 2.000.000 đ \\
+    \rowcolor{HustLightBg}
+    Tiền mặt dự kiến trong két ($500.000 + 1.200.000 - 100.000$) & \textbf{1.600.000 đ} \\
+    Tiền mặt thực đếm khi bàn giao ca & 1.580.000 đ \\
+    \rowcolor{HustLightBg}
+    \textbf{Chênh lệch $=$ thực đếm $-$ dự kiến} & \textbf{\color{HustCrimson}$-$20.000 đ (thiếu 20.000 đ)} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Ví dụ trên nhấn mạnh một nguyên tắc quan trọng sẽ được giữ nguyên trong bước phân tích và thiết kế: \textbf{khoản chuyển khoản vẫn được ghi nhận trong thống kê thanh toán, nhưng khi tính tiền mặt trong két chỉ cộng các khoản thu bằng tiền mặt và trừ các khoản chi bằng tiền mặt}.
+
+\section{Bốn nhóm đầu ra chuyển sang bước phân tích}
+
+Toàn bộ kết quả và minh chứng thu thập từ giai đoạn khảo sát được phân loại thành bốn nhóm đầu ra chuẩn để làm đầu vào trực tiếp cho Chương~2 (Phân tích), được tóm tắt tại Bảng~\ref{tab:bon-nhom-dau-ra}.
+
+\begin{table}[H]
+  \centering
+  \caption{Bốn nhóm đầu ra khảo sát chuyển sang giai đoạn phân tích}
+  \label{tab:bon-nhom-dau-ra}
+  {\renewcommand{\arraystretch}{1.18}
+  \fontsize{9.4}{12.0}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}
+                                  >{\raggedright\arraybackslash}p{5.9cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Đầu ra khảo sát} &
+    \textbf{\color{white}Minh chứng đã thu thập} &
+    \textbf{\color{white}Mục đích sử dụng ở bước phân tích} \\
+    \midrule
+    \textbf{Biểu mẫu và giao diện} &
+    Hóa đơn bán hàng, phiếu nhập kho, biên bản kiểm kê, màn hình chọn hóa đơn để trả hàng, màn hình thu chi và bàn giao ca. &
+    Nhận diện đầy đủ các trường cần nhập, thông tin cần hiển thị và vai trò người thao tác trên từng chứng từ. \\
+    \rowcolor{HustLightBg}
+    \textbf{Báo cáo} &
+    Bảy nhóm báo cáo bán lẻ tổng quát và bảy mẫu chi tiết thuộc nhóm Hàng hóa (chi tiết ở Mục~1.5). &
+    Xác định các chỉ tiêu thống kê, khoảng thời gian tổng hợp và đối tượng cần phân tích. \\
+    \textbf{Dữ liệu} &
+    Mã hàng, số lượng, đơn giá, nhà cung cấp, mã hóa đơn gốc, phương thức thanh toán, nhân viên, mã ca, số thực đếm và chênh lệch. &
+    Làm căn cứ xây dựng mô hình thực thể liên kết (ERD) và từ điển dữ liệu (ví dụ: một hóa đơn có nhiều dòng hàng và nhiều khoản thanh toán). \\
+    \rowcolor{HustLightBg}
+    \textbf{Quy trình} &
+    Trình tự các bước, tác nhân tham gia, chứng từ sinh ra và kết quả cần theo dõi ở Mục~1.3. &
+    Xây dựng sơ đồ phân cấp chức năng (BFD) và các quy tắc nghiệp vụ, bao gồm cả luồng xử lý khi lệch kho hoặc lệch tiền cuối ca. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\clearpage
+\subsection{Một số biểu mẫu và giao diện minh chứng tiêu biểu}
+
+Các Hình~\ref{fig:bm-ban-nhap}--\ref{fig:gd-so-ca} minh họa sáu biểu mẫu và giao diện tiêu biểu đã được nhóm thu thập trong quá trình khảo sát.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.42\textwidth}
+    \centering
+    \includegraphics[height=5.3cm,keepaspectratio]{mau_hoa_don.png}
+    \caption{Mẫu hóa đơn bán hàng (KiotViet)}
+    \label{fig:hoa-don}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.55\textwidth}
+    \centering
+    \includegraphics[height=5.3cm,keepaspectratio]{phieu_nhap_kho.png}
+    \caption{Phiếu nhập kho --- Mẫu số 01-VT (TT 99/2025/TT-BTC)}
+    \label{fig:phieu-nhap}
+  \end{subfigure}
+  \caption{Minh chứng biểu mẫu bán hàng và nhập kho thu thập trong khảo sát}
+  \label{fig:bm-ban-nhap}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{bieu_mau_kiem_kho.png}
+    \caption{Biên bản kiểm kê --- Mẫu số 05-VT (TT 99/2025/TT-BTC)}
+    \label{fig:kiem-kho}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{giao_dien_tra_hang.png}
+    \caption{Màn hình chọn hóa đơn gốc khi nhận trả hàng (KiotViet)}
+    \label{fig:tra-hang}
+  \end{subfigure}
+  \caption{Minh chứng biểu mẫu kiểm kê và giao diện nhận hàng trả}
+  \label{fig:bm-kiem-tra}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{so_hang_hoa.png}
+    \caption{Giao diện Sổ hàng hóa theo dõi xuất--nhập--tồn (KiotViet)}
+    \label{fig:so-hang-hoa}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.47\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{28_ket-ca_11.png}
+    \caption{Giao diện Phiếu bàn giao ca theo hình thức thanh toán (KiotViet)}
+    \label{fig:ban-giao-ca}
+  \end{subfigure}
+  \caption{Minh chứng giao diện sổ biến động kho và bàn giao ca trên KiotViet}
+  \label{fig:gd-so-ca}
+\end{figure}
+
+\noindent{\fontsize{9}{11.5}\selectfont\itshape\color{HustMuted}%
+  Nguồn minh chứng: Các ảnh giao diện được trích từ tài liệu hướng dẫn công khai của KiotViet (\url{https://www.kiotviet.vn/huong-dan-su-dung-kiotviet/}); hai biểu mẫu 01-VT và 05-VT kèm theo Thông tư số 99/2025/TT-BTC ngày 27/10/2025 của Bộ Tài chính.}
+
+\clearpage
+\section{Danh mục báo cáo thống kê}
+
+Qua khảo sát tài liệu hướng dẫn của KiotViet, nhóm ghi nhận \textbf{07 nhóm báo cáo bán lẻ} đáp ứng nhu cầu theo dõi ở nhiều góc độ quản trị khác nhau (Bảng~\ref{tab:nhom-bao-cao}).
+
+\begin{table}[H]
+  \centering
+  \caption{Bảy nhóm báo cáo thống kê khảo sát trên KiotViet}
+  \label{tab:nhom-bao-cao}
+  {\renewcommand{\arraystretch}{1.32}
+  \fontsize{10}{13}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Nhóm báo cáo} &
+    \textbf{\color{white}Chỉ tiêu chính hoặc câu hỏi quản lý cần trả lời} \\
+    \midrule
+    \textbf{Cuối ngày} &
+    Số lượng hóa đơn, doanh thu và các khoản thu chi phát sinh trong ngày; hỗ trợ xem tách theo phương thức thanh toán. \\
+    \rowcolor{HustLightBg}
+    \textbf{Bán hàng} &
+    Doanh thu bán hàng, giá trị hàng trả, doanh thu thuần và tổng số đơn bán trong kỳ. \\
+    \textbf{Hàng hóa} &
+    Tình hình hàng bán, lợi nhuận theo sản phẩm, giá trị tồn kho và biến động xuất--nhập--tồn. \\
+    \rowcolor{HustLightBg}
+    \textbf{Khách hàng} &
+    Lượng hàng bán theo từng khách hàng và các khoản công nợ phải thu cần theo dõi. \\
+    \textbf{Nhà cung cấp} &
+    Tổng giá trị hàng nhập theo từng nhà cung cấp và số dư công nợ còn phải trả. \\
+    \rowcolor{HustLightBg}
+    \textbf{Kênh bán hàng} &
+    So sánh doanh thu, lợi nhuận và lượng hàng bán giữa các kênh bán khác nhau. \\
+    \textbf{Tài chính} &
+    Tổng hợp doanh thu, giá vốn, chi phí và kết quả hoạt động kinh doanh theo kỳ. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+Riêng đối với \textbf{nhóm Hàng hóa}, tài liệu khảo sát (từ hướng dẫn phiên bản cũ của KiotViet) còn cung cấp \textbf{07 mẫu báo cáo chi tiết}:
+\begin{enumerate}[leftmargin=1.1cm, itemsep=1.5pt, parsep=0pt, topsep=2pt]
+  \item Báo cáo bán hàng theo mặt hàng.
+  \item Báo cáo lợi nhuận theo mặt hàng.
+  \item Báo cáo xuất--nhập--tồn tổng hợp.
+  \item Báo cáo xuất--nhập--tồn chi tiết.
+  \item Báo cáo nhân viên theo hàng bán.
+  \item Báo cáo khách hàng theo hàng bán.
+  \item Báo cáo nhà cung cấp theo hàng nhập.
+\end{enumerate}
+
+\clearpage
+\section{Hạn chế quan sát được và phạm vi đề xuất}
+
+\subsection{Ràng buộc vận hành quan sát được từ tài liệu}
+
+Theo tài liệu hướng dẫn kết ca của KiotViet, hệ thống tồn tại hai ràng buộc vận hành đáng lưu ý:
+\begin{itemize}[leftmargin=1.1cm, itemsep=2.5pt, topsep=2pt]
+  \item \textbf{Phụ thuộc kết nối mạng khi mở/đóng ca:} Thiết bị phải duy trì kết nối Internet khi xác nhận mở hoặc đóng ca; nếu mất mạng đúng lúc đóng ca, ca vẫn giữ trạng thái mở để thu ngân thử lại sau.
+  \item \textbf{Không thể mở lại ca đã đóng:} Sau khi xác nhận đóng ca, nhân viên không thể tự mở lại ca đó, đòi hỏi phải rà soát kỹ số tiền thực đếm trước khi chốt.
+\end{itemize}
+Bên cạnh đó, do khảo sát chưa thu thập dữ liệu vận hành thực tế tại một cửa hàng cụ thể nên bộ minh chứng hiện tại chưa đủ cơ sở để kết luận tần suất thiếu tiền két, sai lệch tồn kho hay thời gian trung bình để hoàn tất một lần kết ca.
+
+\subsection{Phạm vi đề xuất cho hệ thống của nhóm}
+
+Từ các kết quả khảo sát trên, nhóm xác định phạm vi xây dựng bài tập lớn là \textbf{hệ thống web POS phục vụ 01 cửa hàng bán lẻ và 01 kho duy nhất} với \textbf{03 vai trò người dùng chính} (\textit{Thu ngân}, \textit{Nhân viên kho} và \textit{Quản lý}). Các hạng mục ngoài phạm vi trọng tâm (khách hàng thành viên, kênh bán trực tuyến đa kênh, báo cáo giá vốn và lãi/lỗ tài chính) được chủ động lược bỏ. Bảng~\ref{tab:pham-vi-de-xuat} tổng hợp sáu nhóm chức năng đề xuất cùng các yêu cầu có thể kiểm chứng trực tiếp.
+
+\begin{table}[H]
+  \centering
+  \caption{Đề xuất phạm vi chức năng và tiêu chí kiểm tra cho hệ thống POS của nhóm}
+  \label{tab:pham-vi-de-xuat}
+  {\renewcommand{\arraystretch}{1.20}
+  \fontsize{9.5}{12.3}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Chức năng đề xuất} &
+    \textbf{\color{white}Yêu cầu cụ thể có thể kiểm tra} \\
+    \midrule
+    \textbf{Danh mục và phân quyền} &
+    Quản lý khai báo mặt hàng, nhóm hàng, giá bán, nhà cung cấp, tài khoản nhân viên và thiết lập quyền thao tác theo từng vai trò. \\
+    \rowcolor{HustLightBg}
+    \textbf{Bán hàng và thanh toán} &
+    Lưu giữ đơn giá tại đúng thời điểm bán và ghi nhận từng khoản thanh toán riêng biệt. Tổng tiền mặt và chuyển khoản phải khớp với số tiền phải thu đối với hóa đơn đã thanh toán đủ. \\
+    \textbf{Trả hàng theo hóa đơn} &
+    Tra cứu hóa đơn gốc và xác định chính xác số lượng còn được phép trả trên từng dòng hàng. Ví dụ: đã mua 5 hộp và đã trả 2 hộp ở lần trước thì lần trả sau chỉ được tối đa 3 hộp. \\
+    \rowcolor{HustLightBg}
+    \textbf{Nhập hàng và kiểm kho} &
+    Lưu rõ số lượng nhập, tồn trên sổ, số lượng thực đếm và mức chênh lệch. Quản lý có thể xem xét giải trình chênh lệch trước khi xác nhận điều chỉnh tồn kho. \\
+    \textbf{Ca bán hàng và sổ quỹ} &
+    Lưu tiền đầu ca, các giao dịch tiền mặt phát sinh và tiền bàn giao cuối ca; cho phép truy ngược từ một ca bị lệch tiền về hóa đơn, khoản hoàn hoặc phiếu thu chi liên quan. \\
+    \rowcolor{HustLightBg}
+    \textbf{Báo cáo quản lý} &
+    Ưu tiên năm báo cáo cốt lõi phục vụ vận hành cửa hàng: tổng hợp cuối ngày theo phương thức thanh toán, bán hàng và trả hàng, xuất--nhập--tồn, thanh toán và lệch ca, nhập hàng và công nợ nhà cung cấp. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+% --- CHƯƠNG 2: PHÂN TÍCH ---
+\chapter{Phân tích}
+
+Trên cơ sở bốn nhóm đầu ra của giai đoạn khảo sát (Chương~1), chương này trình bày kết quả phân tích hoàn chỉnh của hệ thống \textit{Retail Core POS} gồm: biểu đồ phân cấp chức năng (\textbf{BFD} với 08 nhóm / 31 chức năng), đặc tả chi tiết 31 chức năng, mô hình thực thể liên kết (\textbf{ERD} gồm 21 thực thể nghiệp vụ chuẩn 3NF), 12 quy tắc nghiệp vụ, 06 quyết định thiết kế và ma trận phân quyền \textbf{RBAC} cho 03 vai trò. \textit{(Theo thống nhất của giảng viên học phần, đề tài được miễn sơ đồ DFD và đặc tả Use Case để tập trung chiều sâu vào BFD, ERD, quy tắc nghiệp vụ, RBAC và cài đặt mã nguồn.)}
+
+% ============================================================
+\section{Biểu đồ phân cấp chức năng (BFD)}
+
+Hệ thống quản lý bán lẻ tại một cửa hàng được phân rã thành \textbf{08 nhóm nghiệp vụ cấp 2} (\texttt{F1}--\texttt{F8}) và \textbf{31 chức năng cấp 3} (\texttt{F1.1}--\texttt{F8.5}), loại trừ quản lý khách hàng thành viên và bán hàng đa kênh ngoài cửa hàng. Sơ đồ phân cấp chức năng bản chốt được trình bày tại Hình~\ref{fig:bfd-pos} và tổng hợp phân công phụ trách tại Bảng~\ref{tab:tong-hop-bfd}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=9.2cm,keepaspectratio]{bfd_pos.png}
+  \caption{Sơ đồ phân cấp chức năng (BFD) hệ thống POS bán lẻ --- 08 nhóm / 31 chức năng}
+  \label{fig:bfd-pos}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp 08 nhóm chức năng BFD và phân công phụ trách}
+  \label{tab:tong-hop-bfd}
+  {\renewcommand{\arraystretch}{1.14}
+  \fontsize{8.9}{11.4}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}p{1.2cm}
+                                  >{\raggedright\arraybackslash}p{4.3cm}
+                                  >{\centering\arraybackslash}p{1.6cm}
+                                  >{\raggedright\arraybackslash}p{3.6cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Nhóm} &
+    \textbf{\color{white}Tên nhóm nghiệp vụ} &
+    \textbf{\color{white}Số CN} &
+    \textbf{\color{white}Người thực hiện chính} &
+    \textbf{\color{white}Phân hệ phụ trách} \\
+    \midrule
+    \textbf{F1} & Quản trị hệ thống & 3 & Quản lý & TV2 (Kho \& Hệ thống) \\
+    \rowcolor{HustLightBg}
+    \textbf{F2} & Quản lý danh mục & 3 & Quản lý & TV2 (Kho \& Hệ thống) \\
+    \textbf{F3} & Bán hàng và thu tiền & 4 & Thu ngân & TV1 (Quầy) \\
+    \rowcolor{HustLightBg}
+    \textbf{F4} & Nhận trả hàng và hoàn tiền & 3 & Thu ngân & TV1 (Quầy) \\
+    \textbf{F5} & Nhập hàng và thanh toán NCC & 4 & NV kho, Quản lý & TV2 (Kho \& Hệ thống) \\
+    \rowcolor{HustLightBg}
+    \textbf{F6} & Kiểm soát tồn kho & 4 & NV kho, Quản lý & TV2 (Kho \& Hệ thống) \\
+    \textbf{F7} & Quản lý ca và sổ quỹ & 5 & Thu ngân, Quản lý & TV1 (Quầy) \\
+    \rowcolor{HustLightBg}
+    \textbf{F8} & Lập báo cáo thống kê & 5 & Quản lý (NV kho xem F8.3) & TV1 (F8.2, F8.4), TV2 (F8.3, F8.5), phối hợp F8.1 \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+% ============================================================
+\clearpage
+\section{Đặc tả chức năng hệ thống}
+
+Bảng~\ref{tab:dac-ta-31} mô tả ngắn gọn nội dung xử lý và tiêu chí kiểm tra nghiệm thu của toàn bộ \textbf{31 chức năng} từ \texttt{F1.1} đến \texttt{F8.5}, đồng bộ hoàn toàn với sơ đồ BFD và các quyết định nghiệp vụ \texttt{QĐ01}--\texttt{QĐ06} (chi tiết ở Mục~2.4.2).
+
+{\renewcommand{\arraystretch}{1.11}
+\fontsize{8.35}{10.5}\selectfont
+\setlength{\tabcolsep}{3.8pt}
+\begin{longtable}{@{}>{\centering\arraybackslash}p{1.00cm}
+                     >{\raggedright\arraybackslash}p{2.90cm}
+                     >{\raggedright\arraybackslash}p{6.95cm}
+                     >{\raggedright\arraybackslash}p{4.25cm}@{}}
+  \caption{Đặc tả 31 chức năng hệ thống POS bán lẻ (\texttt{F1.1}--\texttt{F8.5})}
+  \label{tab:dac-ta-31} \\
+  \toprule
+  \rowcolor{HustNavy}
+  \textbf{\color{white}Mã F} &
+  \textbf{\color{white}Tên chức năng} &
+  \textbf{\color{white}Mô tả xử lý chính} &
+  \textbf{\color{white}Tiêu chí kiểm tra nghiệm thu} \\
+  \midrule
+  \endfirsthead
+
+  \multicolumn{4}{r}{\textit{\fontsize{8.5}{11}\selectfont\color{HustMuted}Bảng~\ref{tab:dac-ta-31} (tiếp theo)}} \\
+  \toprule
+  \rowcolor{HustNavy}
+  \textbf{\color{white}Mã F} &
+  \textbf{\color{white}Tên chức năng} &
+  \textbf{\color{white}Mô tả xử lý chính} &
+  \textbf{\color{white}Tiêu chí kiểm tra nghiệm thu} \\
+  \midrule
+  \endhead
+
+  \midrule
+  \multicolumn{4}{r}{\textit{\fontsize{8.5}{11}\selectfont\color{HustMuted}(Xem tiếp trang sau)}} \\
+  \endfoot
+
+  \bottomrule
+  \endlastfoot
+
+  \texttt{F1.1} & Đăng nhập, đăng xuất &
+  Kiểm tra tài khoản còn hiệu lực và mật khẩu, nạp tập quyền từ vai trò khi mở phiên; đăng xuất thu hồi phiên hiện tại. &
+  Tài khoản bị khóa hoặc sai mật khẩu không mở được phiên. \\
+  \rowcolor{HustLightBg}
+  \texttt{F1.2} & Quản lý tài khoản &
+  Cấp tài khoản, cập nhật hồ sơ nhân viên (lưu trực tiếp trong \texttt{TaiKhoan}) hoặc khóa truy cập; giữ nguyên \texttt{maTaiKhoan} trên chứng từ cũ. &
+  Từ chối tên đăng nhập trùng; khóa tài khoản vẫn truy được người lập hóa đơn cũ. \\
+  \texttt{F1.3} & Phân quyền &
+  Mỗi tài khoản gán đúng một vai trò; cấu hình tập quyền thao tác trên vai trò. Kiểm quyền tại Service cho mọi thao tác. &
+  Thu ngân thiếu quyền nhập kho bị chặn cả khi gửi yêu cầu trực tiếp. \\
+  \rowcolor{HustLightBg}
+  \texttt{F2.1} & Quản lý nhóm hàng &
+  Tạo, đổi tên hoặc ngừng sử dụng nhóm hàng để phân loại danh mục, lọc hàng và tổng hợp báo cáo. &
+  Ngừng nhóm còn mặt hàng tham chiếu phải bảo toàn liên kết dữ liệu. \\
+  \texttt{F2.2} & Quản lý hàng và giá &
+  Khai báo mã, tên, đơn vị, nhóm, giá bán hiện hành; hiển thị tồn hiện hành và liên kết nhanh tới thẻ kho cho vai trò được phép. &
+  Đổi giá sữa 25.000 $\rightarrow$ 27.000~đ không làm đổi hóa đơn đã bán. \\
+  \rowcolor{HustLightBg}
+  \texttt{F2.3} & Quản lý nhà cung cấp &
+  Khai báo mã, tên, thông tin liên hệ và trạng thái đối tác giao hàng để gắn phiếu nhập và đối chiếu công nợ. &
+  Hai phiếu nhập cùng NCC phải tra cứu được dưới cùng một mã. \\
+  \texttt{F3.1} & Lập hóa đơn &
+  Trong ca mở, thu ngân chọn hàng, nhập số lượng, sửa/bỏ dòng; tính thành tiền theo giá hiện hành gợi ý. &
+  2 hộp sữa $\times$ 25.000~đ = 50.000~đ; hóa đơn nháp chưa trừ tồn. \\
+  \rowcolor{HustLightBg}
+  \texttt{F3.2} & Ghi nhận thanh toán &
+  Nhập phương thức và số tiền từng khoản, đối chiếu tổng phải thu, tính tiền thừa tiền mặt; trạng thái chờ đến khi xác nhận. &
+  HĐ 50.000~đ thu 20.000~đ mặt + 30.000~đ CK cho phép xác nhận; két chưa đổi. \\
+  \texttt{F3.3} & Xác nhận bán &
+  Kiểm ca mở, tồn bán được, thanh toán; chuyển hiệu lực hóa đơn, tiền và xuất kho trong cùng một giao dịch CSDL. &
+  Ghi xuất lỗi thì rollback toàn bộ; gửi lại cùng giao dịch chỉ xuất 1 lần. \\
+  \rowcolor{HustLightBg}
+  \texttt{F3.4} & Tra, in, hủy hóa đơn &
+  Thu ngân tra/in HĐ thuộc ca mình; chỉ Quản lý hủy HĐ đã xác nhận (kiểm phiếu trả liên quan, ghi lý do, đảo kho và tiền). &
+  In lại không sinh lần bán mới; HĐ hủy không đảo giao dịch hai lần. \\
+  \texttt{F4.1} & Lập phiếu trả &
+  Tra HĐ \texttt{DaXacNhan} toàn cửa hàng, chọn dòng bán, tính lượng còn được trả theo giá bán gốc; được xóa nháp của mình. &
+  Mua 5 đã trả 2 $\rightarrow$ tối đa 3; từ chối hóa đơn đã hủy. \\
+  \rowcolor{HustLightBg}
+  \texttt{F4.2} & Hoàn tiền, nhập lại kho &
+  Ghi khoản hoàn theo phương thức và ca nhận; chỉ nhập lại số lượng hàng nguyên vẹn, còn tem/bao bì và hạn dùng. &
+  Hoàn mặt giảm két ca nhận; tăng tồn bằng đúng lượng đủ điều kiện nhập lại. \\
+  \texttt{F4.3} & Tra cứu phiếu trả &
+  Lọc theo mã phiếu, hóa đơn gốc, khoảng ngày; Thu ngân chỉ xem ca mình, Quản lý xem toàn cửa hàng. &
+  Một hóa đơn có 2 lần trả phải tra được đủ cả 2 phiếu riêng. \\
+  \rowcolor{HustLightBg}
+  \texttt{F5.1} & Lập phiếu nhập nháp &
+  Chọn NCC, hàng, số lượng, giá nhập; gợi ý giá nhập gần nhất, cảnh báo giá nhập vượt giá bán hoặc bằng 0, kiểm hạn thanh toán. &
+  Lưu nháp chưa tăng tồn và chưa phát sinh công nợ phải trả. \\
+  \texttt{F5.2} & Xác nhận nhập kho &
+  Đối chiếu thực nhận, xác nhận tăng tồn và ghi nhận công nợ NCC (có hộp thoại cảnh báo khi có dòng bất thường). &
+  Xác nhận 10 hộp chỉ tăng 10 hộp dù gửi lại yêu cầu. \\
+  \rowcolor{HustLightBg}
+  \texttt{F5.3} & Ghi, tra khoản trả NCC &
+  Quản lý ghi khoản trả dương không vượt nợ còn lại trong giao dịch (chi từ két phải gắn ca mở); NV kho và Quản lý được tra nợ. &
+  Phiếu 5 triệu trả 2 lần $\times$ 1 triệu còn nợ 3 triệu; chi két tính 1 lần. \\
+  \texttt{F5.4} & Tra, hủy phiếu nhập &
+  NV kho/Quản lý hủy nháp; chỉ Quản lý hủy phiếu đã xác nhận khi chưa trả tiền và đảo nhập không âm tồn (ghi rõ lý do). &
+  Chặn hủy khi còn khoản trả hoặc đảo phiếu gây tồn âm. \\
+  \rowcolor{HustLightBg}
+  \texttt{F6.1} & Tra sổ hàng &
+  Chọn mặt hàng và kỳ (hỗ trợ mốc kỳ nhanh), tổng hợp nhập/bán/trả/điều chỉnh và truy về chứng từ nguồn. &
+  Phiếu nháp không xuất hiện như một biến động có hiệu lực. \\
+  \texttt{F6.2} & Lập phiếu kiểm &
+  Chọn hàng (tìm kiếm, lọc nhóm, chọn hàng loạt), chụp tồn sổ tại mốc và ghi thực đếm (hỗ trợ điền nhanh khớp sổ). &
+  Phân biệt chưa đếm (\texttt{NULL}) với đã đếm 0; lưu nháp chưa đổi tồn. \\
+  \rowcolor{HustLightBg}
+  \texttt{F6.3} & Đối chiếu chênh lệch &
+  Tự tính lệch $=$ thực đếm $-$ tồn sổ theo thời gian thực; nhắc nhập giải trình dòng lệch trước khi gửi duyệt. &
+  Tồn sổ 20, đếm 18 hiện $-2$ kèm giải trình để quản lý xem xét. \\
+  \texttt{F6.4} & Điều chỉnh tồn &
+  Quản lý duyệt phiếu \texttt{ChoDuyet} sang \texttt{HoanTat}, ghi biến động có dấu liên kết phiếu kiểm, người duyệt và thời điểm. &
+  Hoàn tất phiếu lệch $-2$ giảm tồn 2 đúng một lần. \\
+  \rowcolor{HustLightBg}
+  \texttt{F7.1} & Mở ca &
+  Thu ngân khai báo tiền mặt đầu ca (nguyên $\ge 0$); sinh mã ca duy nhất từ tài khoản phiên. &
+  Hai lần mở đồng thời cho cùng thu ngân chỉ tạo 1 ca. \\
+  \texttt{F7.2} & Lập phiếu thu, chi &
+  Lập phiếu thu/chi riêng ngoài bán--trả (ví dụ chi mua vật tư từ két); gắn ca mở, nguồn quỹ, số tiền và lý do. &
+  Không ghi trùng tiền hóa đơn hoặc hoàn trả thành thu chi riêng. \\
+  \rowcolor{HustLightBg}
+  \texttt{F7.3} & Tra sổ quỹ &
+  Hợp nhất thu bán, hoàn trả, thu chi riêng và chi NCC từ két theo ca/kỳ/phương thức; tách rõ tiền mặt và chuyển khoản. &
+  Chuyển khoản có trong thống kê thanh toán nhưng không cộng két. \\
+  \texttt{F7.4} & Đối chiếu, đóng ca &
+  Chỉ người mở ca nhập thực đếm để chốt dự kiến, chênh lệch và đóng ca; Quản lý không đóng thay khi thu ngân vắng. &
+  Dự kiến 1.600.000~đ, đếm 1.580.000~đ ghi thiếu 20.000~đ; khóa ca đã đóng. \\
+  \rowcolor{HustLightBg}
+  \texttt{F7.5} & Tra lịch sử bàn giao &
+  Tra theo mã ca, thu ngân, kỳ; xem lại số đã chốt và truy các khoản phát sinh để giải thích chênh lệch. &
+  Mở lại ca đã đóng vẫn hiển thị đúng số liệu đã chốt. \\
+  \texttt{F8.1} & Tổng hợp cuối ngày &
+  Tổng hợp số hóa đơn, bán, trả, thu chi theo phương thức và ca trong ngày kinh doanh; cho truy chứng từ nguồn. &
+  Một hóa đơn thu bằng 2 phương thức vẫn đếm là 1 hóa đơn. \\
+  \rowcolor{HustLightBg}
+  \texttt{F8.2} & Thống kê bán, trả &
+  Tổng hợp bán, đảo bán (theo ngày hủy), trả theo ngày xác nhận và giá gốc; tính bán thuần. &
+  Bán 500.000~đ, trả 100.000~đ cho bán thuần 400.000~đ. \\
+  \texttt{F8.3} & Thống kê xuất nhập tồn &
+  Tổng hợp tồn đầu, nhập mua, xuất bán, trả nhập lại, điều chỉnh kiểm và tồn cuối theo mặt hàng hoặc nhóm hàng. &
+  Tồn đầu $10+5-4+1-2=$ tồn cuối $10$. \\
+  \rowcolor{HustLightBg}
+  \texttt{F8.4} & Tổng hợp TT, lệch ca &
+  Tổng hợp thu/hoàn theo phương thức cùng tiền dự kiến, thực đếm và chênh lệch của các ca đã đóng. &
+  Tổng lệch khớp từng phiếu bàn giao; ca mở chưa có quyết toán. \\
+  \texttt{F8.5} & Thống kê nhập, công nợ &
+  Tổng hợp dư đầu, giá trị nhập hiệu lực, điều chỉnh hủy, số đã trả và dư cuối theo nhà cung cấp và kỳ. &
+  Dư cuối $=$ dư đầu $+$ nhập hiệu lực $-$ đã trả (đã tính hủy). \\
+\end{longtable}}
+
+% ============================================================
+\clearpage
+\section{Mô hình thực thể liên kết (ERD)}
+
+Mô hình dữ liệu logic của hệ thống gồm \textbf{21 thực thể nghiệp vụ chuẩn 3NF} (tinh gọn từ 25 thực thể ban đầu: gộp hồ sơ nhân viên vào \texttt{TaiKhoan}, gộp thông tin hủy/bàn giao vào chứng từ/ca cha, bỏ bảng ngoại lệ quyền theo tài khoản và bổ sung sổ thẻ kho bất biến \texttt{BienDongKho}). Tỷ lệ bảng danh mục đơn chỉ chiếm khoảng 19\%, đảm bảo đáp ứng yêu cầu thiết kế chuẩn. Trong quá trình triển khai kỹ thuật, cơ sở dữ liệu bổ sung thêm 02 bảng kỹ thuật là \texttt{PhienDangNhap} (thu hồi phiên) và \texttt{YeuCauGhiQuay} (chống trùng yêu cầu).
+
+\subsection{Sơ đồ ERD tổng quan và theo từng cụm nghiệp vụ}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{erd-named-tong-the.png}
+  \caption{Mô hình ERD tổng quan kết nối các thực thể giao dịch trọng tâm qua \texttt{MatHang} và \texttt{BienDongKho}}
+  \label{fig:erd-tong-the}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{erd-named-rbac.png}
+  \caption{Sơ đồ ERD cụm Tài khoản, vai trò và phiên (\texttt{PhienDangNhap} là bảng kỹ thuật)}
+  \label{fig:erd-rbac}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{erd-named-ca-quy.png}
+  \caption{Sơ đồ ERD cụm Ca bán và sổ quỹ}
+  \label{fig:erd-ca-quy}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{erd-named-ban-tra.png}
+  \caption{Sơ đồ ERD cụm Bán hàng và nhận trả}
+  \label{fig:erd-ban-tra}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{erd-named-nhap-hang.png}
+  \caption{Sơ đồ ERD cụm Nhập hàng và công nợ nhà cung cấp}
+  \label{fig:erd-nhap-hang}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth,keepaspectratio]{erd-named-kiem-kho.png}
+  \caption{Sơ đồ ERD cụm Danh mục và kiểm kê kho}
+  \label{fig:erd-kiem-kho}
+\end{figure}
+
+\subsection{Danh mục 21 thực thể nghiệp vụ}
+
+Bảng~\ref{tab:21-thuc-the} liệt kê đầy đủ 21 thực thể nghiệp vụ, khóa chính (PK), khóa ngoại (FK), thuộc tính chính và mã chức năng liên quan. Ký hiệu \texttt{?} đánh dấu trường có thể nhận giá trị \texttt{NULL}.
+
+{\renewcommand{\arraystretch}{1.18}
+\fontsize{8.5}{11.0}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.65cm}
+                     >{\raggedright\arraybackslash}p{2.55cm}
+                     >{\raggedright\arraybackslash}p{4.10cm}
+                     >{\raggedright\arraybackslash}p{4.10cm}
+                     >{\centering\arraybackslash}p{1.20cm}@{}}
+  \caption{Tổng hợp 21 thực thể nghiệp vụ trong mô hình ERD}
+  \label{tab:21-thuc-the} \\
+  \toprule
+  \rowcolor{HustNavy}
+  \textbf{\color{white}Thực thể} &
+  \textbf{\color{white}Khóa chính (PK)} &
+  \textbf{\color{white}Khóa ngoại (FK)} &
+  \textbf{\color{white}Thuộc tính chính} &
+  \textbf{\color{white}Mã F} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{5}{r}{\textit{\fontsize{8.3}{10.5}\selectfont\color{HustMuted}Bảng~\ref{tab:21-thuc-the} (tiếp theo)}} \\
+  \toprule
+  \rowcolor{HustNavy}
+  \textbf{\color{white}Thực thể} &
+  \textbf{\color{white}Khóa chính (PK)} &
+  \textbf{\color{white}Khóa ngoại (FK)} &
+  \textbf{\color{white}Thuộc tính chính} &
+  \textbf{\color{white}Mã F} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{5}{r}{\textit{\fontsize{8.3}{10.5}\selectfont\color{HustMuted}(Xem tiếp trang sau)}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+
+  \texttt{TaiKhoan} & \texttt{maTaiKhoan} & \texttt{maVaiTro} $\rightarrow$ \texttt{VaiTro} & \texttt{hoTen}, \texttt{tenDangNhap}, \texttt{matKhauBam}, \texttt{trangThai} & F1 \\
+  \rowcolor{HustLightBg}
+  \texttt{VaiTro} & \texttt{maVaiTro} & --- & \texttt{tenVaiTro} & F1.3 \\
+  \texttt{Quyen} & \texttt{maQuyen} & --- & \texttt{tenQuyen} & F1.3 \\
+  \rowcolor{HustLightBg}
+  \texttt{QuyenVaiTro} & \texttt{maVaiTro, maQuyen} & \texttt{maVaiTro}, \texttt{maQuyen} & (bảng liên kết cấp quyền theo vai trò) & F1.3 \\
+  \texttt{NhomHang} & \texttt{maNhom} & --- & \texttt{tenNhom}, \texttt{trangThai} & F2.1 \\
+  \rowcolor{HustLightBg}
+  \texttt{MatHang} & \texttt{maHang} & \texttt{maNhom} $\rightarrow$ \texttt{NhomHang} & \texttt{tenHang}, \texttt{donViTinh}, \texttt{giaBanHienHanh}, \texttt{trangThai} & F2.2 \\
+  \texttt{NhaCungCap} & \texttt{maNhaCungCap} & --- & \texttt{tenNhaCungCap}, \texttt{thongTinLienHe}, \texttt{hoatDong} & F2.3 \\
+  \rowcolor{HustLightBg}
+  \texttt{CaBan} & \texttt{maCa} & \texttt{maNguoiMo}, \texttt{maNguoiChot?} $\rightarrow$ \texttt{TaiKhoan} & \texttt{lucMo}, \texttt{tienMatDauCa}, \texttt{trangThai}, \texttt{lucDong?}, \texttt{tienDuKienKhiChot?}, \texttt{tienThucDem?} & F7 \\
+  \texttt{PhieuThuChi} & \texttt{maPhieuThuChi} & \texttt{maCa}, \texttt{maNguoiLap} & \texttt{lucGhi}, \texttt{loaiThuChi}, \texttt{nguonQuy}, \texttt{phuongThuc}, \texttt{soTien}, \texttt{lyDo}, \texttt{soChungTuKemTheo?} & F7.2 \\
+  \rowcolor{HustLightBg}
+  \texttt{HoaDon} & \texttt{maHoaDon} & \texttt{maCa}, \texttt{maNguoiLap}, \texttt{maNguoiHuy?}, \texttt{maCaDao?} & \texttt{lucLap}, \texttt{lucXacNhan?}, \texttt{trangThai}, \texttt{lucHuy?}, \texttt{lyDoHuy?} & F3 \\
+  \texttt{DongBan} & \texttt{maDongBan} & \texttt{maHoaDon}, \texttt{maHang} & \texttt{soLuongBan}, \texttt{donGiaThucBan} & F3 \\
+  \rowcolor{HustLightBg}
+  \texttt{ThanhToanBan} & \texttt{maThanhToan} & \texttt{maHoaDon} & \texttt{phuongThuc}, \texttt{soTienThanhToan}, \texttt{tienKhachDua?} & F3.2 \\
+  \texttt{PhieuTra} & \texttt{maPhieuTra} & \texttt{maHoaDon}, \texttt{maCaNhan}, \texttt{maNguoiNhan} & \texttt{lucLap}, \texttt{lucXacNhan?}, \texttt{trangThai} & F4 \\
+  \rowcolor{HustLightBg}
+  \texttt{DongTra} & \texttt{maDongTra} & \texttt{maPhieuTra}, \texttt{maDongBan} & \texttt{soLuongTra}, \texttt{soLuongNhapLai} & F4 \\
+  \texttt{KhoanHoan} & \texttt{maKhoanHoan} & \texttt{maPhieuTra} & \texttt{phuongThuc}, \texttt{soTienHoan} & F4.2 \\
+  \rowcolor{HustLightBg}
+  \texttt{PhieuNhap} & \texttt{maPhieuNhap} & \texttt{maNhaCungCap}, \texttt{maNguoiLap}, \texttt{maNguoiHuy?} & \texttt{lucLap}, \texttt{lucXacNhan?}, \texttt{trangThai}, \texttt{lucHuy?}, \texttt{lyDoHuy?}, \texttt{hanThanhToan?} & F5 \\
+  \texttt{DongNhap} & \texttt{maDongNhap} & \texttt{maPhieuNhap}, \texttt{maHang} & \texttt{soLuongNhap}, \texttt{donGiaNhap} & F5 \\
+  \rowcolor{HustLightBg}
+  \texttt{TraNhaCungCap} & \texttt{maKhoanTra} & \texttt{maPhieuNhap}, \texttt{maNguoiGhi}, \texttt{maCaChi?} & \texttt{lucTra}, \texttt{soTienTra}, \texttt{phuongThuc}, \texttt{nguonChi} & F5.3 \\
+  \texttt{PhieuKiem} & \texttt{maPhieuKiem} & \texttt{maNguoiLap}, \texttt{maNguoiDuyet?} & \texttt{mocKiem}, \texttt{lucHoanTat?}, \texttt{trangThai} & F6 \\
+  \rowcolor{HustLightBg}
+  \texttt{DongKiem} & \texttt{maPhieuKiem, maHang} & \texttt{maPhieuKiem}, \texttt{maHang} & \texttt{tonSoTaiMoc}, \texttt{soLuongDem?}, \texttt{giaiTrinh?}, \texttt{lucDem?} & F6 \\
+  \texttt{BienDongKho} & \texttt{maBienDong} & \texttt{maHang}, \texttt{maDongBan?}, \texttt{maDongTra?}, \texttt{maDongNhap?}, (\texttt{maPhieuKiem?, maHang}) & \texttt{loaiSuKien}, \texttt{soLuongThayDoi}, \texttt{thoiDiemGhi}, \texttt{khoaSuKien} & F3--F6 \\
+\end{longtable}}
+
+\noindent Ba quan hệ \textbf{nhiều--nhiều có thuộc tính lịch sử} trong mô hình gồm:
+\begin{itemize}[leftmargin=1.0cm, itemsep=1.5pt, parsep=0pt, topsep=2pt]
+  \item \texttt{HoaDon} $\leftrightarrow$ \texttt{MatHang} qua \texttt{DongBan} (\texttt{soLuongBan}, \texttt{donGiaThucBan});
+  \item \texttt{PhieuNhap} $\leftrightarrow$ \texttt{MatHang} qua \texttt{DongNhap} (\texttt{soLuongNhap}, \texttt{donGiaNhap});
+  \item \texttt{PhieuKiem} $\leftrightarrow$ \texttt{MatHang} qua \texttt{DongKiem} (\texttt{tonSoTaiMoc}, \texttt{soLuongDem?}).
+\end{itemize}
+
+\subsection{Sổ thẻ kho bất biến và vòng đời trạng thái}
+
+Bảng~\ref{tab:bien-dong-kho} mô tả quy tắc sinh biến động kho trên thực thể bất biến \texttt{BienDongKho} (chỉ thêm mới, không sửa/xóa; dùng khóa duy nhất \texttt{khoaSuKien} để chống ghi trùng và ràng buộc \texttt{CHECK} đảm bảo đúng 1 nguồn). Tồn kho hiện tại luôn được tính bằng tổng có dấu các biến động liên quan.
+
+\begin{table}[H]
+  \centering
+  \caption{Quy tắc ghi nhận sự kiện vào sổ thẻ kho \texttt{BienDongKho}}
+  \label{tab:bien-dong-kho}
+  {\renewcommand{\arraystretch}{1.24}
+  \fontsize{9.5}{12.3}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.9cm}
+                                  >{\centering\arraybackslash}p{2.4cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Sự kiện nghiệp vụ} &
+    \textbf{\color{white}Dòng nguồn} &
+    \textbf{\color{white}Giá trị \texttt{soLuongThayDoi}} \\
+    \midrule
+    Xác nhận bán / hủy bán đã xác nhận & \texttt{DongBan} & $-$ lượng bán / $+$ lượng bán (dòng đảo mới) \\
+    \rowcolor{HustLightBg}
+    Nhận trả hàng & \texttt{DongTra} & $+$ lượng đủ điều kiện nhập lại (bỏ qua nếu bằng 0) \\
+    Xác nhận nhập / hủy nhập đã xác nhận & \texttt{DongNhap} & $+$ lượng nhập / $-$ lượng nhập (dòng đảo mới) \\
+    \rowcolor{HustLightBg}
+    Hoàn tất kiểm kho & \texttt{DongKiem} & Thực đếm $-$ tồn sổ tại mốc (chỉ ghi khi khác 0) \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Vòng đời và điều kiện chuyển trạng thái của năm đối tượng chính}
+  \label{tab:vong-doi}
+  {\renewcommand{\arraystretch}{1.24}
+  \fontsize{9.3}{12.1}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Đối tượng} &
+    \textbf{\color{white}Chuyển trạng thái hợp lệ và điều kiện kiểm tra} \\
+    \midrule
+    \texttt{HoaDon} &
+    \texttt{Nhap} $\rightarrow$ \texttt{DaXacNhan} (ca mở, có hàng, đủ tồn và thanh toán); \texttt{Nhap} $\rightarrow$ \texttt{DaHuy} (chỉ lưu vết hủy); \texttt{DaXacNhan} $\rightarrow$ \texttt{DaHuy} (đủ quyền, chưa có phiếu trả hiệu lực; giữ \texttt{lucXacNhan}, đảo tiền và kho). \\
+    \rowcolor{HustLightBg}
+    \texttt{PhieuNhap} &
+    \texttt{Nhap} $\rightarrow$ \texttt{DaXacNhan} (ghi nhập và phát sinh nợ NCC); \texttt{Nhap} $\rightarrow$ \texttt{DaHuy} (chỉ lưu lý do); \texttt{DaXacNhan} $\rightarrow$ \texttt{DaHuy} (chưa có khoản trả NCC và đảo nhập không gây tồn âm). \\
+    \texttt{PhieuTra} &
+    \texttt{Nhap} $\rightarrow$ \texttt{DaXacNhan} (ca nhận mở, hóa đơn gốc còn hiệu lực, tổng lượng trả hợp lệ, khoản hoàn khớp; tăng tồn theo lượng nhập lại). Cho phép xóa nháp của chính thu ngân trong ca mở. \\
+    \rowcolor{HustLightBg}
+    \texttt{PhieuKiem} &
+    \texttt{DangKiem} $\rightarrow$ \texttt{ChoDuyet} (đã đếm đủ, giải trình mọi dòng lệch); \texttt{ChoDuyet} $\rightarrow$ \texttt{HoanTat} (đủ quyền duyệt, trạng thái kết thúc). Hủy chỉ hợp lệ khi còn \texttt{DangKiem} hoặc \texttt{ChoDuyet}. \\
+    \texttt{CaBan} &
+    \texttt{DangMo} $\rightarrow$ \texttt{DaDong} (chỉ người mở chốt tiền dự kiến và thực đếm). Mỗi thu ngân tối đa 01 ca \texttt{DangMo}; sau khi đóng khóa mọi giao dịch ghi mới vào ca. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+% ============================================================
+\clearpage
+\section{Quy tắc nghiệp vụ và phân quyền (RBAC)}
+
+\subsection{Mười hai quy tắc nghiệp vụ cốt lõi (\texttt{QT01}--\texttt{QT12})}
+
+Nhóm xác lập \textbf{12 quy tắc nghiệp vụ} (\texttt{QT01}--\texttt{QT06} do TV1 chủ trì; \texttt{QT07}--\texttt{QT12} do TV2 chủ trì), trong đó có \textbf{06 quy tắc liên phân hệ} (\texttt{QT02, QT03, QT04, QT06, QT09, QT12}). Chi tiết được trình bày tại Bảng~\ref{tab:12-qt}.
+
+{\renewcommand{\arraystretch}{1.19}
+\fontsize{8.55}{11.0}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.35cm}
+                     >{\raggedright\arraybackslash}p{6.35cm}
+                     >{\raggedright\arraybackslash}p{4.15cm}
+                     >{\centering\arraybackslash}p{2.20cm}@{}}
+  \caption{Đặc tả 12 quy tắc nghiệp vụ (\texttt{QT01}--\texttt{QT12})}
+  \label{tab:12-qt} \\
+  \toprule
+  \rowcolor{HustNavy}
+  \textbf{\color{white}Mã QT \& Mã F} &
+  \textbf{\color{white}Tên quy tắc và điều kiện kiểm tra chính} &
+  \textbf{\color{white}Xử lý vi phạm / Hoàn tác} &
+  \textbf{\color{white}Chủ trì / Liên PH} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{4}{r}{\textit{\fontsize{8.2}{10.5}\selectfont\color{HustMuted}Bảng~\ref{tab:12-qt} (tiếp theo)}} \\
+  \toprule
+  \rowcolor{HustNavy}
+  \textbf{\color{white}Mã QT \& Mã F} &
+  \textbf{\color{white}Tên quy tắc và điều kiện kiểm tra chính} &
+  \textbf{\color{white}Xử lý vi phạm / Hoàn tác} &
+  \textbf{\color{white}Chủ trì / Liên PH} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{4}{r}{\textit{\fontsize{8.2}{10.5}\selectfont\color{HustMuted}(Xem tiếp trang sau)}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+
+  \textbf{QT01}\newline \texttt{F3.1, F3.2, F7.3} &
+  \textbf{Thanh toán hỗn hợp \& tiền mặt vào két:} Dòng bán có số lượng $>0$, đơn giá $\ge 0$ cố định tại dòng. Mỗi khoản thu $>0$; tiền mặt có \texttt{tienKhachDua $\ge$ soTienThanhToan}. Tổng khớp phải thu khi xác nhận; chỉ cộng tiền mặt (không cộng tiền thừa hay CK) vào két. &
+  Từ chối lưu khoản sai điều kiện hoặc lệch tổng; không đổi két. &
+  TV1\newline (Nội bộ) \\
+  \rowcolor{HustLightBg}
+  \textbf{QT02}\newline \texttt{F3.3, F6.1} &
+  \textbf{Xác nhận bán, kiểm tồn đồng thời \& idempotency:} Trong 1 transaction, khóa dòng \texttt{MatHang} theo thứ tự mã hàng tăng dần, kiểm tồn từ \texttt{BienDongKho}, kiểm \texttt{khoaSuKien = (XuatBan, maDongBan)}; chuyển \texttt{HoaDon} hiệu lực và ghi thẻ xuất âm. &
+  Thiếu tồn, sai nội dung cùng khóa hoặc lỗi ghi kho $\rightarrow$ rollback toàn bộ. &
+  \textbf{TV1 $\rightarrow$ TV2}\newline (Liên PH) \\
+  \textbf{QT03}\newline \texttt{F3.4, F6.1, F7.3, F8.2} &
+  \textbf{Hủy hóa đơn \& đảo kho/tiền:} Cần lý do hủy không rỗng. Hủy \texttt{DaXacNhan} yêu cầu chưa có \texttt{PhieuTra} hiệu lực; nếu có thu mặt phải gắn \texttt{maCaDao} đang mở. Giữ \texttt{lucXacNhan} gốc, đảo tiền theo phương thức và ghi thẻ đảo dương mới. &
+  Từ chối thiếu lý do/ca mở/còn trả; lỗi đảo kho $\rightarrow$ rollback toàn bộ. &
+  \textbf{TV1 $\rightarrow$ TV2}\newline (Liên PH) \\
+  \rowcolor{HustLightBg}
+  \textbf{QT04}\newline \texttt{F4.1, F4.2, F6.1, F8.2} &
+  \textbf{Giới hạn trả theo dòng gốc \& nhập lại chọn lọc:} Khóa \texttt{DongBan}, kiểm \texttt{daTra + moi $\le$ soLuongBan}; \texttt{0 $\le$ soLuongNhapLai $\le$ soLuongTra}. Tổng hoàn khớp lượng trả $\times$ giá bán gốc; chỉ ghi thẻ dương khi \texttt{soLuongNhapLai $>0$}. &
+  Từ chối trả vượt định mức, HĐ hủy hoặc lệch hoàn; lỗi $\rightarrow$ rollback. &
+  \textbf{TV1 $\rightarrow$ TV2}\newline (Liên PH) \\
+  \textbf{QT05}\newline \texttt{F7.1, F7.2, F7.3} &
+  \textbf{Một ca mở/thu ngân \& chống trùng sổ quỹ:} Tiền đầu ca nguyên $\ge 0$; mỗi thu ngân tối đa 01 ca \texttt{DangMo}. \texttt{PhieuThuChi} chỉ dùng cho khoản thu/chi riêng (số tiền $>0$, có lý do, ca mở). &
+  Chặn mở ca thứ 2 đồng thời hoặc lập phiếu trên ca đã đóng. &
+  TV1\newline (Nội bộ) \\
+  \rowcolor{HustLightBg}
+  \textbf{QT06}\newline \texttt{F7.4, F7.5, F8.4} &
+  \textbf{Đối chiếu két \& đóng ca bất biến:} \texttt{tienDuKien = dauCa + thuBanMat $-$ hoanMat $-$ chiNccTuKet + thuRieng $-$ chiRieng $\pm$ daoMat}. Lưu \texttt{maNguoiChot, lucDong, tienDuKien, tienThucDem}; chuyển \texttt{DaDong} và chặn ghi mới. &
+  Từ chối nếu đã đóng hoặc thực đếm $<0$; ném lỗi chuyển trạng thái sai. &
+  \textbf{TV1 $\rightarrow$ TV2}\newline (Liên PH đọc) \\
+  \textbf{QT07}\newline \texttt{F1.1, F1.2, F1.3} &
+  \textbf{Xác thực, RBAC tại Service \& giữ lịch sử:} \texttt{tenDangNhap} duy nhất, mật khẩu băm. Mỗi tài khoản 01 vai trò; kiểm \texttt{maQuyen} tại tầng Service. Khóa tài khoản giữ nguyên \texttt{maTaiKhoan} trên chứng từ cũ. &
+  Chặn sai mật khẩu/bị khóa; gọi Service thiếu quyền bị ném ngoại lệ quyền. &
+  TV2\newline (Dùng chung) \\
+  \rowcolor{HustLightBg}
+  \textbf{QT08}\newline \texttt{F2.1, F2.2, F2.3} &
+  \textbf{Toàn vẹn danh mục \& bảo toàn giá lịch sử:} Giá bán $\ge 0$, nhóm hàng hợp lệ. Ngừng dùng dùng đổi trạng thái (không xóa cứng làm đứt FK). Đổi giá bán mới không làm đổi \texttt{donGiaThucBan} cũ. &
+  Từ chối giá âm, nhóm không hợp lệ hoặc xóa cứng danh mục đã dùng. &
+  TV2\newline (Nội bộ) \\
+  \textbf{QT09}\newline \texttt{F5.1--F5.3, F7.3} &
+  \textbf{Xác nhận nhập chống trùng \& trả NCC:} Nhập có $\ge 1$ dòng, kiểm \texttt{khoaSuKien = (NhapKho, maDongNhap)}. Trả NCC chỉ cho phiếu \texttt{DaXacNhan}, số tiền dương $\le$ dư nợ; nếu chi từ két phải kiểm ca mở qua hợp đồng Quầy. &
+  Từ chối trả vượt nợ, chi két bằng CK hoặc ca đóng; lỗi $\rightarrow$ rollback. &
+  \textbf{TV2 $\rightarrow$ TV1}\newline (Liên PH) \\
+  \rowcolor{HustLightBg}
+  \textbf{QT10}\newline \texttt{F5.4, F6.1, F8.3, F8.5} &
+  \textbf{Hủy phiếu nhập \& chống tồn âm:} Hủy \texttt{DaXacNhan} cần chưa có khoản trả NCC; khóa \texttt{MatHang} theo thứ tự mã hàng, kiểm \texttt{tonHienTai $-$ soLuongNhap $\ge 0$}. Ghi thẻ đảo âm mới và giảm công nợ kỳ hủy. &
+  Từ chối nếu đã trả NCC hoặc gây tồn âm; lỗi $\rightarrow$ rollback toàn bộ. &
+  TV2\newline (Nội bộ) \\
+  \textbf{QT11}\newline \texttt{F6.2, F6.3, F6.4} &
+  \textbf{Kiểm kho 2 bước \& giải trình lệch:} Phân biệt \texttt{NULL} (chưa đếm) với \texttt{0}. Gửi duyệt yêu cầu đếm đủ và giải trình mọi dòng lệch. Chỉ Quản lý duyệt \texttt{ChoDuyet $\rightarrow$ HoanTat}, ghi thẻ cho dòng lệch $\ne 0$. &
+  Chặn nhảy bước, thiếu giải trình hoặc điều chỉnh gây tồn âm. &
+  TV2\newline (Nội bộ) \\
+  \rowcolor{HustLightBg}
+  \textbf{QT12}\newline \texttt{F6.1, F8.1--F8.5} &
+  \textbf{Bất biến thẻ kho \& tổng hợp không nhân dòng:} \texttt{BienDongKho} chỉ \texttt{INSERT}, cấm sửa/xóa, đúng 1 FK nguồn. Báo cáo tách riêng truy vấn dòng hàng, thanh toán và trả NCC để tránh nhân dòng khi ghép. &
+  Chặn ghi 0/$\ge 2$ nguồn hoặc lệch số liệu so với đối chiếu tính tay. &
+  \textbf{TV2 $\leftrightarrow$ TV1}\newline (Liên PH BC) \\
+\end{longtable}}
+
+\subsection{Sáu quyết định thiết kế nghiệp vụ và phân quyền (\texttt{QĐ01}--\texttt{QĐ06})}
+
+\begin{table}[H]
+  \centering
+  \caption{Sáu quyết định thiết kế chốt nghiệp vụ và phân quyền}
+  \label{tab:6-qd}
+  {\renewcommand{\arraystretch}{1.24}
+  \fontsize{9.1}{11.8}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}p{1.05cm}
+                                  >{\raggedright\arraybackslash}p{2.35cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Mã} &
+    \textbf{\color{white}Mã F liên quan} &
+    \textbf{\color{white}Nội dung quyết định áp dụng} \\
+    \midrule
+    \textbf{QĐ01} & \texttt{F3.4, F5.3, F5.4, F7.2} &
+    Chỉ \textbf{Quản lý} được hủy hóa đơn đã xác nhận, hủy phiếu nhập đã xác nhận và ghi khoản trả NCC (nếu chi két phải gắn ca mở). Lập phiếu thu/chi riêng cấp cho cả Thu ngân (ca mình) và Quản lý. \\
+    \rowcolor{HustLightBg}
+    \textbf{QĐ02} & \texttt{F3--F7} &
+    \textbf{Tách bạch trách nhiệm:} Quản lý không bán/nhận trả thay, không lập/xác nhận nhập, không tự đếm kiểm và không đóng ca thay thu ngân vắng mặt. \\
+    \textbf{QĐ03} & \texttt{F3.4, F4.1, F4.3, F5.3, F7.3, F7.5, F8.3} &
+    \textbf{Phạm vi tra cứu:} Thu ngân chỉ xem hóa đơn/trả/sổ quỹ/bàn giao thuộc các ca của mình (riêng \texttt{F4.1} tra HĐ \texttt{DaXacNhan} toàn cửa hàng để nhận trả). NV kho được xem XNT (\texttt{F8.3}) và dư nợ theo phiếu nhập. \\
+    \rowcolor{HustLightBg}
+    \textbf{QĐ04} & \texttt{F4.1, F5.3} &
+    Chặn trả NCC vượt tổng giá trị phiếu nhập (đọc tổng đã trả dưới khóa). Cho phép Thu ngân xóa \texttt{PhieuTra} còn \texttt{Nhap} của chính mình trong ca mở. \\
+    \textbf{QĐ05} & \texttt{F4.2, F7.1} &
+    Chỉ nhập lại kho các đơn vị hàng trả nguyên vẹn, còn tem/bao bì và hạn dùng (phần không đạt vẫn xét hoàn theo chính sách). Mỗi thu ngân tối đa 01 ca \texttt{DangMo}. \\
+    \rowcolor{HustLightBg}
+    \textbf{QĐ06} & \texttt{F1.2} &
+    Lưu hồ sơ nhân viên trực tiếp trong \texttt{TaiKhoan}; khi khóa tài khoản vẫn giữ nguyên \texttt{maTaiKhoan} trên toàn bộ chứng từ lịch sử. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\subsection{Ma trận phân quyền RBAC (\texttt{3 vai trò $\times$ 31 chức năng})}
+
+Mỗi tài khoản được gán đúng 01 vai trò; khi xử lý yêu cầu tại tầng Service, hệ thống kiểm tra quyền theo chuỗi \texttt{TaiKhoan $\rightarrow$ VaiTro $\rightarrow$ QuyenVaiTro $\rightarrow$ Quyen}. Chú giải ký hiệu trong Bảng~\ref{tab:rbac}: \cmark~được phép; \cmark$^*$~xác thực trước khi nạp quyền (\texttt{F1.1}); \cmark~(C)~giới hạn theo ca của Thu ngân (ghi yêu cầu ca mở, tra gồm ca đã đóng của mình); \cmark~(P)~phụ thuộc trạng thái phiếu; \xmark~không được phép.
+
+{\renewcommand{\arraystretch}{1.12}
+\fontsize{7.9}{10.0}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{}>{\centering\arraybackslash}p{0.80cm}
+                     >{\raggedright\arraybackslash}p{4.85cm}
+                     >{\raggedright\arraybackslash}p{3.55cm}
+                     >{\centering\arraybackslash}p{1.20cm}
+                     >{\centering\arraybackslash}p{1.05cm}
+                     >{\centering\arraybackslash}p{1.05cm}
+                     >{\raggedright\arraybackslash}p{1.95cm}@{}}
+  \caption{Ma trận phân quyền RBAC phủ 31 chức năng (41 hàng: 40 mã quyền + xác thực \texttt{F1.1})}
+  \label{tab:rbac} \\
+  \toprule
+  \rowcolor{HustNavy}
+  \textbf{\color{white}Mã F} &
+  \textbf{\color{white}Thao tác cấp quyền} &
+  \textbf{\color{white}Mã quyền} &
+  \textbf{\color{white}Thu ngân} &
+  \textbf{\color{white}NV kho} &
+  \textbf{\color{white}Quản lý} &
+  \textbf{\color{white}Ghi chú} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{7}{r}{\textit{\fontsize{8}{10}\selectfont\color{HustMuted}Bảng~\ref{tab:rbac} (tiếp theo)}} \\
+  \toprule
+  \rowcolor{HustNavy}
+  \textbf{\color{white}Mã F} &
+  \textbf{\color{white}Thao tác cấp quyền} &
+  \textbf{\color{white}Mã quyền} &
+  \textbf{\color{white}Thu ngân} &
+  \textbf{\color{white}NV kho} &
+  \textbf{\color{white}Quản lý} &
+  \textbf{\color{white}Ghi chú} \\
+  \midrule
+  \endhead
+  \midrule
+  \multicolumn{7}{r}{\textit{\fontsize{8}{10}\selectfont\color{HustMuted}(Xem tiếp trang sau)}} \\
+  \endfoot
+  \bottomrule
+  \endlastfoot
+
+  \rowcolor{HustLightBg}
+  \multicolumn{7}{@{}l}{\textbf{\color{HustNavy}F1 --- Quản trị hệ thống}} \\*
+  \texttt{F1.1} & Đăng nhập, đăng xuất & \textit{(Xác thực trước phân quyền)} & \cmark$^*$ & \cmark$^*$ & \cmark$^*$ & TK hiệu lực \\
+  \texttt{F1.2} & Quản lý tài khoản nhân viên & \texttt{HT\_QL\_TAI\_KHOAN} & \xmark & \xmark & \cmark & QĐ06 \\
+  \texttt{F1.3} & Gán vai trò \& cấu hình quyền vai trò & \texttt{HT\_PHAN\_QUYEN} & \xmark & \xmark & \cmark & 1 vai trò/TK \\
+
+  \rowcolor{HustLightBg}
+  \multicolumn{7}{@{}l}{\textbf{\color{HustNavy}F2 --- Quản lý danh mục}} \\*
+  \texttt{F2.1} & Thêm, sửa, ngừng dùng nhóm hàng & \texttt{DM\_NHOM\_QL} & \xmark & \xmark & \cmark & Soft-deactivate \\
+  \texttt{F2.1} & Tra cứu nhóm hàng & \texttt{DM\_NHOM\_XEM} & \cmark & \cmark & \cmark & Lọc danh mục \\
+  \texttt{F2.2} & Thêm, sửa mặt hàng \& giá bán & \texttt{DM\_HANG\_QL} & \xmark & \xmark & \cmark & Đổi giá mới \\
+  \texttt{F2.2} & Tra cứu mặt hàng \& giá bán & \texttt{DM\_HANG\_XEM} & \cmark & \cmark & \cmark & Lấy giá gợi ý \\
+  \texttt{F2.3} & Thêm, sửa nhà cung cấp & \texttt{DM\_NCC\_QL} & \xmark & \xmark & \cmark & --- \\
+  \texttt{F2.3} & Tra cứu nhà cung cấp & \texttt{DM\_NCC\_XEM} & \xmark & \cmark & \cmark & Nhập hàng \\
+
+  \rowcolor{HustLightBg}
+  \multicolumn{7}{@{}l}{\textbf{\color{HustNavy}F3 --- Bán hàng và thu tiền}} \\*
+  \texttt{F3.1} & Lập, sửa hóa đơn nháp \& tính tiền & \texttt{BAN\_LAP\_HD} & \cmark~(C) & \xmark & \xmark & QĐ02 \\
+  \texttt{F3.2} & Ghi nhận thanh toán (mặt, CK) & \texttt{BAN\_THANH\_TOAN} & \cmark~(C) & \xmark & \xmark & QĐ02 \\
+  \texttt{F3.3} & Xác nhận bán hàng & \texttt{BAN\_XAC\_NHAN} & \cmark~(C) & \xmark & \xmark & Gọi nội bộ Kho \\
+  \texttt{F3.4} & Tra cứu và in lại hóa đơn & \texttt{BAN\_TRA\_IN\_HD} & \cmark~(C) & \xmark & \cmark & QĐ03 \\
+  \texttt{F3.4} & Hủy hóa đơn nháp & \texttt{BAN\_HUY\_HD\_NHAP} & \cmark~(C) & \xmark & \cmark & Chưa đổi kho \\
+  \texttt{F3.4} & Hủy hóa đơn đã xác nhận & \texttt{BAN\_HUY\_HD\_XAC\_NHAN} & \xmark & \xmark & \cmark & QĐ01 \\
+
+  \rowcolor{HustLightBg}
+  \multicolumn{7}{@{}l}{\textbf{\color{HustNavy}F4 --- Nhận trả và hoàn tiền}} \\*
+  \texttt{F4.1} & Tra HĐ gốc \& lập phiếu trả & \texttt{TRA\_LAP\_PHIEU} & \cmark~(C) & \xmark & \xmark & Tra toàn CH \\
+  \texttt{F4.2} & Xác nhận hoàn tiền \& nhập lại kho & \texttt{TRA\_XAC\_NHAN} & \cmark~(C) & \xmark & \xmark & QĐ05 \\
+  \texttt{F4.3} & Tra cứu phiếu trả hàng & \texttt{TRA\_TRA\_CUU} & \cmark~(C) & \xmark & \cmark & QĐ03 \\
+
+  \pagebreak
+  \rowcolor{HustLightBg}
+  \multicolumn{7}{@{}l}{\textbf{\color{HustNavy}F5 --- Nhập hàng và trả tiền}} \\*
+  \texttt{F5.1} & Lập và sửa phiếu nhập nháp & \texttt{NHAP\_LAP\_NHAP} & \xmark & \cmark & \xmark & QĐ02 \\
+  \texttt{F5.2} & Xác nhận nhập kho & \texttt{NHAP\_XAC\_NHAN} & \xmark & \cmark & \xmark & QĐ02 \\
+  \texttt{F5.3} & Ghi khoản trả nhà cung cấp & \texttt{NCC\_GHI\_TRA\_TIEN} & \xmark & \xmark & \cmark & QĐ01 \\
+  \texttt{F5.3} & Tra lịch sử trả \& dư nợ NCC & \texttt{NCC\_TRA\_NO} & \xmark & \cmark & \cmark & QĐ03 \\
+  \texttt{F5.4} & Tra cứu phiếu nhập hàng & \texttt{NHAP\_TRA\_CUU} & \xmark & \cmark & \cmark & --- \\
+  \texttt{F5.4} & Hủy phiếu nhập nháp & \texttt{NHAP\_HUY\_NHAP} & \xmark & \cmark & \cmark & --- \\
+  \texttt{F5.4} & Hủy phiếu nhập đã xác nhận & \texttt{NHAP\_HUY\_XAC\_NHAN} & \xmark & \xmark & \cmark & QĐ01 \\
+
+  \rowcolor{HustLightBg}
+  \multicolumn{7}{@{}l}{\textbf{\color{HustNavy}F6 --- Kiểm soát tồn kho}} \\*
+  \texttt{F6.1} & Tra cứu sổ hàng hóa (thẻ kho) & \texttt{KHO\_TRA\_SO\_HANG} & \xmark & \cmark & \cmark & --- \\
+  \texttt{F6.2} & Lập phiếu kiểm \& ghi thực đếm & \texttt{KHO\_LAP\_KIEM} & \xmark & \cmark & \xmark & Tách người duyệt \\
+  \texttt{F6.3} & Ghi giải trình lệch \& gửi duyệt & \texttt{KHO\_GIAI\_TRINH\_KIEM} & \xmark & \cmark & \xmark & $\rightarrow$ ChoDuyet \\
+  \texttt{F6.3} & Xem xét căn cứ chênh lệch kiểm & \texttt{KHO\_XEM\_XET\_KIEM} & \xmark & \cmark & \cmark & Trước duyệt \\
+  \texttt{F6.4} & Duyệt hoàn tất \& điều chỉnh tồn & \texttt{KHO\_DUYET\_DIEU\_CHINH} & \xmark & \xmark & \cmark & $\rightarrow$ HoanTat \\
+  \texttt{F6.4} & Hủy phiếu kiểm chưa hoàn tất & \texttt{KHO\_HUY\_KIEM} & \xmark & \cmark~(P) & \cmark & NV kho: DangKiem \\
+
+  \rowcolor{HustLightBg}
+  \multicolumn{7}{@{}l}{\textbf{\color{HustNavy}F7 --- Quản lý ca và sổ quỹ}} \\*
+  \texttt{F7.1} & Mở ca bán hàng \& ghi tiền đầu ca & \texttt{CA\_MO} & \cmark & \xmark & \xmark & QĐ05 \\
+  \texttt{F7.2} & Lập phiếu thu, chi riêng & \texttt{QUY\_LAP\_THU\_CHI} & \cmark~(C) & \xmark & \cmark & QĐ01 \\
+  \texttt{F7.3} & Tra sổ quỹ \& giao dịch trong ca & \texttt{QUY\_TRA\_SO} & \cmark~(C) & \xmark & \cmark & QĐ03 \\
+  \texttt{F7.4} & Kiểm đếm, đối chiếu \& đóng ca & \texttt{CA\_DONG} & \cmark~(C) & \xmark & \xmark & QĐ02 \\
+  \texttt{F7.5} & Tra cứu lịch sử bàn giao ca & \texttt{CA\_TRA\_BAN\_GIAO} & \cmark~(C) & \xmark & \cmark & QĐ03 \\
+
+  \rowcolor{HustLightBg}
+  \multicolumn{7}{@{}l}{\textbf{\color{HustNavy}F8 --- Lập báo cáo thống kê}} \\*
+  \texttt{F8.1} & Xem/xuất báo cáo cuối ngày & \texttt{BC\_CUOI\_NGAY} & \xmark & \xmark & \cmark & --- \\
+  \texttt{F8.2} & Xem/xuất thống kê bán, trả & \texttt{BC\_BAN\_TRA} & \xmark & \xmark & \cmark & --- \\
+  \texttt{F8.3} & Xem/xuất thống kê xuất nhập tồn & \texttt{BC\_XUAT\_NHAP\_TON} & \xmark & \cmark & \cmark & QĐ03 \\
+  \texttt{F8.4} & Xem/xuất thanh toán, lệch ca & \texttt{BC\_THANH\_TOAN\_CA} & \xmark & \xmark & \cmark & --- \\
+  \texttt{F8.5} & Xem/xuất nhập hàng, công nợ NCC & \texttt{BC\_NHAP\_CONG\_NO} & \xmark & \xmark & \cmark & --- \\
+\end{longtable}}
+
+\clearpage
+\subsection{Năm tình huống kiểm chứng thiết kế dự kiến}
+
+Nhằm bảo đảm truy vết chặt chẽ từ tài liệu phân tích sang mã nguồn và kiểm thử (Chương~4), nhóm xác định trước năm tình huống kiểm chứng trọng tâm (Bảng~\ref{tab:5-tc-du-kien}), phân biệt rõ giữa kiểm tra quyền RBAC và kiểm tra điều kiện nghiệp vụ.
+
+\begin{table}[H]
+  \centering
+  \caption{Năm tình huống kiểm chứng dự kiến rút ra từ giai đoạn phân tích}
+  \label{tab:5-tc-du-kien}
+  {\renewcommand{\arraystretch}{1.22}
+  \fontsize{8.8}{11.3}\selectfont
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}>{\centering\arraybackslash}p{1.65cm}
+                                  >{\raggedright\arraybackslash}p{3.05cm}
+                                  >{\raggedright\arraybackslash}p{1.9cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Mã ca} &
+    \textbf{\color{white}Loại kịch bản} &
+    \textbf{\color{white}Mã QT / F} &
+    \textbf{\color{white}Tóm tắt thao tác và kết quả kỳ vọng} \\
+    \midrule
+    \texttt{TC-IT-01} & Giao dịch hợp lệ xuyên Quầy $\leftrightarrow$ Kho & \texttt{QT01, QT02}\newline \texttt{F3.1--F3.3} &
+    Xác nhận HĐ 50.000~đ (20.000 mặt + 30.000 CK): HĐ sang \texttt{DaXacNhan}, ghi 1 thẻ xuất $-2$, két chỉ tăng đúng 20.000~đ, thống kê ghi đủ 50.000~đ. \\
+    \rowcolor{HustLightBg}
+    \texttt{TC-UT-02} & Đủ quyền nhưng sai trạng thái / vượt luật & \texttt{QT04}\newline \texttt{F4.1--F4.2} &
+    Thu ngân đủ quyền trả hàng nhưng gọi trả HĐ đã hủy hoặc trả vượt lượng còn lại ($2+4>5$): vượt qua RBAC nhưng bị Domain/Service chặn. \\
+    \texttt{TC-IT-03} & Thiếu quyền gọi trực tiếp Service & \texttt{QT07, QT11}\newline \texttt{F1.3, F6.4} &
+    Bỏ qua giao diện, gọi thẳng duyệt phiếu kiểm bằng Thu ngân hoặc NV kho: bị \texttt{IAuthorizationService} chặn bằng ngoại lệ thiếu quyền. \\
+    \rowcolor{HustLightBg}
+    \texttt{TC-IT-04} & Lỗi giữa giao dịch $\rightarrow$ Rollback sạch & \texttt{QT02}\newline \texttt{F3.3, F6.1} &
+    HĐ gồm 2 mặt hàng (mặt hàng 1 đủ tồn, mặt hàng 2 thiếu tồn): khi Kho từ chối xuất, toàn bộ HĐ, tiền và thẻ kho mặt hàng 1 đều hoàn tác. \\
+    \texttt{TC-IT-05} & Gửi lại cùng khóa (Idempotency) & \texttt{QT02, QT09, QT12}\newline \texttt{F3.3, F5.2} &
+    Gửi lại đúng cùng \texttt{khoaSuKien} và lượng 10 chỉ tăng tồn 1 lần; gửi lại cùng khóa nhưng sửa lượng thành 12 bị từ chối. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+% --- CHƯƠNG 3: THIẾT KẾ ---
+\chapter{Thiết kế}
+
+Chương này cụ thể hóa toàn bộ kết quả phân tích ở Chương~2 thành bản thiết kế kỹ thuật thống nhất trên nền tảng \textbf{C\# .NET~8}, \textbf{ASP.NET Core MVC} và \textbf{SQL Server}, bao gồm: kiến trúc phân tầng và hợp đồng giao tiếp liên phân hệ, thiết kế hướng đối tượng cùng 04 mẫu thiết kế GoF, các sơ đồ hành vi và cấu trúc UML, thiết kế cơ sở dữ liệu vật lý kèm dữ liệu mẫu, và thiết kế giao diện người dùng.
+
+% ============================================================
+\section{Kiến trúc tổng thể và cấu trúc giải pháp}
+
+Hệ thống \textit{Retail Core POS} áp dụng mô hình \textbf{kiến trúc 4 tầng ngang kết hợp 2 phân hệ dọc độc lập} (TV1 --- \textit{Quầy}, TV2 --- \textit{Kho \& Hệ thống}). Mục tiêu của cấu trúc này là tách biệt hoàn toàn giao diện Web, truy vấn SQL và lõi nghiệp vụ miền, đồng thời bảo đảm hai thành viên phát triển song song mà không tham chiếu trực tiếp lẫn nhau (Bảng~\ref{tab:kien-truc-4-tang}).
+
+\begin{table}[H]
+  \centering
+  \caption{Phân tầng kiến trúc Solution \texttt{RetailCorePos.sln}}
+  \label{tab:kien-truc-4-tang}
+  {\renewcommand{\arraystretch}{1.24}
+  \fontsize{9.2}{11.8}\selectfont
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}
+                                  >{\raggedright\arraybackslash}p{3.0cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Tầng} &
+    \textbf{\color{white}Project C\#} &
+    \textbf{\color{white}Trách nhiệm chính và quy tắc phụ thuộc} \\
+    \midrule
+    \textbf{Tầng 1}\newline Presentation \& DI & \texttt{Pos.Web} &
+    Controllers, ViewModels, Razor Views (trên 01 \texttt{\_Layout.cshtml}), kiểm tra định dạng form và đăng ký DI tại \texttt{Program.cs}. Không viết SQL, không chứa luật nghiệp vụ. \\
+    \rowcolor{HustLightBg}
+    \textbf{Tầng 2}\newline Application / Services & \texttt{Pos.Counter} (TV1)\newline \texttt{Pos.Inventory} (TV2) &
+    Điều phối ca nghiệp vụ \texttt{F1}--\texttt{F8}, kiểm quyền RBAC, quản lý biên transaction qua \texttt{IUnitOfWork}. Chỉ tham chiếu \texttt{Pos.Domain} và \texttt{Pos.Contracts}; hai project \textbf{không} tham chiếu lẫn nhau. \\
+    \textbf{Tầng 3}\newline Domain \& Contracts & \texttt{Pos.Domain}\newline \texttt{Pos.Contracts} &
+    \texttt{Pos.Domain}: 23 tệp thực thể miền, enum, ngoại lệ nghiệp vụ, interface repository và \texttt{IUnitOfWork}. \texttt{Pos.Contracts}: 11 tệp hợp đồng biên TV1~$\leftrightarrow$~TV2 và lớp trừu tượng GoF. Không phụ thuộc UI/SQL. \\
+    \rowcolor{HustLightBg}
+    \textbf{Tầng 4}\newline Infrastructure / Data & \texttt{Pos.Infrastructure} &
+    Cài đặt SQL Repository tham số hóa, \texttt{SqlUnitOfWork}, khóa dòng \texttt{UPDLOCK, HOLDLOCK}, băm mật khẩu PBKDF2, đồng hồ UTC và xuất Excel/PDF. Tham chiếu ngược vào Tầng~3 (tuân thủ DIP). \\
+    \textbf{Kiểm thử}\newline (Độc lập UI) & \texttt{Pos.Tests} &
+    Chứa kiểm thử đơn vị (Mock/Stub) và kiểm thử tích hợp SQL Server; \textbf{không} tham chiếu \texttt{Pos.Web}. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.85cm and 0.9cm,
+    box/.style={draw=HustNavy, line width=0.8pt, fill=white, rounded corners=2pt, align=center, font=\fontsize{8.3}{10.5}\selectfont, inner sep=6pt},
+    layer/.style={draw=HustRule, dashed, line width=0.6pt, fill=HustLightBg, rounded corners=3pt, inner sep=7pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=HustNavy},
+    darr/.style={-{Stealth[length=2.0mm]}, dashed, thick, color=HustCrimson}
+  ]
+    % Nodes
+    \node[box, minimum width=9.4cm, fill=white] (web) at (0,0)
+      {\textbf{\color{HustNavy}Pos.Web} --- Tầng 1: Presentation \& Composition Root\\ASP.NET Core MVC · Razor Views · \texttt{Program.cs} (DI)};
+
+    \node[box, minimum width=4.3cm, below=0.95cm of web, xshift=-2.55cm] (tv1)
+      {\textbf{\color{HustTeal}Pos.Counter [TV1]}\\Sale · Return · ShiftCash\\Strategies · Reports};
+    \node[box, minimum width=4.3cm, below=0.95cm of web, xshift=2.55cm] (tv2)
+      {\textbf{\color{HustCrimson}Pos.Inventory [TV2]}\\Auth · Catalog · Purchase\\Stocktake · Ledger · Factories};
+
+    \node[box, minimum width=4.3cm, below=0.95cm of tv1] (ctr)
+      {\textbf{\color{HustNavy}Pos.Contracts}\\Interface biên TV1 $\leftrightarrow$ TV2\\DTO · Abstract GoF};
+    \node[box, minimum width=4.3cm, below=0.95cm of tv2] (dom)
+      {\textbf{\color{HustNavy}Pos.Domain}\\Entities · Exceptions · Enums\\\texttt{I*Repository} · \texttt{IUnitOfWork}};
+
+    \node[box, minimum width=9.4cm, below=0.95cm of $(ctr.south)!0.5!(dom.south)$] (inf)
+      {\textbf{\color{HustNavy}Pos.Infrastructure} --- Tầng 4: Data \& External\\SQL Repositories · \texttt{SqlUnitOfWork} · PBKDF2 · Excel/PDF};
+
+    \node[box, minimum width=2.85cm, right=0.85cm of $(tv2.east)!0.5!(dom.east)$, fill=HustLightBg, draw=HustTeal] (tst)
+      {\textbf{\color{HustTeal}Pos.Tests}\\Unit (Mock)\\Integration (SQL)\\\textit{Độc lập \texttt{Pos.Web}}};
+
+    % Arrows (DAG - no cycle)
+    \draw[arr] (web.south -| tv1.north) -- (tv1.north);
+    \draw[arr] (web.south -| tv2.north) -- (tv2.north);
+    \draw[darr] (web.west) -- ++(-0.55,0) |- (inf.west)
+      node[pos=0.25, left, font=\fontsize{7.2}{9}\selectfont\color{HustCrimson}, rotate=90, anchor=south] {Chỉ đăng ký DI};
+
+    \draw[arr] (tv1.south) -- (ctr.north);
+    \draw[arr] (tv1.south east) -- (dom.north west);
+    \draw[arr] (tv2.south west) -- (ctr.north east);
+    \draw[arr] (tv2.south) -- (dom.north);
+    \draw[arr] (ctr.east) -- (dom.west);
+
+    \draw[arr] (inf.north -| ctr.south) -- (ctr.south);
+    \draw[arr] (inf.north -| dom.south) -- (dom.south);
+
+    \draw[arr, color=HustTeal] (tst.west |- tv2.east) -- (tv2.east);
+    \draw[arr, color=HustTeal] (tst.west |- dom.east) -- (dom.east);
+    \draw[darr, color=HustTeal] (tst.south) |- (inf.east);
+
+    % No-ref marker between TV1 & TV2
+    \draw[line width=0.9pt, dotted, color=HustCrimson] (tv1.east) -- (tv2.west)
+      node[midway, above, font=\fontsize{7}{8.5}\selectfont\color{HustCrimson}\bfseries] {$\times$};
+  \end{tikzpicture}
+  \caption{Sơ đồ gói (Package Diagram) thể hiện đồ thị phụ thuộc không chu trình (DAG) giữa các project}
+  \label{fig:package-diagram}
+\end{figure}
+
+{\raggedright
+Đồ thị phụ thuộc tại Hình~\ref{fig:package-diagram} hoàn toàn không có chu trình (DAG), mọi tham chiếu đều hướng về lõi miền và hợp đồng dùng chung. Hai phân hệ \texttt{Pos.Counter} và \texttt{Pos.Inventory} độc lập ở mức biên dịch; mọi giao tiếp nghiệp vụ đều đi qua \textbf{06 interface biên} đặt trong \texttt{Pos.Contracts} (Bảng~\ref{tab:hop-dong-bien}).\par}
+
+\begin{table}[H]
+  \centering
+  \caption{Sáu hợp đồng interface giao tiếp giữa phân hệ Quầy (TV1) và Kho (TV2)}
+  \label{tab:hop-dong-bien}
+  {\renewcommand{\arraystretch}{1.22}
+  \fontsize{8.5}{11.0}\selectfont
+  \setlength{\tabcolsep}{3.8pt}
+    \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.95cm}
+                                  >{\centering\arraybackslash}p{1.85cm}
+                                  >{\centering\arraybackslash}p{1.75cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Interface (\texttt{Pos.Contracts})} &
+    \textbf{\color{white}Cài đặt} &
+    \textbf{\color{white}Bên gọi} &
+    \textbf{\color{white}Vai trò và phương thức tiêu biểu} \\
+    \midrule
+    \texttt{IInventoryService} & TV2 & TV1 & Ghi thẻ kho xuất bán, đảo xuất bán, nhập trả hàng và đọc tồn hiện hành (\texttt{QT02--QT04}). \\
+    \rowcolor{HustLightBg}
+    \texttt{ICatalogQueryService} & TV2 & TV1 & Tra cứu mặt hàng và nhóm hàng đang hoạt động phục vụ màn hình bán hàng (\texttt{QT08}). \\
+    \texttt{IAuthorizationService} & TV2 & TV1 \& TV2 & Kiểm tra mã quyền \texttt{KiemTraQuyenAsync} và lấy tập quyền người dùng (\texttt{QT07}). \\
+    \rowcolor{HustLightBg}
+    \texttt{IShiftCashService} & TV1 & TV2 & Kiểm tra và khóa ca đang mở khi Quản lý chi trả NCC từ két ca (\texttt{QT06, QT09}). \\
+    \texttt{ICounterReportQueryService} & TV1 & Báo cáo F8.1 & Cung cấp dữ liệu tổng hợp bán, trả và chốt ca theo khoảng UTC (\texttt{QT12}). \\
+    \rowcolor{HustLightBg}
+    \texttt{IInventoryReportQueryService} & TV2 & TV1 / F8.1 & Tính tổng chi NCC từ két theo ca (để chốt két) và theo kỳ (\texttt{QT06, QT09}). \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\textbf{Cơ chế lắp ghép DI và giao dịch liên phân hệ:} Toàn bộ service, repository và \texttt{SqlUnitOfWork} được đăng ký vòng đời \texttt{Scoped} tại điểm khởi tạo duy nhất (\texttt{Program.cs}, \texttt{PosSqlRegistration.cs}) qua \textit{Constructor Injection}. Trong cùng request, cả Quầy và Kho dùng chung đúng một instance \texttt{SqlUnitOfWork} (01 \texttt{SqlConnection}, 01 \texttt{SqlTransaction}); khi lỗi ở bước sau (\texttt{TC-IT-04}), \texttt{RollbackAsync} hoàn tác toàn bộ cả hai phân hệ rồi ném lại ngoại lệ gốc.
+
+% ============================================================
+\clearpage
+\section{Thiết kế hướng đối tượng và mẫu GoF}
+
+\subsection{Đóng gói, hệ ngoại lệ dùng chung và nguyên lý SOLID/LSP}
+
+Để tránh mô hình miền nghèo nàn (\textit{Anemic Domain Model}), mọi thực thể trong \texttt{Pos.Domain} đều giới hạn setter bằng \texttt{private set}, chỉ phơi bày tập con qua \texttt{IReadOnlyCollection<T>}, kiểm tra điều kiện bất biến ngay tại constructor/phương thức nghiệp vụ và chỉ cho chuyển trạng thái qua hàm có guard (ví dụ \texttt{HoaDon.XacNhan}, \texttt{HoaDon.Huy}). Khi vi phạm, hệ thống ném \textbf{08 lớp ngoại lệ có kiểu dùng chung} kế thừa từ \texttt{PosDomainException}:
+{\raggedright
+\begin{itemize}[leftmargin=1.0cm, itemsep=1pt, parsep=0pt, topsep=2pt]
+  \item \texttt{BusinessRuleViolationException}, \texttt{ConcurrencyConflictException}, \texttt{DuplicateRequestException},
+  \item \texttt{EntityNotFoundException}, \texttt{InsufficientStockException}, \texttt{InvalidStateTransitionException}, \texttt{UnauthorizedActionException}.
+\end{itemize}\par}
+
+Về \textbf{SOLID}: từng service đảm nhiệm đúng một nhóm nghiệp vụ (\textbf{SRP}); các interface biên được tách nhỏ theo nhu cầu từng bên gọi thay vì một interface lớn (\textbf{ISP}); và cả tầng ứng dụng lẫn hạ tầng đều phụ thuộc vào trừu tượng trong \texttt{Pos.Domain}/\texttt{Pos.Contracts} (\textbf{DIP}) --- nhờ vậy khi thay cài đặt TV2 bằng Mock/Stub, project \texttt{Pos.Counter} vẫn biên dịch và chạy Unit Test độc lập.
+
+Hệ thống thiết kế \textbf{03 nhánh kế thừa/đa hình thỏa nguyên lý thay thế Liskov (LSP)}, gồm 02 nhánh xuyên biên hai phân hệ (\texttt{ChungTuNghiepVu} và \texttt{IBaoCaoNghiepVu}) cùng 01 nhánh nội bộ Quầy (\texttt{IPhuongThucThanhToanStrategy}). Hình~\ref{fig:lsp-chungtu} minh họa nhánh kế thừa \texttt{ChungTuNghiepVu}: hàm tổng hợp phía TV1 chỉ gọi các phương thức trừu tượng chung mà không dùng \texttt{is}/\texttt{as} hay ép kiểu khi nhận \texttt{PhieuNhap}/\texttt{PhieuKiem} của TV2.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    cls/.style={draw=HustNavy, line width=0.8pt, fill=white, font=\fontsize{7.8}{10.0}\selectfont, align=left, inner sep=5pt, minimum width=3.35cm},
+    abs/.style={cls, fill=HustLightBg, minimum width=7.6cm, align=center},
+    inh/.style={-{Triangle[open, length=2.8mm, width=2.4mm]}, thick, color=HustNavy}
+  ]
+    \node[abs] (base) at (0,0) {
+      \textit{\color{HustCrimson}<<abstract --- Pos.Domain>>}\\[-1pt]
+      \textbf{\textit{\color{HustNavy}ChungTuNghiepVu}}\\[3pt]
+      \rule{6.8cm}{0.4pt}\\[3pt]
+      \texttt{+ MaChungTu, MaNguoiLap, LucLap}\\
+      \texttt{+ TinhGiaTriAnhHuong(): decimal*}\\
+      \texttt{+ CoTheHuy(): bool* \quad + TaoTomTatHienThi(): string*}
+    };
+
+    \node[cls] (hd) at (-5.55,-3.35) {
+      \textbf{\color{HustTeal}HoaDon} \textit{(TV1)}\\
+      \rule{2.95cm}{0.3pt}\\
+      \texttt{TinhGiaTri: +tongBan}\\
+      \texttt{CoTheHuy: Nhap|XacNhan}
+    };
+    \node[cls] (pt) at (-1.85,-3.35) {
+      \textbf{\color{HustTeal}PhieuTra} \textit{(TV1)}\\
+      \rule{2.95cm}{0.3pt}\\
+      \texttt{TinhGiaTri: -tongHoan}\\
+      \texttt{CoTheHuy: chi Nhap}
+    };
+    \node[cls] (pn) at (1.85,-3.35) {
+      \textbf{\color{HustCrimson}PhieuNhap} \textit{(TV2)}\\
+      \rule{2.95cm}{0.3pt}\\
+      \texttt{TinhGiaTri: +tongNhap}\\
+      \texttt{CoTheHuy: Nhap|XacNhan}
+    };
+    \node[cls] (pk) at (5.55,-3.35) {
+      \textbf{\color{HustCrimson}PhieuKiem} \textit{(TV2)}\\
+      \rule{2.95cm}{0.3pt}\\
+      \texttt{TinhGiaTri: 0}\\
+      \texttt{CoTheHuy: Kiem|ChoDuyet}
+    };
+
+    \draw[thick, color=HustNavy] (hd.north) -- ++(0,0.58) coordinate (busL);
+    \draw[thick, color=HustNavy] (pt.north) -- ++(0,0.58);
+    \draw[thick, color=HustNavy] (pn.north) -- ++(0,0.58);
+    \draw[thick, color=HustNavy] (pk.north) -- ++(0,0.58) coordinate (busR);
+    \draw[thick, color=HustNavy] (busL) -- (busR);
+    \draw[inh] (0,-1.96) -- (base.south);
+  \end{tikzpicture}
+  \caption{Nhánh đa hình \texttt{ChungTuNghiepVu} thỏa LSP xuyên biên giữa phân hệ Quầy và Kho}
+  \label{fig:lsp-chungtu}
+\end{figure}
+
+\subsection{Bốn mẫu thiết kế GoF (đủ 03 nhóm) và khả năng mở rộng OCP}
+
+Không tính Repository và MVC, hệ thống cài đặt \textbf{04 mẫu thiết kế GoF phủ đủ cả 03 nhóm} (Hành vi, Khởi tạo, Cấu trúc), trong đó mỗi thành viên chủ trì tối thiểu 01 mẫu và có 03 mẫu kết nối trực tiếp hai phân hệ (Bảng~\ref{tab:4-gof}).
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp 04 mẫu thiết kế GoF triển khai trong \textit{Retail Core POS}}
+  \label{tab:4-gof}
+  {\renewcommand{\arraystretch}{1.20}
+  \fontsize{8.25}{10.7}\selectfont
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.15cm}
+                                  >{\centering\arraybackslash}p{1.45cm}
+                                  >{\centering\arraybackslash}p{1.65cm}
+                                  >{\raggedright\arraybackslash}p{4.85cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Mẫu GoF} &
+    \textbf{\color{white}Nhóm} &
+    \textbf{\color{white}Phụ trách} &
+    \textbf{\color{white}Các lớp vai trò chính} &
+    \textbf{\color{white}Bài toán \& mở rộng OCP} \\
+    \midrule
+    \textbf{Strategy} & Hành vi & TV1\newline (\texttt{F3.2, F4.2}) &
+    \texttt{IPhuongThucThanhToanStrategy}, \texttt{TienMatStrategy}, \texttt{ChuyenKhoanStrategy}, \texttt{PaymentProcessorContext} &
+    Tách quy tắc kiểm \texttt{tienKhachDua}, tiền thừa và ảnh hưởng két. Thêm phương thức mới bằng cách thêm lớp và đăng ký DI. \\
+    \rowcolor{HustLightBg}
+    \textbf{Template Method} & Hành vi & TV1 + TV2\newline (\texttt{F8.1–F8.5}) &
+    \texttt{BaoCaoTemplateBase}, \texttt{BaoCaoBanTra}, \texttt{BaoCaoThanhToanLechCa}, \texttt{BaoCaoTongHopCuoiNgay}, \texttt{BaoCaoXuatNhapTon}, \texttt{BaoCaoNhapCongNo} &
+    Cố định quy trình 5 bước (RBAC $\rightarrow$ UTC $\rightarrow$ Query $\rightarrow$ Tổng hợp $\rightarrow$ Xuất). Thêm báo cáo mới chỉ cần kế thừa lớp cha. \\
+    \textbf{Factory Method} & Khởi tạo & TV2 nối TV1\newline (\texttt{QT12}) &
+    \texttt{BienDongKhoCreator} và 06 creator (\texttt{XuatBan}, \texttt{DaoXuatBan}, \texttt{NhapTra}, \texttt{NhapKho}, \texttt{DaoNhapKho}, \texttt{DieuChinhKiemKho}) &
+    Bảo đảm đúng dấu, đúng 1 FK nguồn và chuẩn \texttt{khoaSuKien}. Thêm sự kiện mới chỉ cần viết lớp creator dẫn xuất. \\
+    \rowcolor{HustLightBg}
+    \textbf{Decorator} & Cấu trúc & TV2 + TV1\newline (\texttt{QT07, F3–F6}) &
+    \texttt{IInventoryService}, \texttt{InventoryServiceDecoratorBase}, \texttt{AuditingInventoryServiceDecorator}, \texttt{InventoryLedgerService} &
+    Bọc ghi vết kiểm toán quanh dịch vụ ghi thẻ kho mà không trộn logic hạ tầng vào lõi nghiệp vụ hay sửa hợp đồng. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.45cm,
+    blk/.style={draw=HustNavy, line width=0.8pt, fill=white, rounded corners=2pt, align=center, font=\fontsize{7.5}{9.6}\selectfont, inner sep=4pt, minimum height=1.12cm},
+    arr/.style={-{Stealth[length=2.0mm]}, thick, color=HustNavy}
+  ]
+    \node[blk, fill=HustLightBg, draw=HustTeal, text width=2.35cm] (n1)
+      {\textbf{\color{HustTeal}Sale / Return}\\(\texttt{Pos.Counter})};
+    \node[blk, right=0.45cm of n1, draw=HustCrimson, text width=2.65cm] (n2)
+      {\textbf{\color{HustCrimson}AuditingDecorator}\\(Mẫu Decorator)};
+    \node[blk, right=0.45cm of n2, text width=2.60cm] (n3)
+      {\textbf{\color{HustNavy}InventoryLedger}\\(ConcreteComponent)};
+    \node[blk, right=0.45cm of n3, fill=HustLightBg, text width=2.55cm] (n4)
+      {\textbf{\color{HustNavy}BienDongKhoCreator}\\(Factory Method)};
+    \node[blk, right=0.45cm of n4, text width=2.05cm] (n5)
+      {\textbf{\color{HustNavy}SQL Repo}\\(cùng UoW)};
+
+    \draw[arr] (n1) -- (n2);
+    \draw[arr] (n2) -- (n3);
+    \draw[arr] (n3) -- (n4);
+    \draw[arr] (n4) -- (n5);
+  \end{tikzpicture}
+  \caption{Luồng kết hợp mẫu Decorator và Factory Method trên đường ghi thẻ kho liên phân hệ}
+  \label{fig:decorator-factory}
+\end{figure}
+
+% ============================================================
+\clearpage
+\section{Sơ đồ lớp, tuần tự và trạng thái (UML)}
+
+Toàn bộ sơ đồ UML chi tiết được lưu dạng tương tác HTML trong \texttt{docs/design/}: \textbf{44 lớp/interface} phủ đủ 06 loại quan hệ UML (\texttt{So\_do\_lop\_UML\_POS.html}) và \textbf{46 sơ đồ hành vi} gồm 38 sơ đồ tuần tự (Sequence) và 08 sơ đồ trạng thái (State) (\texttt{So\_do\_tuan\_tu\_va\_trang\_thai\_POS.html}).
+
+\subsection{Sơ đồ tuần tự luồng xác nhận bán hàng xuyên Quầy $\leftrightarrow$ Kho (\texttt{F3.3})}
+
+Hình~\ref{fig:seq-ban-hang} mô tả chuỗi gọi hàm thực tế khớp với call stack khi debug ca kiểm thử \texttt{TC-IT-04}: nếu bất kỳ mặt hàng nào thiếu tồn, toàn bộ giao dịch tại cả Quầy và Kho đều được hoàn tác.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    lifeline/.style={draw=HustNavy, line width=0.7pt, fill=HustLightBg, rounded corners=1.5pt, font=\fontsize{7.4}{9.3}\selectfont\bfseries, align=center, minimum width=2.15cm, minimum height=0.85cm},
+    msg/.style={-{Stealth[length=2mm]}, semithick, color=HustNavy, font=\fontsize{6.9}{8.5}\selectfont},
+    ret/.style={-{Stealth[length=2mm]}, dashed, semithick, color=HustMuted, font=\fontsize{6.9}{8.5}\selectfont},
+    err/.style={-{Stealth[length=2mm]}, dashed, semithick, color=HustCrimson, font=\fontsize{6.9}{8.5}\selectfont}
+  ]
+    \node[lifeline] (ui)   at (0,0)    {Controller\\(\texttt{Pos.Web})};
+    \node[lifeline] (sale) at (2.8,0)  {SaleService\\(\texttt{Pos.Counter})};
+    \node[lifeline] (auth) at (5.6,0)  {IAuthzService\\(\texttt{Pos.Inventory})};
+    \node[lifeline] (uow)  at (8.4,0)  {SqlUnitOfWork\\(\texttt{Infra})};
+    \node[lifeline] (inv)  at (11.2,0) {InventoryLedger\\(\texttt{Pos.Inventory})};
+    \node[lifeline] (db)   at (14.0,0) {SQL Server\\(21 bảng)};
+
+    \foreach \n in {ui,sale,auth,uow,inv,db} {
+      \draw[dashed, color=HustRule, line width=0.5pt] (\n.south) -- ++(0,-6.95);
+    }
+
+    \draw[msg] (0,-1.0)  -- node[above]{1. XacNhanBanAsync} (2.8,-1.0);
+    \draw[msg] (2.8,-1.55) -- node[above]{2. KiemTraQuyen(\texttt{BAN\_XAC\_NHAN})} (5.6,-1.55);
+    \draw[ret] (5.6,-2.0)  -- node[above]{OK / Unauthorized} (2.8,-2.0);
+    \draw[msg] (2.8,-2.5)  -- node[above]{3. BeginTransactionAsync} (8.4,-2.5);
+    \draw[msg] (2.8,-3.05) -- node[above]{4. Khóa Ca/HD, lưu \texttt{DaXacNhan}} (14.0,-3.05);
+    \draw[msg] (2.8,-3.65) -- node[above]{5. GhiNhanXuatBanAsync (qua Decorator)} (11.2,-3.65);
+    \draw[msg] (11.2,-4.2) -- node[above]{6. Khóa \texttt{MatHang}, kiểm tồn, INSERT thẻ} (14.0,-4.2);
+
+    % Alt frame
+    \draw[draw=HustCrimson, dashed, line width=0.6pt] (-0.35,-4.55) rectangle (14.55,-6.95);
+    \node[fill=HustCrimson, text=white, font=\fontsize{6.6}{8}\selectfont\bfseries, anchor=north west] at (-0.35,-4.55) {alt};
+
+    \node[anchor=west, font=\fontsize{6.8}{8}\selectfont\color{HustTeal}\bfseries] at (0.35,-4.82) {[Đủ tồn cho mọi dòng]};
+    \draw[msg, color=HustTeal] (2.8,-5.22) -- node[above]{7a. CommitAsync()} (8.4,-5.22);
+
+    \draw[dotted, color=HustRule] (-0.35,-5.52) -- (14.55,-5.52);
+    \node[anchor=west, font=\fontsize{6.8}{8}\selectfont\color{HustCrimson}\bfseries] at (0.35,-5.76) {[Thiếu tồn --- TC-IT-04]};
+    \draw[err] (11.2,-6.18) -- node[above, fill=white, inner sep=1pt]{7b. InsufficientStockException} (2.8,-6.18);
+    \draw[err] (2.8,-6.72)  -- node[above, fill=white, inner sep=1pt]{8. RollbackAsync() hoàn tác HĐ, tiền \& thẻ kho} (8.4,-6.72);
+  \end{tikzpicture}
+  \caption{Sơ đồ tuần tự (Sequence Diagram) luồng xác nhận bán hàng xuyên phân hệ Quầy--Kho}
+  \label{fig:seq-ban-hang}
+\end{figure}
+
+\subsection{Tóm tắt thiết kế sơ đồ trạng thái (State)}
+
+Bảng~\ref{tab:state-summary} tổng hợp các trạng thái và chuyển đổi bị chặn ở tầng Domain Entity của năm đối tượng có vòng đời.
+
+\begin{table}[H]
+  \centering
+  \caption{Tóm tắt trạng thái và các chuyển trạng thái bị cấm trong Domain}
+  \label{tab:state-summary}
+  {\renewcommand{\arraystretch}{1.22}
+  \fontsize{9.0}{11.6}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}
+                                  >{\raggedright\arraybackslash}p{5.5cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Đối tượng} &
+    \textbf{\color{white}Các trạng thái \& hướng chuyển hợp lệ} &
+    \textbf{\color{white}Chuyển trạng thái bị cấm (ném ngoại lệ)} \\
+    \midrule
+    \texttt{HoaDon} & \texttt{Nhap} $\rightarrow$ \texttt{DaXacNhan} / \texttt{DaHuy}; \texttt{DaXacNhan} $\rightarrow$ \texttt{DaHuy} & Hủy lại từ \texttt{DaHuy}; hủy khi đã có phiếu trả hiệu lực; xác nhận lại. \\
+    \rowcolor{HustLightBg}
+    \texttt{PhieuNhap} & \texttt{Nhap} $\rightarrow$ \texttt{DaXacNhan} / \texttt{DaHuy}; \texttt{DaXacNhan} $\rightarrow$ \texttt{DaHuy} & Hủy khi đã có khoản trả NCC hoặc đảo phiếu làm âm tồn. \\
+    \texttt{PhieuTra} & \texttt{Nhap} $\rightarrow$ \texttt{DaXacNhan} (hoặc xóa nháp cùng ca mở) & Sửa/xóa sau \texttt{DaXacNhan}; trả trên HĐ \texttt{Nhap}/\texttt{DaHuy}. \\
+    \rowcolor{HustLightBg}
+    \texttt{PhieuKiem} & \texttt{DangKiem} $\rightarrow$ \texttt{ChoDuyet} $\rightarrow$ \texttt{HoanTat}; hủy trước \texttt{HoanTat} & Duyệt nhảy bước từ \texttt{DangKiem}; sửa/hủy sau \texttt{HoanTat}. \\
+    \texttt{CaBan} & \texttt{DangMo} $\rightarrow$ \texttt{DaDong} (trạng thái kết thúc) & Mở lại ca đã đóng; ghi bán/trả/thu chi vào ca \texttt{DaDong}. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+% ============================================================
+\clearpage
+\section{Thiết kế cơ sở dữ liệu vật lý}
+
+{\raggedright
+Cơ sở dữ liệu vật lý SQL Server (\texttt{Database/01\_Schema.sql}) triển khai trọn vẹn \textbf{21 bảng nghiệp vụ chuẩn 3NF} cùng \textbf{02 bảng kỹ thuật} (qua script nâng cấp \texttt{04\_CounterRequests.sql} và \texttt{Migrations/001--003}), \textbf{17 \texttt{SEQUENCE}}, \textbf{18 chỉ mục} (gồm 01 chỉ mục duy nhất có điều kiện), \textbf{01 trigger kiểm chéo mặt hàng} và \textbf{01 vai trò bảo mật \texttt{pos\_app}}. Toàn bộ khóa ngoại áp dụng chính sách \texttt{ON DELETE NO ACTION ON UPDATE NO ACTION} để bảo toàn lịch sử chứng từ. Các cột mã kỹ thuật/enum dùng collation \texttt{Latin1\_General\_100\_BIN2}; cột \texttt{tenDangNhap} dùng collation \texttt{Latin1\_General\_100\_CI\_AS} để chống trùng không phân biệt hoa--thường.\par}
+
+\subsection{Quy ước ánh xạ kiểu dữ liệu và cơ chế sinh mã}
+
+\begin{table}[H]
+  \centering
+  \caption{Quy ước ánh xạ kiểu dữ liệu giữa SQL Server và C\#}
+  \label{tab:kieu-du-lieu}
+  {\renewcommand{\arraystretch}{1.18}
+  \fontsize{8.6}{11.0}\selectfont
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.35cm}
+                                  >{\centering\arraybackslash}p{2.45cm}
+                                  >{\centering\arraybackslash}p{2.05cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Loại dữ liệu} &
+    \textbf{\color{white}SQL Server} &
+    \textbf{\color{white}C\#} &
+    \textbf{\color{white}Quy ước ràng buộc \& định dạng} \\
+    \midrule
+    Mã nghiệp vụ, PK/FK & \texttt{varchar(32)} & \texttt{string} & Sinh từ \texttt{SEQUENCE} (\texttt{BIN2}); cấm sửa/tái sử dụng mã đã cấp. \\
+    \rowcolor{HustLightBg}
+    Mã quyền / khóa sự kiện & \texttt{varchar(64/256)} & \texttt{string} & \texttt{maQuyen} (\texttt{varchar(64)}), \texttt{khoaSuKien} (\texttt{varchar(256)}). \\
+    Tiền và đơn giá VND & \texttt{decimal(19,0)} & \texttt{decimal} & Nguyên đồng, từ chối phần lẻ; hiển thị \texttt{\#,\#\#0}. \\
+    \rowcolor{HustLightBg}
+    Số lượng hàng hóa & \texttt{int} / \texttt{int?} & \texttt{int} / \texttt{int?} & Giao dịch $>0$; kiểm kho \texttt{NULL} $=$ chưa đếm, \texttt{0} $=$ hết hàng. \\
+    Thời điểm sự kiện & \texttt{datetime2(3)} & \texttt{DateTime} & Lưu UTC; hiển thị giờ Việt Nam \texttt{dd/MM/yyyy HH:mm}. \\
+    \rowcolor{HustLightBg}
+    Ngày đến hạn & \texttt{date} & \texttt{DateOnly?} & Ngày nghiệp vụ, không lệch múi giờ (\texttt{dd/MM/yyyy}). \\
+    Trạng thái / loại & \texttt{varchar(24)} & \texttt{enum} & Ràng buộc \texttt{CHECK} miền giá trị riêng từng bảng. \\
+    \rowcolor{HustLightBg}
+    Văn bản tiếng Việt & \texttt{nvarchar(n)} & \texttt{string?} & Tên 150 ký tự, đơn vị 32, liên hệ/lý do/giải trình 500. \\
+    Cờ logic & \texttt{bit} & \texttt{bool} & Cờ \texttt{hoatDong} trên \texttt{NhaCungCap} (mặc định \texttt{1}). \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\noindent\textbf{17 đối tượng \texttt{SEQUENCE} (\texttt{bigint START WITH 1 INCREMENT BY 1 NO CYCLE CACHE 32})} tự động sinh mã kèm tiền tố qua \texttt{DEFAULT}:
+\texttt{Seq\_TaiKhoan} (\texttt{TK-}), \texttt{Seq\_NhomHang} (\texttt{NH-}), \texttt{Seq\_MatHang} (\texttt{MH-}), \texttt{Seq\_NhaCungCap} (\texttt{NCC-}), \texttt{Seq\_CaBan} (\texttt{CA-}), \texttt{Seq\_PhieuThuChi} (\texttt{TC-}), \texttt{Seq\_HoaDon} (\texttt{HD-}), \texttt{Seq\_DongBan} (\texttt{DB-}), \texttt{Seq\_ThanhToanBan} (\texttt{TT-}), \texttt{Seq\_PhieuTra} (\texttt{PT-}), \texttt{Seq\_DongTra} (\texttt{DT-}), \texttt{Seq\_KhoanHoan} (\texttt{KH-}), \texttt{Seq\_PhieuNhap} (\texttt{PN-}), \texttt{Seq\_DongNhap} (\texttt{DN-}), \texttt{Seq\_TraNhaCungCap} (\texttt{TNCC-}), \texttt{Seq\_PhieuKiem} (\texttt{PK-}), \texttt{Seq\_BienDongKho} (\texttt{BD-}).
+
+\subsection{Sơ đồ liên kết tổng thể và chi tiết 23 bảng vật lý}
+
+{\raggedright
+Thay vì liệt kê rời rạc từng bảng dạng văn bản thuần, thiết kế vật lý của toàn bộ \textbf{23 bảng} (\textbf{21 bảng nghiệp vụ} và \textbf{02 bảng kỹ thuật}) cùng \textbf{39 liên kết khóa ngoại (\texttt{FK} $\rightarrow$ \texttt{PK})} được trực quan hóa theo hai tầng: sơ đồ tổng thể (Hình~\ref{fig:db-overview-23}) thể hiện toàn cảnh mối liên kết xuyên suốt bốn phân hệ, và bốn sơ đồ cụm chi tiết (Hình~\ref{fig:db-cluster-1}--\ref{fig:db-cluster-4}) thể hiện đầy đủ tên cột, kiểu dữ liệu SQL Server, tính \texttt{NULL}/\texttt{NOT NULL}, khóa \texttt{PK}/\texttt{FK}/\texttt{UQ} và đường nối quan hệ.\par}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,keepaspectratio]{db_overview_23.png}
+  \caption{Sơ đồ tổng thể mô hình quan hệ vật lý gồm 23 bảng (21 nghiệp vụ + 02 kỹ thuật) và 39 liên kết \texttt{FK} $\rightarrow$ \texttt{PK}}
+  \label{fig:db-overview-23}
+\end{figure}
+
+{\raggedright
+\noindent\textbf{Ghi chú đọc sơ đồ:} Mọi khóa ngoại đều đặt chính sách \texttt{ON DELETE NO ACTION ON UPDATE NO ACTION} để bảo toàn lịch sử chứng từ. Đường \textbf{nét liền} biểu thị khóa ngoại bắt buộc (\texttt{NOT NULL}, quan hệ $N \rightarrow 1$); đường \textbf{nét đứt} biểu thị khóa ngoại tùy chọn (cho phép \texttt{NULL}, quan hệ $N \rightarrow 0..1$). Riêng liên kết từ \texttt{BienDongKho(maPhieuKiem, maHang)} tới \texttt{DongKiem(maPhieuKiem, maHang)} là khóa ngoại ghép nhằm ngăn lệch mặt hàng ngay tại tầng CSDL.\par}
+
+\clearpage
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,keepaspectratio]{db_cluster_1_rbac_ca.png}
+  \caption{Thiết kế vật lý Cụm 1: Quản trị RBAC, ca bán, phiếu thu/chi và hai bảng kỹ thuật}
+  \label{fig:db-cluster-1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,keepaspectratio]{db_cluster_2_ban_tra.png}
+  \caption{Thiết kế vật lý Cụm 2: Bán hàng, thanh toán và nhận hàng trả}
+  \label{fig:db-cluster-2}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,keepaspectratio]{db_cluster_3_nhap_dm.png}
+  \caption{Thiết kế vật lý Cụm 3: Danh mục hàng hóa, nhập hàng và thanh toán công nợ nhà cung cấp}
+  \label{fig:db-cluster-3}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth,keepaspectratio]{db_cluster_4_kiem_thekho.png}
+  \caption{Thiết kế vật lý Cụm 4: Kiểm kê tồn kho và sổ thẻ kho bất biến}
+  \label{fig:db-cluster-4}
+\end{figure}
+
+\clearpage
+\subsection{Ràng buộc \texttt{CHECK} chính, chỉ mục, Trigger và vai trò bảo mật}
+
+{\raggedright
+Bảng~\ref{tab:check-constraints} tóm tắt các ràng buộc \texttt{CHECK} trọng yếu bảo vệ tính hợp lệ của vòng đời chứng từ, số tiền và sổ thẻ kho ngay tại SQL Server (bổ sung cho kiểm tra nghiệp vụ ở tầng service).\par}
+
+\begin{table}[H]
+  \centering
+  \caption{Các ràng buộc \texttt{CHECK} nghiệp vụ trọng yếu trong cơ sở dữ liệu vật lý}
+  \label{tab:check-constraints}
+  {\renewcommand{\arraystretch}{1.15}
+  \fontsize{8.1}{10.2}\selectfont
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+                                  >{\raggedright\arraybackslash}p{4.3cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Bảng} &
+    \textbf{\color{white}Tên ràng buộc} &
+    \textbf{\color{white}Nội dung bất biến được cưỡng chế} \\
+    \midrule
+    \texttt{CaBan} & \texttt{CK\_CaBan\_VongDoi} & Khi \texttt{DangMo}: các cột chốt \texttt{NULL}. Khi \texttt{DaDong}: bắt buộc \texttt{maNguoiChot = maNguoiMo}, \texttt{lucDong >= lucMo}, đủ tiền dự kiến và thực đếm. \\
+    \rowcolor{HustLightBg}
+    \texttt{HoaDon} & \texttt{CK\_HoaDon\_VongDoi} & Kiểm soát 3 trạng thái \texttt{Nhap}/\texttt{DaXacNhan}/\texttt{DaHuy}; bắt buộc \texttt{maNguoiHuy}, \texttt{lucHuy}, \texttt{lyDoHuy} không rỗng khi hủy; \texttt{maCaDao} chỉ có khi hủy hóa đơn đã xác nhận. \\
+    \texttt{ThanhToanBan} & \texttt{CK\_ThanhToanBan\_Tien} & \texttt{soTienThanhToan > 0}; tiền mặt yêu cầu \texttt{tienKhachDua >= soTienThanhToan}, chuyển khoản bắt buộc \texttt{tienKhachDua IS NULL}. \\
+    \rowcolor{HustLightBg}
+    \texttt{PhieuTra}, \texttt{DongTra} & \texttt{CK\_PhieuTra\_VongDoi}, \texttt{CK\_DongTra\_Luong} & \texttt{lucXacNhan >= lucLap} khi \texttt{DaXacNhan}; \texttt{soLuongTra > 0} và \texttt{soLuongNhapLai BETWEEN 0 AND soLuongTra}. \\
+    \texttt{PhieuNhap} & \texttt{CK\_PhieuNhap\_VongDoi} & Ràng buộc chuyển trạng thái \texttt{Nhap}/\texttt{DaXacNhan}/\texttt{DaHuy}, bắt buộc lý do và người hủy khi \texttt{DaHuy}, thời điểm không đảo ngược. \\
+    \rowcolor{HustLightBg}
+    \texttt{TraNhaCungCap} & \texttt{CK\_TraNhaCungCap\_Nguon} & Chi từ \texttt{KetCa} bắt buộc phương thức \texttt{TienMat} và có \texttt{maCaChi}; chi từ \texttt{QuyCuaHang} bắt buộc \texttt{maCaChi IS NULL}. \\
+    \texttt{PhieuKiem}, \texttt{DongKiem} & \texttt{CK\_PhieuKiem\_VongDoi}, \texttt{CK\_DongKiem\_LucDem} & Khi \texttt{HoanTat} bắt buộc \texttt{maNguoiDuyet} và \texttt{lucHoanTat >= mocKiem}; \texttt{lucDem} chỉ được ghi khi \texttt{soLuongDem IS NOT NULL}. \\
+    \rowcolor{HustLightBg}
+    \texttt{BienDongKho} & \texttt{CK\_BienDongKho\_MotNguon}, \texttt{LoaiVaDau}, \texttt{KhoaSuKien} & Đúng 1 trong 4 FK nguồn khác \texttt{NULL}; dấu \texttt{soLuongThayDoi} khớp \texttt{loaiSuKien} (khác 0); \texttt{khoaSuKien} duy nhất theo công thức chuẩn. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+{\raggedright
+\begin{itemize}[leftmargin=1.0cm, itemsep=2pt, parsep=0pt, topsep=2pt]
+  \item \textbf{Chỉ mục duy nhất có điều kiện:} \texttt{UX\_CaBan\_NguoiMo\_DangMo} trên \texttt{CaBan(maNguoiMo) WHERE trangThai = 'DangMo'} bảo đảm mỗi thu ngân chỉ mở tối đa 01 ca ở mức CSDL.
+  \item \textbf{17 chỉ mục truy vấn nghiệp vụ:} tối ưu tra cứu hóa đơn (\texttt{IX\_HoaDon\_Ca\_XacNhan}, \texttt{IX\_HoaDon\_CaDao\_Huy}, \texttt{IX\_DongBan\_HoaDon}, \texttt{IX\_ThanhToanBan\_HoaDon}), trả hàng (\texttt{IX\_PhieuTra\_HoaDon}, \texttt{IX\_PhieuTra\_CaNhan}, \texttt{IX\_DongTra\_PhieuTra}, \texttt{IX\_DongTra\_DongBan}, \texttt{IX\_KhoanHoan\_PhieuTra}), sổ quỹ (\texttt{IX\_PhieuThuChi\_Ca}), nhập/công nợ (\texttt{IX\_PhieuNhap\_NCC\_XacNhan}, \texttt{IX\_DongNhap\_PhieuNhap}, \texttt{IX\_TraNhaCungCap\_PhieuNhap}, \texttt{IX\_TraNhaCungCap\_CaChi}), kiểm kho (\texttt{IX\_DongKiem\_Hang}), thẻ kho (\texttt{IX\_BienDongKho\_Hang\_ThoiDiem INCLUDE (soLuongThayDoi, loaiSuKien)}) và phiên (\texttt{IX\_PhienDangNhap\_TaiKhoan}).
+  \item \textbf{Trigger \texttt{TR\_BienDongKho\_KiemHangNguon}} (\texttt{AFTER INSERT}): đối chiếu chéo \texttt{maHang} trên \texttt{BienDongKho} với \texttt{DongBan}/\texttt{DongTra}$\rightarrow$\texttt{DongBan}/\texttt{DongNhap}; ném lỗi \texttt{50002} nếu lệch mặt hàng.
+  \item \textbf{Vai trò bảo mật \texttt{pos\_app}:} cấp quyền chạy ứng dụng và đặt \texttt{DENY UPDATE, DELETE ON dbo.BienDongKho TO pos\_app} để cưỡng chế tính bất biến sổ thẻ kho ngay tại SQL Server.
+\end{itemize}\par}
+
+% ============================================================
+\clearpage
+\section{Thiết kế giao diện và biểu mẫu chứng từ}
+
+{\raggedright
+Toàn bộ giao diện \texttt{Pos.Web} chạy thống nhất trong \textbf{01 cửa sổ chính duy nhất} (\texttt{Views/Shared/\_Layout.cshtml}) với thanh điều hướng \textbf{topbar 2 tầng bám sát cây BFD \texttt{F1}--\texttt{F8}}, phông chữ cục bộ (\textit{Plus Jakarta Sans}, \textit{Inter} đóng gói offline không phụ thuộc CDN), định dạng tiền \texttt{\#,\#\#0} và ngày \texttt{dd/MM/yyyy}, cùng chế độ giao diện theo mùa có thể bật/tắt. Các thư mục View phân tách rõ nhóm danh mục (\texttt{dm\_NhomHang}, \texttt{dm\_MatHang}, \texttt{dm\_NhaCungCap}) và nhóm nghiệp vụ (\texttt{nv\_BanHang}, \texttt{nv\_TraHang}, \texttt{nv\_CaBanThuChi}, \texttt{nv\_NhapHang}, \texttt{nv\_KiemKho}, \texttt{nv\_BaoCao}).\par}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.61\textwidth,keepaspectratio]{live_home.png}
+  \caption{Giao diện Trang chủ và thanh điều hướng topbar 2 tầng theo BFD (\texttt{Pos.Web} đang chạy thực tế)}
+  \label{fig:ui-live-home}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.49\textwidth,keepaspectratio]{live_login.png}
+  \caption{Giao diện Đăng nhập hệ thống \texttt{F1.1} (\texttt{Pos.Web} đang chạy thực tế)}
+  \label{fig:ui-live-login}
+\end{figure}
+
+{\fontsize{10.2}{13.2}\selectfont\raggedright
+\textbf{Ghi chú cập nhật ảnh màn hình:} Hai hình trên được chụp trực tiếp từ ứng dụng \texttt{Pos.Web} phiên bản mới nhất chạy trên \texttt{http://localhost:5283}. Các màn hình nghiệp vụ yêu cầu đăng nhập (\texttt{F3} Bán hàng, \texttt{F3.4} Hóa đơn, \texttt{F5} Nhập kho, \texttt{F6} Kiểm kho, \texttt{F8.1} Báo cáo tổng quan cuối ngày) sẽ được chụp bổ sung trực tiếp từ web sau khi đăng nhập tài khoản demo tương ứng.\par}
+
+\vspace{0.2cm}
+{\fontsize{10.5}{13.6}\selectfont\raggedright
+Bên cạnh các màn hình tương tác, hệ thống chuẩn hóa \textbf{05 mẫu biểu chứng từ in} (Hóa đơn bán hàng, Phiếu trả hàng, Phiếu nhập kho, Phiếu kiểm kho, Phiếu bàn giao ca) cùng \textbf{05 báo cáo xuất Excel/PDF} tiếng Việt chuẩn font (\texttt{F8.1}--\texttt{F8.5}, tài liệu mẫu lưu tại \texttt{docs/design/Bieu\_mau\_chung\_tu\_POS.html}), bảo đảm đầy đủ tiêu đề, khoảng ngày, dòng tổng cộng và truy ngược chứng từ gốc.\par}
+
+% --- CHƯƠNG 4: KIỂM THỬ ---
+\chapter{Kiểm thử}
+
+{\raggedright
+Chương này trình bày chiến lược kiểm thử, ma trận truy vết các ca kiểm thử trọng tâm, kết quả thực thi tự động trên mã nguồn và cơ sở dữ liệu SQL Server thật, cùng tổng kết đợt kiểm thử chấp nhận người dùng (UAT) đối với phân hệ Kho. Toàn bộ số liệu trong chương được thu thập trực tiếp từ lần chạy kiểm thử thực tế trên kho mã nguồn bằng \texttt{dotnet test} (xUnit) và \texttt{node --test}.\par}
+
+\section{Chiến lược và ma trận ca kiểm thử}
+
+{\raggedright
+Để bảo đảm cả tính đúng đắn của quy tắc nghiệp vụ lẫn tính toàn vẹn giao dịch xuyên phân hệ Quầy $\leftrightarrow$ Kho, nhóm xây dựng bộ kiểm thử tự động \textbf{04 tầng} chạy độc lập mà không phụ thuộc thao tác thủ công trên trình duyệt:\par}
+
+{\raggedright
+\begin{itemize}[leftmargin=1.0cm, itemsep=2pt, parsep=0pt, topsep=3pt]
+  \item \textbf{Tầng Domain \& Unit Test (\texttt{Pos.Tests}):} kiểm tra thực thể, dịch vụ Quầy, dịch vụ Kho, RBAC và báo cáo theo mẫu \textit{Arrange--Act--Assert} (AAA), sử dụng mock/stub interface (\texttt{IInventoryService}, \texttt{IAuthorizationService}, \texttt{IUnitOfWork}) để cô lập phụ thuộc.
+  \item \textbf{Tầng Pipeline Web (\texttt{AuthenticationPipelineTests}):} kiểm tra middleware xác thực, thu hồi phiên khi đăng xuất, khóa tài khoản hoặc đổi quyền khi phiên đang mở.
+  \item \textbf{Tầng Integration Test trên SQL Server thật (\texttt{[SqlServerFact]}):} chạy trên cơ sở dữ liệu thử nghiệm riêng biệt có đầy đủ \texttt{01\_Schema.sql}, migration \texttt{001--003}, \texttt{04\_CounterRequests.sql} và dữ liệu kiểm thử \texttt{235} bản ghi (\texttt{02\_SeedData.sql}) nhằm xác minh ACID, rollback, chống trùng, khóa chống deadlock và khớp tính tay báo cáo.
+  \item \textbf{Tầng Frontend JavaScript (\texttt{tests/Frontend/*.test.mjs}):} sử dụng trình chạy kiểm thử sẵn có của Node.js để kiểm chứng logic lưu nháp, khôi phục yêu cầu trả hàng sau mất kết nối và xử lý xung đột thiếu tồn.
+\end{itemize}\par}
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp kết quả thực thi toàn bộ 185 ca kiểm thử tự động}
+  \label{tab:tong-hop-test}
+  {\renewcommand{\arraystretch}{1.16}
+  \fontsize{8.5}{10.8}\selectfont
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}
+                                  >{\centering\arraybackslash}p{2.3cm}
+                                  >{\centering\arraybackslash}p{1.6cm}
+                                  >{\centering\arraybackslash}p{1.8cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Nhóm kiểm thử} &
+    \textbf{\color{white}Công cụ} &
+    \textbf{\color{white}Số file} &
+    \textbf{\color{white}Số ca} &
+    \textbf{\color{white}Kết quả \& thời gian} \\
+    \midrule
+    \texttt{Inventory} (Kho, NCC, RBAC) & xUnit (.NET) & 7 & 101 & \textbf{\color{HustTeal}101/101 PASS} \\
+    \rowcolor{HustLightBg}
+    \texttt{Counter} (Bán, Trả, Ca, Quỹ) & xUnit (.NET) & 6 & 45 & \textbf{\color{HustTeal}45/45 PASS} \\
+    \texttt{Domain} (Thực thể chứng từ) & xUnit (.NET) & 1 & 8 & \textbf{\color{HustTeal}8/8 PASS} \\
+    \rowcolor{HustLightBg}
+    \texttt{Web} (Pipeline xác thực) & xUnit (.NET) & 1 & 3 & \textbf{\color{HustTeal}3/3 PASS} \\
+    \texttt{SqlIntegration} (SQL thật) & xUnit + SQL & 2 & 20 & \textbf{\color{HustTeal}20/20 PASS} \\
+    \midrule
+    \rowcolor{HustLightBg}
+    \textbf{Cộng \texttt{Pos.Tests}} & \textbf{dotnet test} & \textbf{17} & \textbf{177} & \textbf{\color{HustTeal}177/177 PASS} (18,82\,s; 0 cảnh báo) \\
+    \texttt{Frontend} (JS trình duyệt) & Node.js test & 3 & 8 & \textbf{\color{HustTeal}8/8 PASS} (278,32\,ms) \\
+    \midrule
+    \rowcolor{HustLightBg}
+    \textbf{Tổng cộng toàn bộ} & \textbf{Đa tầng} & \textbf{20} & \textbf{185} & \textbf{\color{HustTeal}185/185 PASS (100\%)} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    font=\fontsize{8.2}{10}\selectfont,
+    axis/.style={draw=HustMuted, line width=0.7pt},
+    grid/.style={draw=HustRule, dashed, line width=0.45pt},
+    lbl/.style={font=\fontsize{8.0}{9.5}\selectfont, color=HustNavy},
+    val/.style={font=\fontsize{8.0}{9.5}\selectfont\bfseries, color=HustNavy}
+  ]
+    % Y-axis gridlines (scale: 100 cases = 3.2cm => 1 case = 0.032cm)
+    \foreach \y/\t in {0/0, 25/25, 50/50, 75/75, 100/100} {
+      \draw[grid] (0, {\y*0.032}) -- (12.6, {\y*0.032});
+      \node[anchor=east, color=HustMuted, font=\fontsize{7.5}{9}\selectfont] at (-0.15, {\y*0.032}) {\t};
+    }
+    \draw[axis] (0,0) -- (12.6,0);
+    \draw[axis] (0,0) -- (0,3.55);
+
+    % Bars: Inventory=101, Counter=45, SqlIntegration=20, Domain=8, Frontend=8, Web=3
+    \fill[HustTeal] (0.6,0) rectangle (1.9,3.232);
+    \node[val] at (1.25,3.43) {101};
+    \node[lbl, anchor=north] at (1.25,-0.12) {\texttt{Inventory}};
+
+    \fill[HustNavy] (2.65,0) rectangle (3.95,1.440);
+    \node[val] at (3.30,1.64) {45};
+    \node[lbl, anchor=north] at (3.30,-0.12) {\texttt{Counter}};
+
+    \fill[HustCrimson!85] (4.70,0) rectangle (6.00,0.640);
+    \node[val] at (5.35,0.84) {20};
+    \node[lbl, anchor=north] at (5.35,-0.12) {\texttt{SqlInteg.}};
+
+    \fill[HustTeal!70] (6.75,0) rectangle (8.05,0.256);
+    \node[val] at (7.40,0.46) {8};
+    \node[lbl, anchor=north] at (7.40,-0.12) {\texttt{Domain}};
+
+    \fill[HustNavy!65] (8.80,0) rectangle (10.10,0.256);
+    \node[val] at (9.45,0.46) {8};
+    \node[lbl, anchor=north] at (9.45,-0.12) {\texttt{Frontend}};
+
+    \fill[HustMuted!80] (10.85,0) rectangle (12.15,0.096);
+    \node[val] at (11.50,0.30) {3};
+    \node[lbl, anchor=north] at (11.50,-0.12) {\texttt{Web}};
+
+    \node[rotate=90, color=HustMuted, font=\fontsize{7.8}{9.5}\selectfont] at (-0.85,1.75) {Số ca kiểm thử};
+  \end{tikzpicture}
+  \caption{Phân bố 185 ca kiểm thử tự động theo sáu nhóm (tất cả đạt trạng thái PASS)}
+  \label{fig:phan-bo-test}
+\end{figure}
+
+{\raggedright
+Bảng~\ref{tab:truy-vet-tc} đối chiếu trực tiếp năm kịch bản kiểm chứng trọng tâm đã thiết kế ở Chương~2 (Bảng~\ref{tab:5-tc-du-kien}) với các hàm kiểm thử thực tế đã cài đặt và chạy thành công.\par}
+
+\begin{table}[H]
+  \centering
+  \caption{Truy vết 05 kịch bản trọng tâm từ Chương~2 sang hàm kiểm thử thực tế}
+  \label{tab:truy-vet-tc}
+  {\renewcommand{\arraystretch}{1.15}
+  \fontsize{7.9}{10.0}\selectfont
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.6cm}
+                                  >{\raggedright\arraybackslash}p{3.0cm}
+                                  >{\raggedright\arraybackslash}X
+                                  >{\centering\arraybackslash}p{1.5cm}@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Mã TC} &
+    \textbf{\color{white}Kịch bản kiểm chứng} &
+    \textbf{\color{white}Hàm kiểm thử đại diện trong \texttt{tests/Pos.Tests}} &
+    \textbf{\color{white}Kết quả} \\
+    \midrule
+    \texttt{TC-IT-01} & Giao dịch hợp lệ xuyên Quầy $\leftrightarrow$ Kho & \texttt{SqlServerWorkflowTests.\allowbreak XacNhanBan\_GhiHoaDonThanhToanVaXuatKho}; \texttt{SaleServiceTests.\allowbreak XacNhanBan\_GhiXuatSauLuuVaCommitSauKho} & \textbf{\color{HustTeal}PASS} \\
+    \rowcolor{HustLightBg}
+    \texttt{TC-UT-02} & Đủ quyền nhưng sai trạng thái / vượt giới hạn & \texttt{ReturnServiceTests.\allowbreak XacNhanTra\_VuotSoLuongConLaiBiChan}; \texttt{ChungTuRegressionTests.\allowbreak GuiDuyet\_ChanDongLechChuaGiaiTrinh} & \textbf{\color{HustTeal}PASS} \\
+    \texttt{TC-IT-03} & Thiếu quyền gọi trực tiếp tầng Service & \texttt{SaleServiceTests.\allowbreak XacNhanBan\_ThieuQuyenKhongMoGiaoDich}; \texttt{SqlServerWorkflowTests.\allowbreak PhanQuyen\_ThuNganNhanVienKhoVaQuanLy\_DungPhamVi} & \textbf{\color{HustTeal}PASS} \\
+    \rowcolor{HustLightBg}
+    \texttt{TC-IT-04} & Lỗi thiếu tồn giữa giao dịch $\rightarrow$ Rollback sạch & \texttt{SqlServerWorkflowTests.\allowbreak TC\_IT\_04\_ThieuTonGiuNguyenHoaDonThanhToanVaTheKho}; \texttt{SaleServiceTests.\allowbreak XacNhanBan\_ThieuTonRollbackVaGiuNgoaiLeGoc} & \textbf{\color{HustTeal}PASS} \\
+    \texttt{TC-IT-05} & Gửi lại cùng khóa yêu cầu (Idempotency) & \texttt{SqlServerWorkflowTests.\allowbreak XacNhanBan\_GuiLaiQuaPhamViMoi\_ChiGhiMotLan}; \texttt{GhiVaXacNhanTra\_GuiLaiChiHoanTienVaNhapLaiMotLan} & \textbf{\color{HustTeal}PASS} \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\section{Kiểm thử đơn vị (Unit Test)}
+
+{\raggedright
+Bộ kiểm thử đơn vị và hồi quy tầng miền/pipeline gồm \textbf{157 ca} (\texttt{101 [Fact]} và \texttt{24 [Theory]} sinh \texttt{56 [InlineData]}), chạy hoàn toàn trên bộ nhớ không cần mở kết nối SQL Server. Mọi bài kiểm thử tuân thủ cấu trúc AAA và ưu tiên kiểm tra biên nghiệp vụ, ngoại lệ có kiểu (\texttt{UnauthorizedActionException}, \texttt{InvalidStateTransitionException}, \texttt{InsufficientStockException}) và thứ tự khóa tăng dần chống deadlock. Bảng~\ref{tab:unit-test-detail} tóm tắt phạm vi và các ca tiêu biểu theo từng tệp.\par}
+
+\begin{table}[H]
+  \centering
+  \caption{Phân bố và các ca kiểm thử đơn vị / hồi quy / pipeline tiêu biểu (157/157 PASS)}
+  \label{tab:unit-test-detail}
+  {\renewcommand{\arraystretch}{1.13}
+  \fontsize{7.7}{9.7}\selectfont
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.95cm}
+                                  >{\centering\arraybackslash}p{0.95cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Tệp kiểm thử} &
+    \textbf{\color{white}Số ca} &
+    \textbf{\color{white}Nội dung trọng tâm được kiểm chứng} \\
+    \midrule
+    \texttt{Domain/\allowbreak ChungTuRegressionTests.cs} & 8 & Bảo toàn tồn sổ khi ghi đếm, phân biệt \texttt{0} với \texttt{NULL}, chặn gửi duyệt khi dòng lệch chưa giải trình, băm phiên bản kiểm không phụ thuộc thứ tự dòng. \\
+    \rowcolor{HustLightBg}
+    \texttt{Counter/\allowbreak SaleServiceTests.cs} & 7 & Xác nhận bán gọi Kho trước Commit, thiếu tồn rollback và ném lại ngoại lệ gốc, thiếu quyền không mở transaction, chặn hủy hóa đơn đã có trả hiệu lực. \\
+    \texttt{Counter/\allowbreak SaleLockOrderTests.cs} & 1 & Giỏ hàng đảo thứ tự vẫn gọi khóa mặt hàng theo thứ tự mã tăng dần trước khi ghi chứng từ và thẻ kho. \\
+    \rowcolor{HustLightBg}
+    \texttt{Counter/\allowbreak ReturnServiceTests.cs} & 6 & Nhận trả nhập lại một phần dòng hàng, chặn vượt số lượng còn lại, chặn xóa nháp phiếu đã xác nhận, rollback khi Kho báo lỗi. \\
+    \texttt{Counter/\allowbreak ShiftCashServiceTests.cs} & 3 & Mỗi thu ngân chỉ mở tối đa 01 ca, đóng ca tính đủ giao dịch và chi NCC từ két, chỉ chấp nhận gửi lại cùng số tiền thực đếm. \\
+    \rowcolor{HustLightBg}
+    \texttt{Counter/\allowbreak CounterReportTests.cs} & 6 & Kiểm tra tính toán và lọc dữ liệu cho các báo cáo doanh thu bán/trả và tổng hợp lệch ca. \\
+    \texttt{Counter/\allowbreak CounterReviewTests.cs} & 22 & Rà soát quyền thu/chi ca khác chỉ cho Quản lý, chặn ghi đè chứng từ đã hạch toán (\texttt{TT-1}/\texttt{KH-1}), chặn hủy trước giờ mở ca đảo, bảo toàn ngày lập khi sửa nháp trả. \\
+    \rowcolor{HustLightBg}
+    \texttt{Inventory/\allowbreak AuthServiceTests.cs} & 11 & Chuẩn hóa tên đăng nhập, khóa tài khoản không cấp danh tính, đổi mật khẩu làm mất hiệu lực dấu xác thực cũ, rollback khi khóa Quản lý cuối cùng. \\
+    \texttt{Inventory/\allowbreak CatalogServiceTests.cs} & 8 & Kiểm soát mã quá dài, danh mục bán chỉ trả hàng/nhóm đang hoạt động, chặn ngừng nhóm khi còn hàng hoạt động, cấm đổi ĐVT đã sử dụng. \\
+    \rowcolor{HustLightBg}
+    \texttt{Inventory/\allowbreak InventoryLedgerServiceTests.cs} & 17 & Yêu cầu transaction khi khóa trước bán, cộng gộp dòng trùng mã trước khi trừ tồn, chống ghi lùi trước lần nhập đã commit, chặn cùng mili-giây với mốc chụp tồn chưa đếm. \\
+    \texttt{Inventory/\allowbreak PurchaseServiceTests.cs} & 27 & Kiểm tra kép vai trò + mã quyền trước giao dịch, chặn tài khoản bị khóa, giới hạn tra cứu ca chi cho Quản lý, kiểm chứng ràng buộc thanh toán công nợ NCC. \\
+    \rowcolor{HustLightBg}
+    \texttt{Inventory/\allowbreak StocktakeServiceTests.cs} & 22 & Chụp tồn sau khi khóa theo mốc thời gian nhất quán, ghi đếm từng phần, từ chối phiếu sai trạng thái mà không ghi số đếm, duyệt điều chỉnh đúng chênh lệch. \\
+    \texttt{Inventory/\allowbreak InventoryReportTests.cs} & 13 & Kiểm chứng thuật toán tổng hợp xuất--nhập--tồn, nhập và công nợ nhà cung cấp, truy vết chứng từ nguồn. \\
+    \rowcolor{HustLightBg}
+    \texttt{Inventory/\allowbreak PurchaseRequestTests.cs} & 3 & Kiểm tra đóng gói và kiểm soát hợp lệ dữ liệu yêu cầu nhập hàng. \\
+    \texttt{Web/\allowbreak AuthenticationPipelineTests.cs} & 3 & Đăng xuất phiên A từ chối cookie cũ nhưng giữ phiên B độc lập; phân biệt HTTP \texttt{403} (thu quyền) với chuyển hướng đăng nhập (khóa tài khoản) ngay khi phiên đang mở. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\section{Kiểm thử tích hợp và giao dịch (Integration Test)}
+
+\subsection{Kiểm thử tích hợp trên SQL Server thật (\texttt{20/20 PASS})}
+
+{\raggedright
+Hai tệp \texttt{SqlServerWorkflowTests.cs} (\textbf{12 ca}) và \texttt{SqlFixRegressionTests.cs} (\textbf{8 ca}) chạy trực tiếp trên SQL Server thật qua thuộc tính \texttt{[SqlServerFact]}. Mỗi ca xác minh tương tác đầy đủ giữa \texttt{SqlUnitOfWork}, các repository SQL, ràng buộc \texttt{CHECK}, trigger \texttt{TR\_BienDongKho\_KiemHangNguon}, chỉ mục lọc và giao dịch ACID đồng thời (Bảng~\ref{tab:sql-it-detail}).\par}
+
+\begin{table}[H]
+  \centering
+  \caption{Toàn bộ 20 ca kiểm thử tích hợp trên SQL Server thật (20/20 PASS)}
+  \label{tab:sql-it-detail}
+  {\renewcommand{\arraystretch}{1.12}
+  \fontsize{7.3}{9.3}\selectfont
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.85cm}
+                                  >{\raggedright\arraybackslash}p{6.95cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Tệp kiểm thử} &
+    \textbf{\color{white}Tên ca kiểm thử (\texttt{[SqlServerFact]})} &
+    \textbf{\color{white}Mục tiêu xác minh chính} \\
+    \midrule
+    \texttt{SqlServerWorkflowTests} & \texttt{DuLieuMau\_\allowbreak CoDu235BanGhiVaBangKyThuatRong} & Kiểm tra CSDL test khởi tạo đủ 235 bản ghi mẫu, bảng kỹ thuật rỗng. \\
+    \rowcolor{HustLightBg}
+    \texttt{SqlServerWorkflowTests} & \texttt{XacNhanBan\_\allowbreak GhiHoaDonThanhToanVaXuatKho} & Lưu đồng bộ hóa đơn, thanh toán và \texttt{BienDongKho} âm (\texttt{TC-IT-01}). \\
+    \texttt{SqlServerWorkflowTests} & \texttt{TC\_IT\_04\_\allowbreak ThieuTonGiuNguyenHoaDonThanhToanVaTheKho} & Thiếu tồn mặt hàng $\rightarrow$ rollback sạch cả hóa đơn, thanh toán và thẻ kho. \\
+    \rowcolor{HustLightBg}
+    \texttt{SqlServerWorkflowTests} & \texttt{GhiVaXacNhanBan\_\allowbreak ThieuTonKhongTaoHoaDon\allowbreak ThanhToanHoacKhoaYeuCau} & Lỗi nghiệp vụ không ghi rác cả bảng kỹ thuật \texttt{YeuCauGhiQuay}. \\
+    \texttt{SqlServerWorkflowTests} & \texttt{XacNhanBan\_\allowbreak GuiLaiQuaPhamViMoi\_ChiGhiMotLan} & Gửi lại yêu cầu qua scope DI mới trả đúng kết quả cũ, chỉ ghi 1 lần (\texttt{TC-IT-05}). \\
+    \rowcolor{HustLightBg}
+    \texttt{SqlServerWorkflowTests} & \texttt{GhiVaXacNhanTra\_\allowbreak GuiLaiChiHoanTienVaNhapLaiMotLan} & Chống trùng hoàn tiền và nhập lại kho khi gửi lại phiếu trả hàng. \\
+    \texttt{SqlServerWorkflowTests} & \texttt{XacNhanNhap\_\allowbreak GhiPhieuNhapVaTangTonKho} & Xác nhận nhập ghi \texttt{BienDongKho} dương và cập nhật tồn tức thì. \\
+    \rowcolor{HustLightBg}
+    \texttt{SqlServerWorkflowTests} & \texttt{ChiNhaCungCapTuKet\_\allowbreak DuocTruKhiDongCa} & Khoản chi NCC từ \texttt{KetCa} trừ đúng vào tiền dự kiến khi chốt ca. \\
+    \texttt{SqlServerWorkflowTests} & \texttt{PhanQuyen\_\allowbreak ThuNganNhanVienKhoVaQuanLy\_DungPhamVi} & Xác thực phạm vi quyền 3 vai trò thực tế trên bảng \texttt{QuyenVaiTro}. \\
+    \rowcolor{HustLightBg}
+    \texttt{SqlServerWorkflowTests} & \texttt{F8\_2\_\allowbreak BanTraThangMuoi\_KhopTinhTay} & Đối chiếu báo cáo Bán--Trả tháng 10 khớp số liệu tính tay độc lập. \\
+    \texttt{SqlServerWorkflowTests} & \texttt{F8\_3\_\allowbreak XuatNhapTonThangMuoi\_KhopTinhTay} & Đối chiếu báo cáo Xuất--Nhập--Tồn tháng 10 khớp số liệu tính tay. \\
+    \rowcolor{HustLightBg}
+    \texttt{SqlServerWorkflowTests} & \texttt{F8\_5\_\allowbreak NhapCongNoThangMuoi\_KhopTinhTay\allowbreak VaTruyVetChungTu} & Đối chiếu báo cáo Nhập--Công nợ NCC tháng 10 và truy vết chứng từ gốc. \\
+    \midrule
+    \texttt{SqlFixRegressionTests} & \texttt{HaiThuNganTranhTon\_\allowbreak CungHangVaGioNguoc\_MoiLoaiBaLuot} & Hai thu ngân tranh tồn cùng hàng và giỏ ngược thứ tự (3 lượt/loại): đúng 1 người thành công, không deadlock. \\
+    \rowcolor{HustLightBg}
+    \texttt{SqlFixRegressionTests} & \texttt{HaiGioKhacMatHang\_\allowbreak KhongScanDongBanCuaGiaoDichKhac\_BaLuot} & Hai giỏ khác mặt hàng không khóa chéo \texttt{DongBan} của nhau (3 lượt). \\
+    \texttt{SqlFixRegressionTests} & \texttt{DocNguonHoaDon\_\allowbreak KhongChoDongBanCuaHoaDonKhacDangBiKhoa} & Đọc nguồn hóa đơn không bị chặn bởi khóa \texttt{DongBan} hóa đơn khác. \\
+    \rowcolor{HustLightBg}
+    \texttt{SqlFixRegressionTests} & \texttt{NhapGuiDongThoiBaLuot\_\allowbreak CungMaMotPhieu\_\allowbreak NoiDungDoiXungDot\_\allowbreak XacNhanMotLan} & Gửi đồng thời 3 lượt cùng khóa chỉ tạo 1 phiếu; đổi nội dung báo xung đột. \\
+    \texttt{SqlFixRegressionTests} & \texttt{NhapLoiGhiKetQua\_\allowbreak RollbackPhieuVaKhoa\_ChoGuiLai} & Lỗi ghi kết quả idempotency rollback cả phiếu lẫn khóa để cho gửi lại. \\
+    \rowcolor{HustLightBg}
+    \texttt{SqlFixRegressionTests} & \texttt{PhanTrang46HoaDonTrungGio\_\allowbreak 20\_20\_6\_\allowbreak KhongTrungVaXuLyTrangNgoaiPhamVi} & Phân trang ổn định 46 hóa đơn trùng giờ (\texttt{20--20--6}), không lặp/sót dòng. \\
+    \texttt{SqlFixRegressionTests} & \texttt{SessionSql\_\allowbreak ThuHoiRiengVaHetHan\_\allowbreak MigrationChayLaiGiuDuLieu} & Thu hồi từng phiên, kiểm hết hạn và chạy lại migration \texttt{003} không mất dữ liệu. \\
+    \rowcolor{HustLightBg}
+    \texttt{SqlFixRegressionTests} & \texttt{TruyVanGiaNhapGanNhatVaTonKhoTatCa\_\allowbreak TraDungTheoPhieuDaXacNhan} & Kiểm chứng hồi quy 2 truy vấn đọc mới sau UAT (bỏ qua nháp, khớp \texttt{LayTonHienHanhAsync}). \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\clearpage
+\subsection{Kiểm thử giao diện JavaScript (\texttt{8/8 PASS})}
+
+{\fontsize{10.5}{13.5}\selectfont\raggedright
+Ba tệp trong \texttt{tests/Frontend/} kiểm chứng hành vi phía trình duyệt tại các tình huống nhạy cảm về mất mạng, làm mới trang và thông báo lỗi nghiệp vụ (chạy bằng \texttt{node --test tests/Frontend/*.test.mjs}, hoàn tất trong \texttt{278,32\,ms}):\par}
+
+\begin{table}[H]
+  \centering
+  \caption{Kết quả kiểm thử tự động các mô-đun JavaScript phía trình duyệt (8/8 PASS)}
+  \label{tab:fe-test-detail}
+  {\renewcommand{\arraystretch}{1.05}
+  \fontsize{7.7}{9.5}\selectfont
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}
+                                  >{\centering\arraybackslash}p{1.2cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Tệp kiểm thử} &
+    \textbf{\color{white}Số ca} &
+    \textbf{\color{white}Hành vi giao diện đã được xác minh} \\
+    \midrule
+    \texttt{return-recovery.test.mjs} & 6 & Lưu nguyên yêu cầu trả hàng trước khi gọi \texttt{fetch}; cho phép gửi lại khi mất phản hồi hoặc lỗi phân quyền; không hiển thị ảnh chụp của tài khoản khác; bộ nhớ hỏng hoặc bị chặn không làm tê liệt tra cứu hóa đơn. \\
+    \rowcolor{HustLightBg}
+    \texttt{sales-draft.test.mjs} & 1 & Thu ngân có thể lưu nháp hóa đơn tiền mặt trước khi nhập tiền khách đưa, nhưng bắt buộc nhập đủ tiền khách đưa mới cho phép xác nhận bán. \\
+    \texttt{sales-stock-conflict.test.mjs} & 1 & Lỗi thiếu tồn được xử lý đúng là lỗi nghiệp vụ: hiển thị thông báo rõ ràng và mở khóa nút xác nhận mà không rơi vào trạng thái chờ gửi lại (retry). \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+\section{Kiểm thử chấp nhận người dùng (UAT) và tổng kết}
+
+{\fontsize{10.5}{13.5}\selectfont\raggedright
+Sau khi hoàn thành toàn bộ chức năng, nhóm tiến hành lượt kiểm thử chấp nhận người dùng (UAT) đóng vai \textbf{Nhân viên kho (\texttt{NhanVienKho})} trên hệ thống vận hành thực tế để đánh giá tính thuận tiện thao tác. Các phản hồi phát sinh đều được khắc phục ở tầng trình bày (\texttt{Pos.Web}) cùng \texttt{02} truy vấn đọc gộp ở tầng hạ tầng mà \textbf{không thay đổi schema SQL, 21 entity hay hợp đồng \texttt{Pos.Contracts}} (Bảng~\ref{tab:uat-fixes}).\par}
+
+\begin{table}[H]
+  \centering
+  \caption{Tổng hợp các cải tiến sau kiểm thử UAT phân hệ Kho}
+  \label{tab:uat-fixes}
+  {\renewcommand{\arraystretch}{1.05}
+  \fontsize{7.7}{9.5}\selectfont
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+                                  >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \rowcolor{HustNavy}
+    \textbf{\color{white}Phân hệ / Tầng} &
+    \textbf{\color{white}Cải tiến đã đồng bộ sau UAT} \\
+    \midrule
+    \texttt{Pos.Infrastructure} & Bổ sung \texttt{LayGiaNhapGanNhatAsync} và \texttt{LayTonHienHanhTatCaAsync} truy vấn 1 lượt (tránh N+1 query) phục vụ gợi ý trên \texttt{F2.2}, \texttt{F5.1} và \texttt{F6.2}; kèm ca kiểm thử hồi quy SQL thật. \\
+    \rowcolor{HustLightBg}
+    \texttt{F5} (Nhập hàng) & Tự gợi ý giá nhập gần nhất; cảnh báo giá nhập lớn hơn giá bán hiện hành, giá bằng 0\,₫ hoặc trùng mặt hàng; chọn nhanh hạn thanh toán (\texttt{+7/+15/+30} ngày), chặn hạn ở quá khứ; xác nhận trước khi chốt/hủy và hiển thị họ tên thật người lập. \\
+    \texttt{F6} (Kiểm kho) & Tìm kiếm, lọc nhóm và chọn hàng loạt khi lập phiếu; tính chênh lệch thời gian thực; hỗ trợ nút \textit{Khớp tồn} / \textit{Điền khớp các dòng trống}; nổi viền nhắc ô \textit{Giải trình}; bộ lọc Sổ kiểm kho và banner giải thích ở trạng thái \texttt{ChoDuyet}. \\
+    \rowcolor{HustLightBg}
+    \texttt{F2} \& Trang chủ & Bổ sung cột \textit{Tồn kho} và liên kết nhanh \textit{Thẻ kho} ở \texttt{F2.2}; khóa trực quan các thẻ phân hệ Quầy trên Trang chủ và điều hướng thẻ \texttt{F8} đúng tới \texttt{/BaoCao/XuatNhapTon} cho vai trò Kho. \\
+    \bottomrule
+  \end{tabularx}}
+\end{table}
+
+{\raggedright
+\noindent\textbf{Đánh giá tổng kết:}
+\begin{itemize}[leftmargin=1.0cm, itemsep=2pt, parsep=0pt, topsep=2pt]
+  \item \textbf{Kết quả đạt được:} Hệ thống vượt qua toàn bộ \textbf{185/185 ca kiểm thử tự động} (\texttt{177/177} ca xUnit/SQL Server và \texttt{8/8} ca Frontend JS), kiểm chứng đầy đủ 05 kịch bản trọng tâm \texttt{TC-IT-01}--\texttt{TC-IT-05}, bảo vệ tính nguyên tử giao dịch xuyên Quầy $\leftrightarrow$ Kho, chống tranh chấp tồn đồng thời và khớp số liệu tính tay cho các báo cáo nghiệp vụ.
+  \item \textbf{Hạn chế và hướng hoàn thiện:} Trong phạm vi đồ án, nhóm chưa thực hiện kiểm thử tải cao quy mô lớn nhiều cửa hàng đồng thời; một số màn hình sau đăng nhập ở mục~3.5 sẽ được bổ sung ảnh chụp trực tiếp từ ứng dụng ngay khi cập nhật phiên tài khoản demo. Ngoài ra, có thể mở rộng thêm kiểm thử E2E tự động trên trình duyệt thật (Playwright/Selenium) để bao phủ luồng nhấn nút liên tục từ giao diện xuống CSDL.
+\end{itemize}\par}
+
+\end{document}

@@ -304,7 +304,7 @@
   \texttt{3.1} & Khảo sát, BFD và truy vết UC & Khảo sát 4W+1H, 6 biểu mẫu thực tế (Chương~1), truy vết hai chiều BFD $\leftrightarrow$ màn hình/Service. & \textbf{10} \\
   \texttt{3.2} & ERD và mô hình miền & 1 ERD thống nhất (3 quan hệ N--N có thuộc tính lịch sử), 21 thực thể nghiệp vụ khớp 100\% thực thể miền \texttt{Pos.Domain} (Mục~2.3). & \textbf{10} \\
   \texttt{3.3} & Quy tắc nghiệp vụ và phân quyền & 12 quy tắc (\texttt{QT01--QT12}, 6 quy tắc liên phân hệ), ma trận RBAC 40 mã quyền kiểm tại Service (Mục~2.4). & \textbf{10} \\
-  \texttt{4.1} & UML tổng và thiết kế CSDL & 44 lớp/interface đủ 6 quan hệ UML (Bảng~\ref{tab:6-quan-he-uml}, \texttt{So\_do\_lop\_UML\_POS.html}), 23 bảng vật lý và 39 FK (\texttt{ON DELETE NO ACTION}, Mục~3.4). & \textbf{10} \\
+  \texttt{4.1} & UML tổng và thiết kế CSDL & Sơ đồ UML tổng 26 lớp (Hình~\ref{fig:uml-tong-the}), 44 lớp/interface đủ 6 quan hệ UML (Bảng~\ref{tab:6-quan-he-uml}), 23 bảng vật lý và 39 FK (\texttt{ON DELETE NO ACTION}, Mục~3.4). & \textbf{10} \\
   \texttt{4.2} & Sơ đồ hành vi và debugger & 46 sơ đồ Sequence/State khớp mã nguồn và ngăn xếp lời gọi hàm khi gỡ lỗi; 4 sơ đồ hành vi trực tiếp trong báo cáo (Mục~3.3, Hình~\ref{fig:seq-ban-hang}--\ref{fig:state-hd-pk}, Bảng~\ref{tab:state-summary}). & \textbf{10} \\
   \texttt{4.3} & Kiến trúc phân tầng & Package Diagram 4 tầng không chu trình (DAG), tách hoàn toàn \texttt{Pos.Counter} và \texttt{Pos.Inventory} (Mục~3.1, Hình~\ref{fig:package-diagram}). & \textbf{10} \\
   \texttt{4.4} & Đóng gói và đa hình (LSP) & Bất biến tại constructor/\texttt{private set}, 3 nhánh đa hình thỏa LSP không dùng \texttt{is}/\texttt{as} (\texttt{ChungTuNghiepVu}, Mục~3.2.1, Hình~\ref{fig:lsp-chungtu}). & \textbf{10} \\
@@ -1643,7 +1643,6 @@ Hệ thống thiết kế 3 nhánh kế thừa/đa hình thỏa nguyên lý thay
       \textit{<<abstract -- Pos.Domain>>}\\[-1pt]
       \textbf{\textit{ChungTuNghiepVu}}\\[3pt]
       \rule{6.8cm}{0.4pt}\\[3pt]
-      \texttt{+ MaChungTu, MaNguoiLap, LucLap}\\
       \texttt{+ TinhGiaTriAnhHuong(): decimal*}\\
       \texttt{+ CoTheHuy(): bool* \quad + TaoTomTatHienThi(): string*}
     };
@@ -1717,8 +1716,8 @@ Không tính Repository và MVC, hệ thống cài đặt 4 mẫu thiết kế G
     \texttt{BienDongKhoCreator} và 6 creator (\texttt{XuatBan}, \texttt{DaoXuatBan}, \texttt{NhapTra}, \texttt{NhapKho}, \texttt{DaoNhapKho}, \texttt{DieuChinhKiemKho}) &
     Bảo đảm đúng dấu, đúng 1 FK nguồn và chuẩn \texttt{khoaSuKien}. Thêm sự kiện mới chỉ cần viết lớp creator dẫn xuất. \\
     \textbf{Decorator} & Cấu trúc & TV2 + TV1\newline (\texttt{QT07, F3–F6}) &
-    \texttt{IInventoryService}, \texttt{InventoryServiceDecoratorBase}, \texttt{AuditingInventoryServiceDecorator}, \texttt{InventoryLedgerService} &
-    Bọc ghi vết kiểm toán quanh dịch vụ ghi thẻ kho mà không trộn logic hạ tầng vào lõi nghiệp vụ hay sửa hợp đồng. \\
+    \texttt{IInventoryService}, \texttt{InventoryServiceDecoratorBase}, \texttt{AuthorizedInventoryServiceDecorator}, \texttt{AuditingInventoryServiceDecorator}, \texttt{InventoryLedgerService} &
+    Bọc kiểm quyền biên phân hệ và ghi vết kiểm toán quanh dịch vụ ghi thẻ kho mà không trộn logic hạ tầng vào lõi nghiệp vụ hay sửa hợp đồng. \\
     \bottomrule
   \end{tabularx}}
 \end{table}
@@ -1732,8 +1731,8 @@ Không tính Repository và MVC, hệ thống cài đặt 4 mẫu thiết kế G
   ]
     \node[blk, fill=white, draw=black, text width=2.35cm] (n1)
       {\textbf{Sale / Return}\\(\texttt{Pos.Counter})};
-    \node[blk, right=0.45cm of n1, draw=black, text width=2.65cm] (n2)
-      {\textbf{AuditingDecorator}\\(Mẫu Decorator)};
+    \node[blk, right=0.45cm of n1, draw=black, text width=2.75cm] (n2)
+      {\textbf{Auditing / Authorized}\\(Chuỗi Decorator)};
     \node[blk, right=0.45cm of n2, text width=2.60cm] (n3)
       {\textbf{InventoryLedger}\\(ConcreteComponent)};
     \node[blk, right=0.45cm of n3, fill=white, text width=2.55cm] (n4)
@@ -1795,7 +1794,14 @@ Bảng~\ref{tab:6-quan-he-uml} đối chiếu đầy đủ 6 loại quan hệ ch
 
 \noindent\textbf{Phân biệt Kết tập, Hợp thành và chính sách bảo toàn dữ liệu khi xóa:} Với quan hệ hợp thành (\texttt{HoaDon}--\texttt{DongBan}), dòng hàng chỉ tồn tại gắn liền với hóa đơn; nếu hủy chứng từ ở trạng thái \texttt{DaXacNhan}, hệ thống không xóa dòng mà chuyển trạng thái sang \texttt{DaHuy} và ghi dòng đảo mới trên \texttt{BienDongKho}. Ngược lại, với quan hệ kết tập qua biên phân hệ (\texttt{NhomHang}--\texttt{MatHang}, \texttt{NhaCungCap}--\texttt{PhieuNhap}, \texttt{TaiKhoan}--\texttt{HoaDon}), việc xóa cứng bản ghi cha sẽ bị chặn bởi ràng buộc khóa ngoại \texttt{ON DELETE NO ACTION}, buộc người quản lý thực hiện ngừng hoạt động (\texttt{NgungBan}/\texttt{BiKhoa}/\texttt{hoatDong=0}) để mọi báo cáo và chứng từ cũ vẫn truy vết nguyên vẹn.
 
-Hình~\ref{fig:uml-entities} và Hình~\ref{fig:uml-gof} trực quan hóa hai cụm sơ đồ lớp UML cốt lõi trong mã nguồn: cụm thực thể miền gắn với các quan hệ kế thừa, hợp thành và kết tập, cùng cụm bốn mẫu thiết kế GoF thể hiện rõ quan hệ hiện thực interface và phụ thuộc xuyên phân hệ.
+Hình~\ref{fig:uml-tong-the} trình bày sơ đồ lớp UML tổng thể gồm 26 lớp thực chất kết nối xuyên suốt hai phân hệ Quầy và Kho cùng đủ 6 loại quan hệ chuẩn UML (xuất đồng bộ từ tệp thiết kế tương tác \texttt{So\_do\_lop\_UML\_POS.html}). Tiếp đó, Hình~\ref{fig:uml-entities} và Hình~\ref{fig:uml-gof} phóng to chi tiết thuộc tính, phương thức và quan hệ của hai cụm cốt lõi: cụm thực thể miền bảo vệ bất biến và cụm bốn mẫu thiết kế GoF đối chiếu 100\% với mã nguồn C\#.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,keepaspectratio]{uml_tong_the_26_lop.png}
+  \caption{Sơ đồ lớp UML tổng thể hệ thống gồm 26 lớp thực chất và đầy đủ 6 loại quan hệ chuẩn UML}
+  \label{fig:uml-tong-the}
+\end{figure}
 
 \begin{figure}[htbp]
   \centering
@@ -1806,44 +1812,44 @@ Hình~\ref{fig:uml-entities} và Hình~\ref{fig:uml-gof} trực quan hóa hai c�
     assoc/.style={-{Stealth[length=1.8mm]}, semithick, color=black},
     inh/.style={-{Triangle[open, length=2.6mm, width=2.2mm]}, semithick, color=black}
   ]
-    \node[cls, minimum width=4.6cm] (ct) at (5.5, 4.4) {
+    \node[cls, minimum width=5.2cm] (ct) at (5.5, 4.4) {
       \textit{<<abstract>>} \textbf{\textit{ChungTuNghiepVu}}\\
-      \rule{4.3cm}{0.3pt}\\
-      \texttt{+ MaChungTu, MaNguoiLap, LucLap}\\
+      \rule{4.9cm}{0.3pt}\\
       \texttt{+ TinhGiaTriAnhHuong(): decimal*}\\
-      \texttt{+ CoTheHuy(): bool*}
+      \texttt{+ CoTheHuy(): bool*}\\
+      \texttt{+ TaoTomTatHienThi(): string*}
     };
 
-    \node[cls, minimum width=3.55cm] (ca) at (0, 1.85) {
+    \node[cls, minimum width=3.85cm] (ca) at (-0.15, 1.85) {
       \textbf{CaBan}\\
-      \rule{3.25cm}{0.3pt}\\
+      \rule{3.55cm}{0.3pt}\\
       \texttt{+ MaCa, MaNguoiMo}\\
       \texttt{+ TienMatDauCa}\\
       \texttt{+ TrangThai}\\
-      \rule{3.25cm}{0.3pt}\\
-      \texttt{+ DongCa(duKien, thuc)}
+      \rule{3.55cm}{0.3pt}\\
+      \texttt{+ Dong(nguoi, luc, duKien, thuc)}
     };
 
-    \node[cls, minimum width=3.75cm] (hd) at (4.5, 1.85) {
+    \node[cls, minimum width=3.85cm] (hd) at (4.65, 1.85) {
       \textbf{HoaDon}\\
-      \rule{3.45cm}{0.3pt}\\
-      \texttt{+ MaCa, TrangThai}\\
+      \rule{3.55cm}{0.3pt}\\
+      \texttt{+ MaHoaDon, MaCa, TrangThai}\\
       \texttt{+ DongBans: IReadOnlyList}\\
       \texttt{+ ThanhToanBans: ...}\\
-      \rule{3.45cm}{0.3pt}\\
-      \texttt{+ XacNhan(lucUtc)}\\
-      \texttt{+ Huy(nguoi, luc, lyDo)}
+      \rule{3.55cm}{0.3pt}\\
+      \texttt{+ XacNhan(lucXacNhan)}\\
+      \texttt{+ Huy(nguoi, luc, lyDo, ...)}
     };
 
-    \node[cls, minimum width=3.75cm] (pn) at (9.6, 1.85) {
+    \node[cls, minimum width=3.85cm] (pn) at (9.75, 1.85) {
       \textbf{PhieuNhap}\\
-      \rule{3.45cm}{0.3pt}\\
-      \texttt{+ MaNhaCungCap}\\
-      \texttt{+ HanThanhToan}\\
+      \rule{3.55cm}{0.3pt}\\
+      \texttt{+ MaPhieuNhap, MaNhaCungCap}\\
+      \texttt{+ HanThanhToan, TrangThai}\\
       \texttt{+ DongNhaps: IReadOnlyList}\\
-      \rule{3.45cm}{0.3pt}\\
-      \texttt{+ XacNhan(lucUtc)}\\
-      \texttt{+ ThemTraNhaCungCap()}
+      \rule{3.55cm}{0.3pt}\\
+      \texttt{+ XacNhan(lucXacNhan)}\\
+      \texttt{+ ThemTraNhaCungCap(dong)}
     };
 
     \node[cls, minimum width=3.55cm] (db) at (2.2, -1.35) {
@@ -1887,73 +1893,75 @@ Hình~\ref{fig:uml-entities} và Hình~\ref{fig:uml-gof} trực quan hóa hai c�
     \draw[assoc] (bdk.north west) -- node[left, font=\fontsize{6.5}{8}\selectfont]{0..1} (db.south);
     \draw[assoc] (bdk.north east) -- node[right, font=\fontsize{6.5}{8}\selectfont]{0..1} (dn.south);
   \end{tikzpicture}
-  \caption{Sơ đồ lớp UML cụm Thực thể nghiệp vụ cốt lõi (Kế thừa, Hợp thành, Kết tập và Kết hợp)}
+  \caption{Sơ đồ lớp UML chi tiết cụm Thực thể nghiệp vụ cốt lõi (Kế thừa, Hợp thành, Kết tập và Kết hợp)}
   \label{fig:uml-entities}
 \end{figure}
 
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[
-    cls/.style={draw=black, line width=0.7pt, fill=white, font=\fontsize{7.1}{8.9}\selectfont, align=left, inner sep=4pt},
+    cls/.style={draw=black, line width=0.7pt, fill=white, font=\fontsize{7.0}{8.8}\selectfont, align=left, inner sep=3.8pt},
     inh/.style={-{Triangle[open, length=2.4mm, width=2.0mm]}, semithick, color=black},
     real/.style={-{Triangle[open, length=2.4mm, width=2.0mm]}, dashed, semithick, color=black},
     dep/.style={-{Stealth[length=1.8mm]}, dashed, semithick, color=black},
     agg/.style={{Diamond[open, length=2.3mm, width=1.6mm]}-{Stealth[length=1.8mm]}, semithick, color=black}
   ]
-    \node[cls, minimum width=4.6cm] (istrat) at (0, 3.1) {
+    \node[cls, minimum width=4.65cm] (istrat) at (0, 3.25) {
       \textit{<<interface>>} \textbf{IPhuongThucThanhToanStrategy}\\
-      \rule{4.3cm}{0.3pt}\\
+      \rule{4.35cm}{0.3pt}\\
       \texttt{+ KiemTraHopLe(soTien, khachDua)}\\
       \texttt{+ TinhTienThua(...): decimal}\\
       \texttt{+ TinhBienDongKetCa(...): decimal}
     };
-    \node[cls, minimum width=2.45cm] (tm) at (-1.55, 1.0) {\textbf{TienMatStrategy}\\{\scriptsize Kiểm đủ tiền, +két}};
-    \node[cls, minimum width=2.65cm] (ck) at (1.55, 1.0) {\textbf{ChuyenKhoanStrategy}\\{\scriptsize khachDua=null, két=0}};
-    \node[cls, minimum width=4.2cm] (pctx) at (0, -0.55) {
+    \node[cls, minimum width=2.35cm] (tm) at (-1.55, 1.15) {\textbf{TienMatStrategy}\\{\scriptsize Kiểm đủ tiền, +két}};
+    \node[cls, minimum width=2.60cm] (ck) at (1.55, 1.15) {\textbf{ChuyenKhoanStrategy}\\{\scriptsize khachDua=null, két=0}};
+    \node[cls, minimum width=4.55cm] (pctx) at (0, -0.55) {
       \textbf{PaymentProcessorContext}\\
-      \rule{3.9cm}{0.3pt}\\
-      \texttt{+ TaoThanhToan(...): ThanhToanBan}
+      \rule{4.25cm}{0.3pt}\\
+      \texttt{+ TaoThanhToan(...): ThanhToanBan}\\
+      \texttt{+ TinhBienDongKetCa(...): decimal}
     };
 
-    \node[cls, minimum width=4.5cm] (iinv) at (7.6, 3.1) {
+    \node[cls, minimum width=4.75cm] (iinv) at (7.75, 3.25) {
       \textit{<<interface>>} \textbf{IInventoryService}\\
-      \rule{4.2cm}{0.3pt}\\
+      \rule{4.45cm}{0.3pt}\\
       \texttt{+ KhoaMatHangBanAsync(...)}\\
       \texttt{+ GhiNhanXuatBanAsync(...)}\\
-      \texttt{+ GhiNhanNhapTraAsync(...)}
+      \texttt{+ GhiNhanNhapTraHangAsync(...)}
     };
-    \node[cls, minimum width=3.1cm] (led) at (5.6, 1.0) {\textbf{InventoryLedgerService}\\{\scriptsize Lõi kiểm tồn \& ghi thẻ}};
-    \node[cls, minimum width=3.45cm] (dec) at (9.55, 1.0) {\textbf{Auditing/Authorized}\\{\scriptsize Decorator bọc kiểm toán}};
-    \node[cls, minimum width=4.4cm] (fac) at (7.6, -0.55) {
+    \node[cls, minimum width=3.05cm] (led) at (5.45, 1.15) {\textbf{InventoryLedgerService}\\{\scriptsize Lõi kiểm tồn \& ghi thẻ}};
+    \node[cls, minimum width=3.85cm] (decb) at (9.65, 1.15) {\textit{<<abstract>>} \textbf{InventoryServiceDecoratorBase}\\{\scriptsize Bọc \texttt{inner: IInventoryService}}};
+    \node[cls, minimum width=3.95cm] (decs) at (9.65, -0.55) {\textbf{Authorized / AuditingDecorator}\\{\scriptsize Kiểm quyền biên \& ghi nhật ký}};
+    \node[cls, minimum width=3.75cm] (fac) at (5.45, -0.55) {
       \textit{<<abstract>>} \textbf{BienDongKhoCreator<T>}\\
-      \rule{4.1cm}{0.3pt}\\
+      \rule{3.45cm}{0.3pt}\\
       \texttt{+ Tao(...): BienDongKho}\\
       \texttt{\# KhoiTao(...): BienDongKho*}
     };
 
-    \node[cls, minimum width=7.2cm] (tmpl) at (3.8, -2.55) {
+    \node[cls, minimum width=7.2cm] (tmpl) at (3.9, -2.55) {
       \textit{<<abstract>>} \textbf{BaoCaoTemplateBase<TFilter, TResult>} \texttt{: IBaoCaoNghiepVu}\\
       \rule{6.8cm}{0.3pt}\\
       \texttt{+ ThucThiAsync(boLoc, maTaiKhoan, ct): Task<KetQuaBaoCaoDto>}\\
       \texttt{\# TruyVanDuLieuNguonAsync()* \quad \# TongHopSoLieu()* \quad \# ChuyenThanhBangXuat()*}
     };
-    \node[cls, minimum width=12.4cm, align=center] (bcs) at (3.8, -4.15) {
+    \node[cls, minimum width=12.4cm, align=center] (bcs) at (3.9, -4.15) {
       \textbf{5 lớp báo cáo cụ thể:} \texttt{BaoCaoTongHopCuoiNgay}, \texttt{BaoCaoBanTra}, \texttt{BaoCaoThanhToanLechCa}, \texttt{BaoCaoXuatNhapTon}, \texttt{BaoCaoNhapCongNo}
     };
 
     \draw[real] (tm.north) -- (istrat.south west);
     \draw[real] (ck.north) -- (istrat.south east);
-    \draw[dep] (pctx.north) -- (tm.south);
-    \draw[dep] (pctx.north) -- (ck.south);
+    \draw[agg] (pctx.west) -- ++(-0.55,0) |- (istrat.west);
 
     \draw[real] (led.north) -- (iinv.south west);
-    \draw[real] (dec.north) -- (iinv.south east);
-    \draw[agg] (dec.west) -- (led.east);
-    \draw[dep] (led.south) -- (fac.north west);
+    \draw[real] (decb.north) -- (iinv.south east);
+    \draw[agg] (decb.east) -- ++(0.38,0) |- (iinv.east);
+    \draw[inh] (decs.north) -- (decb.south);
+    \draw[dep] (led.south) -- (fac.north);
 
     \draw[inh] (bcs.north) -- (tmpl.south);
   \end{tikzpicture}
-  \caption{Sơ đồ lớp UML cụm 4 mẫu thiết kế GoF (Strategy, Decorator, Factory Method và Template Method)}
+  \caption{Sơ đồ lớp UML chi tiết cụm 4 mẫu thiết kế GoF tuân thủ DIP (Strategy, Decorator, Factory Method và Template Method)}
   \label{fig:uml-gof}
 \end{figure}
 
@@ -1984,8 +1992,8 @@ Hình~\ref{fig:seq-ban-hang}, Hình~\ref{fig:seq-tra-hang}, Hình~\ref{fig:seq-c
     \draw[msg] (2.8,-1.55) -- node[above]{2. KiemTraQuyen(\texttt{BAN\_XAC\_NHAN})} (5.6,-1.55);
     \draw[ret] (5.6,-2.0)  -- node[above]{OK / Unauthorized} (2.8,-2.0);
     \draw[msg] (2.8,-2.5)  -- node[above]{3. BeginTransactionAsync} (8.4,-2.5);
-    \draw[msg] (2.8,-3.05) -- node[above]{4. Khóa Ca/HD, lưu \texttt{DaXacNhan}} (14.0,-3.05);
-    \draw[msg] (2.8,-3.65) -- node[above]{5. GhiNhanXuatBanAsync (qua Decorator)} (11.2,-3.65);
+    \draw[msg] (2.8,-3.05) -- node[above, fill=white, inner sep=1pt]{4. Khóa Ca/HD, \texttt{KhoaMatHangBanAsync}, lưu \texttt{DaXacNhan}} (14.0,-3.05);
+    \draw[msg] (2.8,-3.65) -- node[above, fill=white, inner sep=1pt]{5. GhiNhanXuatBanAsync (qua chuỗi Decorator)} (11.2,-3.65);
     \draw[msg] (11.2,-4.2) -- node[above]{6. Khóa \texttt{MatHang}, kiểm tồn, INSERT thẻ} (14.0,-4.2);
 
     % Alt frame
@@ -2111,12 +2119,12 @@ Hình~\ref{fig:seq-ban-hang}, Hình~\ref{fig:seq-tra-hang}, Hình~\ref{fig:seq-c
       \draw[dashed, color=black!45, line width=0.5pt] (\n.south) -- ++(0,-4.75);
     }
 
-    \draw[msg] (0,-0.95)  -- node[above, fill=white, inner sep=1pt]{1. DuyetHoanTatAsync(maPhieuKiem)} (3.4,-0.95);
-    \draw[msg] (3.4,-1.5) -- node[above, fill=white, inner sep=1pt]{2. KiemTraQuyen(\texttt{KHO\_DUYET\_DIEU\_CHINH}) \& BeginTx} (6.9,-1.5);
-    \draw[msg] (3.4,-2.1) -- node[above, fill=white, inner sep=1pt]{3. Khóa \texttt{PhieuKiem} (\texttt{ChoDuyet}) \& khóa \texttt{MatHang} tăng dần} (13.6,-2.1);
-    \draw[msg] (3.4,-2.7) -- node[above, fill=white, inner sep=1pt]{4. GhiNhanDieuChinhKiemKhoAsync (chỉ dòng lệch $\neq 0$)} (10.4,-2.7);
-    \draw[msg] (10.4,-3.3) -- node[above, fill=white, inner sep=1pt]{5. Kiểm không âm tồn, INSERT \texttt{BienDongKho} (DieuChinh)} (13.6,-3.3);
-    \draw[msg] (3.4,-3.95) -- node[above, fill=white, inner sep=1pt]{6. Lưu \texttt{HoanTat} + CommitAsync()} (6.9,-3.95);
+    \draw[msg] (0,-0.95)  -- node[above, fill=white, inner sep=1pt]{1. DuyetAsync(maTaiKhoan, maPhieuKiem)} (3.4,-0.95);
+    \draw[msg] (3.4,-1.5) -- node[above, fill=white, inner sep=1pt]{2. KiemTraVaiTro(\texttt{KHO\_DUYET\_DIEU\_CHINH}, \texttt{QuanLy}) \& BeginTx} (6.9,-1.5);
+    \draw[msg] (3.4,-2.1) -- node[above, fill=white, inner sep=1pt]{3. Khóa \texttt{PhieuKiem} (\texttt{ChoDuyet}), khóa \texttt{MatHang} tăng dần \& lưu \texttt{HoanTat}} (13.6,-2.1);
+    \draw[msg] (3.4,-2.7) -- node[above, fill=white, inner sep=1pt]{4. GhiBienDongNoiBoAsync (chỉ dòng lệch $\neq 0$, loại \texttt{DieuChinhKiemKho})} (10.4,-2.7);
+    \draw[msg] (10.4,-3.3) -- node[above, fill=white, inner sep=1pt]{5. Kiểm không âm tồn, INSERT \texttt{BienDongKho} (cùng Tx)} (13.6,-3.3);
+    \draw[msg] (3.4,-3.95) -- node[above, fill=white, inner sep=1pt]{6. CommitAsync() hoàn tất giao dịch} (6.9,-3.95);
     \draw[ret] (3.4,-4.5) -- node[above, fill=white, inner sep=1pt]{7. Trả về phiếu kiểm đã hoàn tất} (0,-4.5);
   \end{tikzpicture}
   \caption{Sơ đồ tuần tự luồng Quản lý duyệt điều chỉnh tồn kho sau kiểm kê (\texttt{F6.4})}
